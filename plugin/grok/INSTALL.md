@@ -16,7 +16,9 @@ any such client:
    - On the tailnet: `http://100.74.111.86:8977` (default in the snippet)
    - On Bob's LAN: `http://192.168.1.211:8977`
    - On QUENCH itself: `http://127.0.0.1:8977`
-4. Restart the Grok client and confirm the `odin` server lists 9 tools.
+4. Restart the Grok client and confirm the `odin` server lists 10 tools.
+
+   Note on UI: the server also ships an MCP Apps in-chat view (`ui://odin/gods-eye`). Grok's surfaces do not document MCP Apps support today, so expect the tools' plain text results — the data is identical, only the rendering is absent..
 5. Ask: "What is Odin's current score?" — Grok should call `odin_score`.
 
 Honest status: this snippet follows the standard `mcpServers` shape

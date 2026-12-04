@@ -38,6 +38,20 @@ there, it is broken). No third-party packages: the server is standard
 library only.
 
 After configuring, restart the client and check the server lists
-exactly 9 tools, all read-only: odin_health, odin_status, odin_sun,
+exactly 10 tools, all read-only: odin_health, odin_status, odin_sun,
 odin_zones, odin_zone, odin_flares, odin_usgs, odin_predictions,
-odin_score.
+odin_score, odin_gods_eye.
+
+## In-chat UI (MCP Apps) on these clients
+
+The server also serves an MCP Apps view (`ui://odin/gods-eye`,
+MIME `text/html;profile=mcp-app`), linked from `odin_status`,
+`odin_zones` and `odin_gods_eye`. Clients that implement the MCP
+Apps extension (spec 2026-01-26) render the God's Eye dashboard
+inside the chat — per current public docs that includes VS Code
+GitHub Copilot, Goose and Postman among the generic-client family.
+Clients without MCP Apps support — including the Gemini CLI,
+Qwen Code and Grok CLI surfaces as far as their public docs show —
+ignore the resource and the UI metadata entirely: all 10 tools keep
+returning plain text results. Nothing in the tool surface depends on
+the UI.

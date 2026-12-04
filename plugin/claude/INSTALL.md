@@ -28,9 +28,21 @@ root, and the companion skill at `skills/odin-scpn/SKILL.md`.
        claude --plugin-dir ./plugin
 
 3. Run `/mcp` in the session — the `odin` server should show connected,
-   with 9 tools.
+   with 10 tools.
 4. Ask: "What is the Sun doing right now?" — Claude should call
    `odin_sun`.
+
+## In-chat UI on Claude surfaces
+
+The server ships an MCP Apps view (see the package README's "In-chat
+UI" section): `ui://odin/gods-eye`, linked from `odin_status`,
+`odin_zones` and `odin_gods_eye`. On Claude surfaces that implement
+the MCP Apps extension and load this local server (Claude Code /
+Desktop-class surfaces), calling one of those tools renders the
+God's Eye dashboard inside the chat, with Inline / Widescreen /
+Fullscreen controls. On surfaces without MCP Apps support — and on
+claude.ai chat, which does not start local command-based servers at
+all — the same tools return plain text results and nothing breaks.
 
 Validate the package any time with:
 

@@ -87,9 +87,44 @@ def main():
         names = [t["name"] for t in listed["tools"]]
         print(f"tools/list: {len(names)} tools: {', '.join(names)}")
         expected = {"odin_status", "odin_sun", "odin_zones", "odin_zone", "odin_flares",
-                    "odin_usgs", "odin_predictions", "odin_score", "odin_health"}
+                    "odin_usgs", "odin_predictions", "odin_score", "odin_health",
+                    "odin_gods_eye"}
         if set(names) != expected:
             failures.append(f"tool set mismatch: {sorted(set(names) ^ expected)}")
+        by_name = {t["name"]: t for t in listed["tools"]}
+        for linked in ("odin_status", "odin_zones", "odin_gods_eye"):
+            meta = (by_name.get(linked) or {}).get("_meta") or {}
+            uri = (meta.get("ui") or {}).get("resourceUri")
+            if uri != "ui://odin/gods-eye":
+                failures.append(f"{linked} missing _meta.ui.resourceUri (got {uri!r})")
+        print("tools/list: MCP Apps links present on odin_status, odin_zones, odin_gods_eye")
+
+        resources = client.request("resources/list")
+        res = resources.get("resources") or []
+        ui_res = [r for r in res if r.get("uri") == "ui://odin/gods-eye"]
+        if not ui_res:
+            failures.append("resources/list missing ui://odin/gods-eye")
+        elif ui_res[0].get("mimeType") != "text/html;profile=mcp-app":
+            failures.append(f"UI resource MIME wrong: {ui_res[0].get('mimeType')!r}")
+        else:
+            print(f"resources/list: ui://odin/gods-eye present, MIME {ui_res[0]['mimeType']}")
+
+        read = client.request("resources/read", {"uri": "ui://odin/gods-eye"})
+        contents = read.get("contents") or []
+        html = contents[0].get("text", "") if contents else ""
+        if contents and contents[0].get("mimeType") != "text/html;profile=mcp-app":
+            failures.append("resources/read MIME wrong")
+        for needle in ("ui/initialize", "ui/request-display-mode", "tools/call",
+                       "ui/notifications/size-changed", "ui/open-link", "Widescreen",
+                       "Fullscreen", "odin_status"):
+            if needle not in html:
+                failures.append(f"app HTML missing {needle!r}")
+        print(f"resources/read: app HTML {len(html)} bytes, bridge + display-mode code present")
+
+        eye = tool_json(client.request("tools/call", {"name": "odin_gods_eye", "arguments": {}}))
+        print(f"odin_gods_eye: updated_utc={eye.get('updated_utc')} zones={len(eye.get('zones') or [])}")
+        if eye.get("updated_utc") is None:
+            failures.append("odin_gods_eye returned no state")
 
         health = tool_json(client.request("tools/call", {"name": "odin_health", "arguments": {}}))
         print(f"odin_health: ok={health.get('ok')} state_age_seconds={health.get('state_age_seconds')} "

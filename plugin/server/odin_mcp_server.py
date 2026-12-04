@@ -24,7 +24,17 @@ the LAN/tailnet and must be reached directly, never through a proxy.
 
 Protocol notes: stdout carries protocol messages only; all diagnostics
 go to stderr. Supported methods: initialize, ping, tools/list,
-tools/call. Notifications are accepted and ignored.
+tools/call, resources/list, resources/read, resources/templates/list.
+Notifications are accepted and ignored.
+
+In-chat UI (MCP Apps): the server also serves one UI resource,
+ui://odin/gods-eye (MIME text/html;profile=mcp-app), per the MCP Apps
+extension (io.modelcontextprotocol/ui, spec 2026-01-26). The tools
+odin_status, odin_zones and odin_gods_eye link to it via
+_meta.ui.resourceUri. Hosts that support MCP Apps render the view in
+the chat (inline / fullscreen / widescreen); every other host simply
+gets the tools' normal text results — the UI is pure addition, the
+nine data tools behave exactly as before.
 """
 
 import json
@@ -35,8 +45,38 @@ import urllib.parse
 import urllib.request
 
 SERVER_NAME = "odin-mcp-server"
-SERVER_VERSION = "0.1.0"
+SERVER_VERSION = "0.2.0"
 DEFAULT_PROTOCOL_VERSION = "2024-11-05"
+
+UI_URI = "ui://odin/gods-eye"
+UI_MIME = "text/html;profile=mcp-app"
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_APP_HTML_PATH = os.path.join(_HERE, "odin_gods_eye_app.html")
+
+
+def load_app_html():
+    """Read the God's-eye app HTML shipped beside this server."""
+    try:
+        with open(_APP_HTML_PATH, "r", encoding="utf-8") as f:
+            return f.read()
+    except OSError as e:
+        return (
+            "<!DOCTYPE html><html><body><p>Odin God's Eye app file "
+            f"missing: {e}</p></body></html>"
+        )
+
+
+APP_HTML = load_app_html()
+
+RESOURCES = [
+    {
+        "uri": UI_URI,
+        "name": "Odin God's Eye",
+        "description": "In-chat God's-eye dashboard for Odin: world map with the Odin corridor, the five watch zones, the Sun strip and the recorded score. Rendered by MCP Apps hosts; harmless to ignore elsewhere.",
+        "mimeType": UI_MIME,
+        "_meta": {"ui": {"prefersBorder": True}},
+    }
+]
 
 API_BASE = os.environ.get("ODIN_API_BASE", "http://100.74.111.86:8977").rstrip("/")
 API_KEY = os.environ.get("ODIN_API_KEY", "").strip()
@@ -90,6 +130,14 @@ TOOLS = [
         "name": "odin_status",
         "description": "Get the full live Odin state document in one call: sun, all zones, USGS, score and alerts, exactly as the monitor last wrote it.",
         "path": "/status",
+        "ui": True,
+        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+    },
+    {
+        "name": "odin_gods_eye",
+        "description": "Open the Odin's God's Eye in-chat view (MCP Apps): the world map with the Odin corridor, the five watch zones pulsing with load and saturation, the Sun strip and the score. Returns the same full state as odin_status as text, so hosts without app support still get the data.",
+        "path": "/status",
+        "ui": True,
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
     {
@@ -102,6 +150,7 @@ TOOLS = [
         "name": "odin_zones",
         "description": "List every tracked watch zone with its load, saturation, status and Odin-axis verdict (Direct, Grid or Ghost). A load of null means unknown, not zero.",
         "path": "/zones",
+        "ui": True,
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
     {
@@ -149,15 +198,42 @@ TOOLS_BY_NAME = {t["name"]: t for t in TOOLS}
 def tool_list_result():
     tools = []
     for t in TOOLS:
-        tools.append(
-            {
-                "name": t["name"],
-                "description": t["description"],
-                "inputSchema": t["inputSchema"],
-                "annotations": {"readOnlyHint": True, "destructiveHint": False, "openWorldHint": False},
-            }
-        )
+        entry = {
+            "name": t["name"],
+            "description": t["description"],
+            "inputSchema": t["inputSchema"],
+            "annotations": {"readOnlyHint": True, "destructiveHint": False, "openWorldHint": False},
+        }
+        if t.get("ui"):
+            # MCP Apps link: nested key per spec 2026-01-26, plus the
+            # legacy flat key some hosts still read.
+            entry["_meta"] = {"ui": {"resourceUri": UI_URI}, "ui/resourceUri": UI_URI}
+        tools.append(entry)
     return {"tools": tools}
+
+
+def resource_list_result():
+    return {"resources": RESOURCES}
+
+
+def resource_read_result(uri):
+    if uri != UI_URI:
+        return None, f"Unknown resource: {uri}"
+    return {
+        "contents": [
+            {
+                "uri": UI_URI,
+                "mimeType": UI_MIME,
+                "text": APP_HTML,
+                "_meta": {
+                    "ui": {
+                        "csp": {"connectDomains": [], "resourceDomains": []},
+                        "prefersBorder": True,
+                    }
+                },
+            }
+        ]
+    }, None
 
 
 def tool_call_result(name, arguments):
@@ -178,7 +254,12 @@ def tool_call_result(name, arguments):
         detail = payload if isinstance(payload, str) else json.dumps(payload)
         return None, f"Odin API returned HTTP {status} for {path}: {detail}"
     text = payload if isinstance(payload, str) else json.dumps(payload, indent=2)
-    return {"content": [{"type": "text", "text": text}], "isError": False}, None
+    result = {"content": [{"type": "text", "text": text}], "isError": False}
+    if isinstance(payload, dict):
+        # Machine-readable copy for app views and structured consumers;
+        # the text content above remains the model's view.
+        result["structuredContent"] = payload
+    return result, None
 
 
 def handle(request):
@@ -194,13 +275,25 @@ def handle(request):
     if method == "initialize":
         result = {
             "protocolVersion": params.get("protocolVersion") or DEFAULT_PROTOCOL_VERSION,
-            "capabilities": {"tools": {}},
+            "capabilities": {"tools": {}, "resources": {}},
             "serverInfo": {"name": SERVER_NAME, "version": SERVER_VERSION},
         }
     elif method == "ping":
         result = {}
     elif method == "tools/list":
         result = tool_list_result()
+    elif method == "resources/list":
+        result = resource_list_result()
+    elif method == "resources/templates/list":
+        result = {"resourceTemplates": []}
+    elif method == "resources/read":
+        result, error_text = resource_read_result(params.get("uri", ""))
+        if error_text is not None:
+            return {
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "error": {"code": -32602, "message": error_text},
+            }
     elif method == "tools/call":
         result, error_text = tool_call_result(params.get("name", ""), params.get("arguments") or {})
         if error_text is not None:

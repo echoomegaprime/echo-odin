@@ -37,6 +37,20 @@ added from the **Plugins** page and saved as plugins).
 5. Create it as a plugin, install it, then type `@` in a new chat and
    ask "What is the Sun doing right now?"
 
+## In-chat UI on ChatGPT
+
+The server ships an MCP Apps view (`ui://odin/gods-eye`, linked from
+`odin_status`, `odin_zones` and `odin_gods_eye`) — MCP Apps is the
+extension OpenAI co-authored, and ChatGPT's app surface is one of its
+reference hosts. Reached through the tunnel above, a tool call that
+carries the UI link should render the God's Eye dashboard inline in
+the chat, with Inline / Widescreen / Fullscreen controls. If the
+surface or plan does not render apps, the tools return their normal
+text results — the UI never gates the data. This combination (tunnel
++ app rendering) has not been run end-to-end against a live ChatGPT
+account in this pass; it is stated as the documented behaviour of the
+two standards involved, not as a verified screenshot.
+
 ## Route B — Hosted HTTPS MCP endpoint (future)
 
 If Odin is ever exposed through a public HTTPS MCP endpoint (streamable
