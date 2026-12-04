@@ -1,0 +1,4 @@
+downloads/*.json text eol=lf
+downloads/SHA256SUMS.txt text eol=lf
+downloads/*.mcpb binary
+downloads/*.zip binary

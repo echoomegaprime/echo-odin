@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OdinThor — Odin SCPM · Solar-Capacitor Projection Model</title>
+<meta name="description" content="Odin SCPM (OdinThor): a solar-capacitor projection model that scores earthquake predictions against live USGS data. Designed by Jason; built and finished by Echo.">
+<style>
+  :root{
+    --bg:#04070c; --panel:#0a111c; --panel2:#0d1624; --line:#1c2f45;
+    --txt:#d7e3ee; --muted:#7d8fa3; --cyan:#57d7ff; --amber:#ffb454; --violet:#b79aff;
+    --good:#5fd68a; --bad:#ff7a6b;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--txt);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.55}
+  a{color:var(--cyan);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  header.nav{position:sticky;top:0;z-index:20;background:rgba(4,7,12,.92);
+    border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+  .nav-in{max-width:1180px;margin:0 auto;padding:10px 20px;display:flex;
+    align-items:center;gap:22px;flex-wrap:wrap}
+  .wordmark{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;
+    letter-spacing:.22em;font-size:18px;color:#fff}
+  .wordmark span{color:var(--amber)}
+  nav.links{display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px}
+  nav.links a{color:var(--muted)}
+  nav.links a:hover{color:var(--cyan);text-decoration:none}
+  .hero{position:relative;border-bottom:1px solid var(--line)}
+  .hero img{width:100%;height:min(62vh,560px);object-fit:cover;display:block;opacity:.92}
+  .hero-overlay{position:absolute;inset:0;display:flex;flex-direction:column;
+    justify-content:flex-end;background:linear-gradient(180deg,rgba(4,7,12,.15) 40%,rgba(4,7,12,.94));}
+  .hero-in{max-width:1180px;margin:0 auto;padding:28px 20px 34px;width:100%}
+  .hero h1{margin:0;font-size:clamp(38px,6vw,64px);letter-spacing:.14em;color:#fff;
+    font-family:ui-monospace,Menlo,Consolas,monospace}
+  .hero h1 span{color:var(--amber)}
+  .hero .sub{font-size:clamp(16px,2.2vw,21px);color:var(--cyan);margin:6px 0 10px;
+    font-family:ui-monospace,Menlo,Consolas,monospace}
+  .hero p.lede{max-width:760px;color:var(--txt);font-size:16.5px;margin:0 0 12px}
+  .credits-line{color:var(--muted);font-size:14px}
+  .credits-line b{color:var(--txt)}
+  main{max-width:1180px;margin:0 auto;padding:8px 20px 40px}
+  section{padding:30px 0 6px;border-bottom:1px solid var(--line)}
+  section:last-of-type{border-bottom:none}
+  h2{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;letter-spacing:.28em;
+    color:var(--amber);text-transform:uppercase;margin:0 0 14px}
+  h3{color:#fff;margin:18px 0 6px;font-size:18px}
+  p{max-width:860px;color:#c2d2e0}
+  figure{margin:14px 0}
+  figure img{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+  figcaption{color:var(--muted);font-size:13px;margin-top:6px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+  .stat .k{color:var(--muted);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase}
+  .stat .v{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:20px;color:#fff;margin-top:2px}
+  .stat .v small{font-size:12px;color:var(--muted)}
+  table{width:100%;border-collapse:collapse;font-size:14.5px;margin:10px 0}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+  td.num,th.num{text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace}
+  .pill{display:inline-block;padding:1px 9px;border-radius:20px;font-size:12px;
+    font-family:ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--line);color:var(--muted)}
+  .pill.hot{color:var(--amber);border-color:var(--amber)}
+  .pill.charge{color:var(--cyan);border-color:var(--cyan)}
+  .age{color:var(--muted);font-size:13px}
+  .score-big{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:44px;color:#fff}
+  .score-big small{font-size:18px;color:var(--muted)}
+  .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
+  ul{color:#c2d2e0;max-width:860px}
+  li{margin:4px 0}
+  .cert{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:16px 18px;max-width:860px}
+  .cert .row{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
+  footer{border-top:1px solid var(--line);margin-top:10px}
+  .foot-in{max-width:1180px;margin:0 auto;padding:22px 20px 34px;color:var(--muted);font-size:14px}
+  .foot-in b{color:var(--txt)}
+  .quake-list{font-size:14px}
+  .quake-list li{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px}
+</style>
+<style>
+.hero .launch{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px}.launch a{background:#a2edf0;color:#0d1820;padding:10px 17px;border-radius:5px;font-weight:650}.launch a+a{background:#10232e;color:#e1f5f7;border:1px solid #63828c}
+@media(max-width:700px){.nav-in{flex-wrap:wrap}.hero img{height:440px}.hero-in{padding-bottom:22px}.links{gap:10px!important}}
+</style></head>
+<body>
+
+<header class="nav">
+  <div class="nav-in">
+    <div class="wordmark">ODIN<span>THOR</span></div>
+    <nav class="links" aria-label="Primary"><a href="/globe/">God’s Eye View</a><a href="/plugins/">AI plugins</a>
+      <a href="#live">Live</a>
+      <a href="#theory">Theory</a>
+      <a href="#axes">The Two Axes</a>
+      <a href="#system">System</a>
+      <a href="#scoreboard">Scoreboard</a>
+      <a href="#certification">Certification</a>
+      <a href="https://github.com/echoomegaprime/echo-odin">GitHub</a>
+      <a href="https://github.com/echoomegaprime/echo-odin/tree/main/docs">Docs</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <img src="assets/odin-hero.png" alt="Earth from orbit with the Odin corridor glowing across the Pacific and solar wind streaming in">
+  <div class="hero-overlay">
+    <div class="hero-in">
+      <h1>ODIN<span>THOR</span></h1>
+      <div class="sub">Odin SCPM — Solar-Capacitor Projection Model</div>
+      <p class="lede">Explore earthquakes recorded by USGS alongside current solar conditions and Odin’s experimental model of five watch zones.</p><div class="launch"><a href="/globe/">Open God’s Eye View ↗</a><a href="/plugins/">Install AI plugins</a></div>
+      <div class="credits-line">Coding Innovator &amp; Designer: <b>Jason</b> &nbsp;·&nbsp;
+      Builder &amp; Finisher: <b>Echo</b></div>
+    </div>
+  </div>
+</div>
+
+<main>
+
+<section id="live">
+  <h2>Live Snapshot</h2>
+  <p>Readings from the running system — the monitor on the OdinThor network pulls live
+  GOES, solar-wind, Kp and USGS feeds every five minutes. This page shows the latest
+  public snapshot; it never connects your browser to the operations network.</p>
+  <div class="grid" id="sun-grid">
+    <div class="stat"><div class="k">Flare class</div><div class="v" id="s-flare">—</div></div>
+    <div class="stat"><div class="k">24h flare peak</div><div class="v" id="s-peak">—</div></div>
+    <div class="stat"><div class="k">GOES flux</div><div class="v" id="s-flux">—</div></div>
+    <div class="stat"><div class="k">Solar wind density</div><div class="v" id="s-density">—</div></div>
+    <div class="stat"><div class="k">Wind speed</div><div class="v" id="s-speed">—</div></div>
+    <div class="stat"><div class="k">Kp index</div><div class="v" id="s-kp">—</div></div>
+    <div class="stat"><div class="k">Polar absorption</div><div class="v" id="s-polar">—</div></div>
+    <div class="stat"><div class="k">Score</div><div class="v" id="s-score">—</div></div>
+  </div>
+  <table id="zone-table">
+    <thead><tr><th>Watch zone</th><th>Status</th><th class="num">Saturation</th>
+    <th class="num">24h max</th><th>Odin verdict</th></tr></thead>
+    <tbody><tr><td colspan="5" class="age">Loading snapshot…</td></tr></tbody>
+  </table>
+  <div class="cols">
+    <div>
+      <h3>USGS — M5.0+ worldwide</h3>
+      <p class="age" id="usgs-counts">—</p>
+      <ul class="quake-list" id="quake-list"></ul>
+    </div>
+    <div>
+      <h3>Snapshot age</h3>
+      <p class="age" id="snap-age">—</p>
+      <p class="age">The snapshot refreshes every five minutes. If the feed is
+      interrupted, this page keeps the last snapshot and shows its true age.</p>
+    </div>
+  </div>
+</section>
+
+<section id="theory">
+  <h2>The Theory in Brief</h2>
+  <p>Odin tests the hypothesis that dry ground behaves like a capacitor. In the model, energy from solar flares and the solar wind streams
+  in along the magnetic field and banks in dry ground instead of dissipating. The model
+  tracks that charge with a charging lag — <span class="mono">lag = 1450 / density</span> —
+  so a dense solar wind (above the dissipating threshold of 10 particles/cm³) charges a
+  zone fast, and a thin wind barely charges it at all. Telluric current and ground
+  conductivity absorb part of the stream and shorten the lag further.</p>
+  <p>The model lets dry ground hold charge for up to <b>42 days</b>. Release is governed by
+  saturation: below the line, stored charge leaks away gradually — the leak grows with
+  the square of saturation relative to the threshold. At saturation <b>0.8</b>, the
+  capacitor lets go all at once — the instant drop-off of a dry capacitor hitting its
+  limit. Flare energy is counted in M1.0 units, and the Kp index sets how much of the
+  incoming stream the polar regions absorb before it ever reaches the zones.</p>
+  <figure>
+    <img src="assets/dry-capacitor-diagram.png" alt="Diagram of the dry-capacitor ground model: charge banking in dry ground, the 0.8 saturation line, cliff release and graded leak">
+    <figcaption>The dry-capacitor model: charge banks in dry ground, leaks gradually below saturation 0.8, and releases in a cliff at the line.</figcaption>
+  </figure>
+</section>
+
+<section id="axes">
+  <h2>The Two Axes</h2>
+  <p>Odin assigns its model outputs to two proposed axes.
+  The <b>Odin axis</b> runs on the meridian at <span class="mono">−120.5°</span>: a zone
+  within <b>1.2°</b> of the axis is a <b>Direct</b> corridor match, within <b>10°</b> it
+  is on the <b>Grid</b>, and beyond that it is a <b>Ghost</b> — off-axis, however strong
+  its absorption. The antipodal corridor on the far side of the planet counts the
+  same way.</p>
+  <p>The <b>Thor axis</b> is a second, separate axis. The two axes meet at their junction
+  through the mountain in Antarctica at the magnetic point. That junction has not been
+  pinned to coordinates yet — so the model honestly returns no Thor verdicts until it
+  is. No invented coordinates, ever.</p>
+  <figure>
+    <img src="assets/axes-diagram.png" alt="Diagram of the Odin and Thor axes with the Direct, Grid and Ghost verdict bands">
+    <figcaption>The Odin corridor (−120.5°) with its Direct core and Grid band, its antipodal pair, and the Thor axis — drawn as designed, with Thor's Antarctic junction deliberately unpinned.</figcaption>
+  </figure>
+</section>
+
+<section id="system">
+  <h2>The System</h2>
+  <figure>
+    <img src="assets/architecture-diagram.png" alt="Architecture diagram: live feeds into the model core, prediction engine and scoring loop, out to the monitor, API, God's-eye interface and SDK caps">
+    <figcaption>Live feeds → model core → prediction engine and scoring loop → monitor service, API, God's-eye interface, and SDK capabilities for other AIs.</figcaption>
+  </figure>
+  <div class="cols">
+    <div>
+      <h3>Always on</h3>
+      <ul>
+        <li>Five live feeds: GOES X-ray flux, real-time solar wind, planetary Kp, ground saturation weather, and the USGS earthquake catalog.</li>
+        <li>A resident monitor ticks every five minutes, ranks all five watch zones, forecasts saturation 24 hours out, and fires alerts on M-class flares and saturation crossings.</li>
+        <li>Every M5.0+ earthquake on Earth is judged against the model's live predictions in a running ledger — hits and misses alike.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Open to machines</h3>
+      <ul>
+        <li>A public-contract API serves status, sun, zones, flares, USGS, predictions and score.</li>
+        <li>The same surface is registered as governed SDK capabilities (<span class="mono">echo.odin.*</span>) so other AIs can ask the model directly.</li>
+        <li>A God's-eye interface renders zones, corridors and load on a real 3D globe.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="scoreboard">
+  <h2>Scoreboard — Scored Honestly</h2>
+  <div class="score-big">2 <small>of</small> 10 <small>· 20% on the historical dataset, under the dataset's own rules</small></div>
+  <p>The scoring loop was run against Jason's logged dataset — 26 M-class flares, 134
+  solar-wind watch runs, 10 M5.0+ zone quakes — under the rules written in the data
+  itself: a quake counts only if its flare came first, and it is a hit only at M5.0+
+  inside the predicted lag window, ±60 minutes.</p>
+  <ul>
+    <li><b>The hits:</b> the New Zealand Hikurangi pair of Nov 26 — M5.2 and M5.0, landing 16 and 34 minutes from predicted release after density spiked to 74.1.</li>
+    <li><b>The misses are mostly structural:</b> 7 of the 10 quakes landed more than 3.4 hours after their last charging crossing — outside every lag window at any density, but inside the 42-day capacitor hold. That pattern points at one knob: <b>saturation-gated release</b>.</li>
+    <li><b>Sensitivity, stated plainly:</b> score the windows at the floor density of 10 and the result is 1 of 10; score at the density measured at each quake and it is 0 of 10. The headline 2 of 10 uses each charging window's own peak density, exactly as the dataset prescribes.</li>
+    <li><b>Not yet scored:</b> ground impedance has no readings in the dataset, temperature has no field, resonance shows no variation to score, and every logged zone sits Ghost off-axis — so release direction cannot be scored yet either.</li>
+  </ul>
+  <p>Two of ten logged events matched a model window. This small retrospective sample measures event coverage. It does not establish forecast accuracy or the false-alarm rate.</p>
+</section>
+
+<section id="certification">
+  <h2>Certification</h2>
+  <div class="cert"><p>The December 3 model build received a signed <b>NOT_READY</b> verdict. Its 31 model tests passed and its production end-to-end attestation was outstanding. The verdict covers the model commit submitted for that run.</p><a href="https://github.com/echoomegaprime/echo-odin">View the project and build history</a></div></section>
+
+</main>
+
+<footer>
+  <div class="foot-in">
+    <p><b>OdinThor · Odin SCPM</b> — the Solar-Capacitor Projection Model.<br>
+    Coding Innovator &amp; Designer: <b>Jason</b> · Builder &amp; Finisher: <b>Echo</b></p>
+    <p>Source: <a href="https://github.com/echoomegaprime/echo-odin">github.com/echoomegaprime/echo-odin</a> ·
+    <a href="https://github.com/echoomegaprime/echo-odin/tree/main/docs">Documentation</a> ·
+    <a href="https://github.com/echoomegaprime/echo-odin/blob/main/CREDITS.md">Credits</a></p>
+    <p>Predictions are a research model under active scoring, not an operational warning system.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  function fmt(n, d){ return (n===null||n===undefined||isNaN(n)) ? "—" : Number(n).toFixed(d); }
+  var lastSnapshot;
+  function render(s){
+    var sun = s.sun || {};
+    document.getElementById('s-flare').textContent = sun.flare_class || "—";
+    document.getElementById('s-peak').textContent = sun.flare_24h_peak || "—";
+    document.getElementById('s-flux').innerHTML = sun.goes_flux ? Number(sun.goes_flux).toExponential(2) + " <small>W/m²</small>" : "—";
+    document.getElementById('s-density').innerHTML = fmt(sun.density,2) + " <small>p/cm³</small>";
+    document.getElementById('s-speed').innerHTML = fmt(sun.speed_km_s,0) + " <small>km/s</small>";
+    document.getElementById('s-kp').textContent = fmt(sun.kp,2);
+    document.getElementById('s-polar').textContent = (sun.polar_absorption_share==null) ? "—" : Math.round(sun.polar_absorption_share*100) + "%";
+    var sc = s.score || {};
+    document.getElementById('s-score').textContent = (sc.hits==null) ? "—" : sc.hits + " / " + sc.total;
+    var tb = document.querySelector('#zone-table tbody');
+    tb.innerHTML = "";
+    (s.zones || []).forEach(function(z){
+      var tr = document.createElement('tr');
+      var sat = z.saturation;
+      var status = (sat != null && sat >= 0.8) ? 'RELEASE' : (z.status || '—');
+      tr.insertCell().textContent = z.name || '—';
+      var badge = document.createElement('span');
+      badge.className = 'pill' + (status === 'RELEASE' ? ' hot' : status === 'charging' ? ' charge' : '');
+      badge.textContent = status;
+      tr.insertCell().appendChild(badge);
+      [sat, z.saturation_24h_max].forEach(function(value) {
+        var cell = tr.insertCell();
+        cell.className = 'num';
+        cell.textContent = fmt(value, 3);
+      });
+      tr.insertCell().textContent = z.verdict_odin || '—';
+      tb.appendChild(tr);
+    });
+    var u = s.usgs || {};
+    document.getElementById('usgs-counts').textContent =
+      (u.quakes_24h_m5plus ? u.quakes_24h_m5plus.length : "—") + " M5.0+ in the last 24 hours · " +
+      (u.quakes_7d_m5plus_count == null ? "—" : u.quakes_7d_m5plus_count) + " in the last 7 days · " +
+      (u.near_zone_24h_count == null ? "—" : u.near_zone_24h_count) + " events near watch zones in 24h";
+    var ql = document.getElementById('quake-list'); ql.innerHTML = "";
+    (u.quakes_24h_m5plus || []).forEach(function(q){
+      var li = document.createElement('li');
+      li.textContent = "M" + fmt(q.mag,1) + " — " + q.place + " — " + (q.time_utc || "");
+      ql.appendChild(li);
+    });
+    lastSnapshot = s;
+    ageLine(s);
+  }
+  function ageLine(s){
+    var el = document.getElementById('snap-age');
+    if (!s || !s.updated_utc) { el.textContent = "Snapshot unavailable."; return; }
+    var mins = Math.max(0, Math.round((Date.now() - new Date(s.updated_utc).getTime())/60000));
+    el.textContent = "Model state updated " + s.updated_utc + " · snapshot pulled " +
+      (s.pulled_utc || "—") + " · " + mins + " min old.";
+  }
+  function load(){
+    fetch('snapshot.json', {cache:'no-store'}).then(function(r){ if (!r.ok) throw Error('snapshot'); return r.json(); })
+      .then(render)
+      .catch(function(){ if(lastSnapshot){ageLine(lastSnapshot);document.getElementById('snap-age').textContent+=' · refresh unavailable';}else{document.getElementById('snap-age').textContent='Snapshot unavailable.';} });
+  }
+
+  load();
+  setInterval(load, 60000);
+})();
+</script>
+
+
+
+
+
+</body>
+</html>

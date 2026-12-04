@@ -1,0 +1,10 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "odinthor",
+  "version": "0.3.0",
+  "description": "Explore observed earthquakes, solar measurements, and experimental Odin watch zones.",
+  "author": {
+    "name": "Jason — Coding Innovator and Designer; Echo — Builder and Finisher"
+  },
+  "homepage": "https://odinthor.echo-op.com/"
+}
