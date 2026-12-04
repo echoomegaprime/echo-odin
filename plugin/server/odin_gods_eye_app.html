@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Odin — God's Eye</title>
+<style>
+  :root{
+    --bg:#070b14; --panel:#0d1524; --panel2:#111c31; --line:#22345a;
+    --ink:#e8eefc; --mut:#8fa3c8; --dim:#5c6f96;
+    --amber:#ffb020; --cyan:#39c2d7; --red:#ff5347; --green:#3ddc84;
+    --violet:#9a7bff; --ghost:#7e93b8;
+  }
+  html[data-theme="light"]{
+    --bg:#eef2fa; --panel:#ffffff; --panel2:#f2f6fd; --line:#c4d2ea;
+    --ink:#101c33; --mut:#4c5f83; --dim:#8296b8;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font:13px/1.45 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    padding:10px;
+  }
+  .app{max-width:100%; margin:0 auto; display:flex; flex-direction:column; gap:10px}
+  header.top{
+    display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px;
+    background:linear-gradient(180deg,var(--panel2),var(--panel));
+    border:1px solid var(--line); border-radius:12px; padding:10px 12px;
+  }
+  .title{font-size:16px; font-weight:700; letter-spacing:.14em}
+  .title .eye{color:var(--amber)}
+  .subtitle{color:var(--mut); font-size:11px; letter-spacing:.08em; text-transform:uppercase}
+  .spacer{flex:1}
+  .badge{
+    font-size:11px; font-weight:600; padding:2px 8px; border-radius:999px;
+    border:1px solid var(--line); color:var(--mut); background:var(--panel);
+  }
+  .badge.live{color:#062b16; background:var(--green); border-color:var(--green)}
+  .badge.stale{color:#2b1506; background:var(--amber); border-color:var(--amber)}
+  .badge.sample{color:#2b0606; background:var(--red); border-color:var(--red)}
+  .modes{display:flex; gap:6px; flex-wrap:wrap}
+  button{
+    font:inherit; font-size:12px; font-weight:600; cursor:pointer;
+    color:var(--ink); background:var(--panel2); border:1px solid var(--line);
+    border-radius:8px; padding:5px 10px;
+  }
+  button:hover{border-color:var(--amber)}
+  button.on{ background:var(--amber); color:#241a02; border-color:var(--amber)}
+  button.link{color:var(--cyan)}
+  .sun{
+    display:flex; flex-wrap:wrap; gap:6px;
+  }
+  .chip{
+    background:var(--panel); border:1px solid var(--line); border-radius:10px;
+    padding:6px 10px; min-width:96px; flex:1 1 auto;
+  }
+  .chip .k{font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--dim)}
+  .chip .v{font-size:16px; font-weight:700}
+  .chip .v small{font-size:11px; color:var(--mut); font-weight:600}
+  .main{display:grid; grid-template-columns:1fr; gap:10px}
+  .stage{
+    background:radial-gradient(120% 140% at 50% 0%, #0c1830 0%, var(--panel) 55%, #060a13 100%);
+    border:1px solid var(--line); border-radius:12px; padding:8px; position:relative;
+  }
+  html[data-theme="light"] .stage{background:radial-gradient(120% 140% at 50% 0%, #dbe7fb 0%, var(--panel) 60%, #c9d8f2 100%)}
+  canvas{width:100%; height:300px; display:block}
+  .stage .cap{color:var(--dim); font-size:11px; padding:2px 4px 0}
+  .side{display:flex; flex-direction:column; gap:10px; min-width:0}
+  .card{
+    background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:10px 12px;
+  }
+  .card h3{margin:0 0 8px; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--mut)}
+  .scorebig{font-size:30px; font-weight:800; line-height:1}
+  .scorebig small{font-size:13px; color:var(--mut); font-weight:600}
+  .zones{display:grid; grid-template-columns:1fr; gap:8px}
+  .zone{border:1px solid var(--line); border-radius:10px; padding:8px 10px; background:var(--panel2)}
+  .zone .row{display:flex; justify-content:space-between; align-items:baseline; gap:8px}
+  .zone .name{font-weight:700}
+  .zone .status{font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase}
+  .zone .meta{color:var(--mut); font-size:12px}
+  .bar{height:8px; border-radius:99px; background:#1a2742; position:relative; margin:6px 0 2px; overflow:visible}
+  html[data-theme="light"] .bar{background:#d5e0f2}
+  .bar .fill{position:absolute; left:0; top:0; bottom:0; border-radius:99px; background:var(--cyan)}
+  .bar .line{position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--red)}
+  .bar .max{position:absolute; top:0; bottom:0; border-radius:99px; background:rgba(255,83,71,.28)}
+  .alerts{color:var(--mut); font-size:12px}
+  .alerts li{margin:2px 0}
+  .foot{color:var(--dim); font-size:11px; display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center}
+  .foot a{color:var(--cyan); text-decoration:none; font-weight:600}
+  /* Fullscreen: fill the host surface, taller stage. */
+  body.fs{padding:14px}
+  body.fs canvas{height:min(56vh,560px)}
+  /* Widescreen: side-by-side reflow at wide aspect / explicit wide toggle. */
+  body.wide .main{grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr)}
+  body.wide canvas{height:420px}
+  body.wide.fs canvas{height:min(62vh,640px)}
+  body.wide .zones{grid-template-columns:1fr 1fr}
+  body.wide .sun .chip{flex:1 1 0}
+  @media (max-width:560px){
+    .zones{grid-template-columns:1fr !important}
+    canvas{height:240px}
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <div>
+      <div class="title">ODIN <span class="eye">GOD'S EYE</span></div>
+      <div class="subtitle">Solar-Capacitor Projection Model — in-chat view</div>
+    </div>
+    <span class="badge" id="freshBadge">connecting…</span>
+    <span class="badge" id="stateTime">state —</span>
+    <div class="spacer"></div>
+    <div class="modes" role="group" aria-label="Display mode">
+      <button id="btnInline" type="button">Inline</button>
+      <button id="btnWide" type="button">Widescreen</button>
+      <button id="btnFull" type="button">Fullscreen</button>
+      <button id="btnRefresh" type="button">↻ Refresh</button>
+      <button id="btnGev" class="link" type="button">Full God's Eye View ↗</button>
+    </div>
+  </header>
+
+  <section class="sun" id="sunStrip" aria-label="Sun"></section>
+
+  <div class="main">
+    <section class="stage">
+      <canvas id="globe" width="960" height="480"></canvas>
+      <div class="cap">Top-down world — Odin corridor at −120.5° (amber: 10° Grid band, 1.2° Direct core) and its antipode; Thor band (violet, dashed) is a placeholder — its Antarctic junction is unpinned. Zone rings show saturation against the 0.8 release line (red tick).</div>
+    </section>
+    <div class="side">
+      <section class="card">
+        <h3>Model score — as recorded</h3>
+        <div class="scorebig" id="scoreBig">—</div>
+        <div class="alerts" id="scoreNote">Scored under the dataset's own rules (flare-first, M5+, inside the predicted lag window). Reported as recorded — never rounded up.</div>
+      </section>
+      <section class="card">
+        <h3>Watch zones</h3>
+        <div class="zones" id="zoneCards"></div>
+      </section>
+      <section class="card">
+        <h3>Alerts</h3>
+        <div class="alerts" id="alertsBox">—</div>
+      </section>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>This is the in-chat rendering of live Odin data. The photorealistic 3D globe lives in the full God's Eye View app on QUENCH —</span>
+    <a href="http://100.74.111.86:4173" id="gevLink" target="_blank" rel="noopener">open the full God's Eye View ↗</a>
+    <span>· Credits — Jason: Coding Innovator and Designer. Echo: Builder and Finisher.</span>
+  </div>
+</div>
+<script>
+"use strict";
+/* Odin God's Eye — MCP Apps view.
+   Bridge: JSON-RPC 2.0 over window.postMessage, per the MCP Apps
+   extension (io.modelcontextprotocol/ui, spec 2026-01-26):
+   ui/initialize -> hostContext, ui/notifications/initialized,
+   ui/notifications/tool-result / tool-input from the host,
+   tools/call back through the host, ui/request-display-mode,
+   ui/notifications/host-context-changed, ui/notifications/size-changed,
+   ui/open-link. With no host (standalone preview) it renders clearly
+   labelled sample data instead. */
+var GEV_URL = "http://100.74.111.86:4173";
+var RELEASE_LINE = 0.8;
+
+var SAMPLE = {
+  updated_utc: "2026-12-04T05:46:21Z", sample: true,
+  sun: { goes_flux: 7.1e-07, flare_class: "B8.5", flare_24h_peak: "C8.9",
+         density: 3.04, speed_km_s: 618.56, kp: 2.33, polar_absorption_share: 0.667 },
+  zones: [
+    { name: "Vanuatu",         lat: -16.5, lon: 168.0,  load: null, saturation: 0.00, saturation_24h_max: 0.00, status: "dissipating", verdict_odin: null },
+    { name: "Japan Izu/Bonin", lat: 30.5,  lon: 139.5,  load: null, saturation: 0.00, saturation_24h_max: 0.00, status: "dissipating", verdict_odin: null },
+    { name: "NZ Hikurangi",    lat: -38.5, lon: 178.5,  load: null, saturation: 0.54, saturation_24h_max: 0.61, status: "dissipating", verdict_odin: null },
+    { name: "Midland",         lat: 32.0,  lon: -102.1, load: null, saturation: 0.484, saturation_24h_max: 0.55, status: "dissipating", verdict_odin: null },
+    { name: "California target", lat: 40.2, lon: -121.4, load: null, saturation: 0.70, saturation_24h_max: 0.78, status: "dissipating", verdict_odin: null }
+  ],
+  usgs: { quakes_24h_m5plus: [], quakes_7d_m5plus_count: 53, near_zone_24h: [] },
+  score: { hits: 2, total: 10, accuracy: 0.2 },
+  alerts: []
+};
+
+/* ---------- tiny JSON-RPC bridge client ---------- */
+var rpcSeq = 0, rpcPending = {}, hostContext = null, bridgeLive = false;
+function rpcSend(obj){ window.parent.postMessage(obj, "*"); }
+function rpcRequest(method, params){
+  return new Promise(function(resolve, reject){
+    var id = ++rpcSeq; rpcPending[id] = {resolve: resolve, reject: reject};
+    rpcSend({jsonrpc: "2.0", id: id, method: method, params: params || {}});
+    setTimeout(function(){
+      if (rpcPending[id]) { delete rpcPending[id]; reject(new Error("timeout: " + method)); }
+    }, 20000);
+  });
+}
+function rpcNotify(method, params){ rpcSend({jsonrpc: "2.0", method: method, params: params || {}}); }
+window.addEventListener("message", function(ev){
+  var msg = ev.data; if (!msg || msg.jsonrpc !== "2.0") return;
+  if (msg.id !== undefined && rpcPending[msg.id]){
+    var p = rpcPending[msg.id]; delete rpcPending[msg.id];
+    if (msg.error) p.reject(new Error(msg.error.message || "rpc error")); else p.resolve(msg.result);
+    return;
+  }
+  if (msg.method === "ui/notifications/host-context-changed"){
+    applyHostContext(msg.params || {});
+  } else if (msg.method === "ui/notifications/tool-result"){
+    var data = extractToolData(msg.params);
+    if (data) render(data, {});
+  } else if (msg.method === "ui/notifications/tool-input"){
+    /* arguments for the call that opened this view; data follows in tool-result */
+  }
+});
+function extractToolData(result){
+  if (!result) return null;
+  if (result.structuredContent) return result.structuredContent;
+  var c = result.content || [];
+  for (var i = 0; i < c.length; i++){
+    if (c[i].type === "text"){ try { return JSON.parse(c[i].text); } catch (e) { /* not json */ } }
+  }
+  return null;
+}
+function applyHostContext(ctx){
+  if (ctx.theme) document.documentElement.setAttribute("data-theme", ctx.theme);
+  if (ctx.displayMode) setMode(ctx.displayMode, true);
+  hostContext = ctx;
+}
+
+/* ---------- display modes: inline / fullscreen / widescreen ---------- */
+var currentMode = "inline", wideOn = false;
+function setMode(mode, fromHost){
+  currentMode = mode;
+  document.body.classList.toggle("fs", mode === "fullscreen");
+  document.getElementById("btnFull").classList.toggle("on", mode === "fullscreen");
+  document.getElementById("btnInline").classList.toggle("on", mode !== "fullscreen");
+  reportSize();
+}
+function setWide(on){
+  wideOn = on;
+  document.body.classList.toggle("wide", on);
+  document.getElementById("btnWide").classList.toggle("on", on);
+  reportSize();
+}
+function autoWide(){
+  var w = document.documentElement.clientWidth, h = document.documentElement.clientHeight;
+  if (w / Math.max(h, 1) > 1.85 && w > 1000) setWide(true);
+}
+function reportSize(){
+  if (!bridgeLive || currentMode === "fullscreen") return;
+  var el = document.getElementById("app");
+  rpcNotify("ui/notifications/size-changed", { height: Math.ceil(el.getBoundingClientRect().height) + 4 });
+}
+document.getElementById("btnFull").addEventListener("click", function(){
+  if (!bridgeLive){ setMode("fullscreen"); return; }
+  rpcRequest("ui/request-display-mode", { mode: "fullscreen" })
+    .then(function(r){ setMode((r && r.mode) || "fullscreen"); })
+    .catch(function(){ setMode("fullscreen"); });
+});
+document.getElementById("btnInline").addEventListener("click", function(){
+  if (!bridgeLive){ setMode("inline"); return; }
+  rpcRequest("ui/request-display-mode", { mode: "inline" })
+    .then(function(r){ setMode((r && r.mode) || "inline"); })
+    .catch(function(){ setMode("inline"); });
+});
+document.getElementById("btnWide").addEventListener("click", function(){ setWide(!wideOn); });
+document.getElementById("btnGev").addEventListener("click", function(){
+  if (bridgeLive){
+    rpcRequest("ui/open-link", { url: GEV_URL }).catch(function(){ window.open(GEV_URL, "_blank"); });
+  } else { window.open(GEV_URL, "_blank"); }
+});
+document.getElementById("btnRefresh").addEventListener("click", function(){ refresh(); });
+if (window.ResizeObserver){
+  new ResizeObserver(function(){ autoWide(); }).observe(document.documentElement);
+}
+
+/* ---------- data ---------- */
+var state = null;
+function callTool(name, args){
+  return rpcRequest("tools/call", { name: name, arguments: args || {} }).then(extractToolData);
+}
+function refresh(){
+  if (!bridgeLive){ render(SAMPLE, { sample: true }); return; }
+  callTool("odin_status").then(function(data){
+    if (data) render(data, {});
+    return callTool("odin_health");
+  }).then(function(h){
+    if (h) applyHealth(h);
+  }).catch(function(){ /* keep last render */ });
+}
+function applyHealth(h){
+  var b = document.getElementById("freshBadge");
+  if (h.state_sample){ b.textContent = "SAMPLE DATA"; b.className = "badge sample"; }
+  else if (h.state_stale){ b.textContent = "STALE — last known picture"; b.className = "badge stale"; }
+  else { b.textContent = "● LIVE"; b.className = "badge live"; }
+}
+function fmt(n, d){ return (n === null || n === undefined || isNaN(n)) ? "—" : Number(n).toFixed(d); }
+
+function render(data, opts){
+  state = data;
+  var sun = data.sun || {};
+  document.getElementById("stateTime").textContent = "state " + (data.updated_utc || "—");
+  if (opts.sample || data.sample){
+    var b = document.getElementById("freshBadge");
+    b.textContent = "SAMPLE — standalone preview"; b.className = "badge sample";
+  }
+  var chips = [
+    ["Flare class", sun.flare_class || "—", ""],
+    ["24h peak", sun.flare_24h_peak || "—", ""],
+    ["GOES flux", sun.goes_flux ? Number(sun.goes_flux).toExponential(1) : "—", "W/m²"],
+    ["Density", fmt(sun.density, 2), "p/cm³"],
+    ["Wind speed", fmt(sun.speed_km_s, 0), "km/s"],
+    ["Kp", fmt(sun.kp, 2), ""],
+    ["Polar absorption", sun.polar_absorption_share != null ? Math.round(sun.polar_absorption_share * 100) + "%" : "—", ""]
+  ];
+  document.getElementById("sunStrip").innerHTML = chips.map(function(c){
+    return '<div class="chip"><div class="k">' + c[0] + '</div><div class="v">' +
+           c[1] + (c[2] ? ' <small>' + c[2] + '</small>' : '') + '</div></div>';
+  }).join("");
+
+  var zones = data.zones || [];
+  document.getElementById("zoneCards").innerHTML = zones.map(function(z){
+    var sat = (z.saturation == null) ? null : Number(z.saturation);
+    var mx = (z.saturation_24h_max == null) ? null : Number(z.saturation_24h_max);
+    var pct = sat == null ? 0 : Math.round(sat * 100);
+    var fillColor = sat == null ? "var(--ghost)" : (sat >= RELEASE_LINE ? "var(--red)" : (sat >= 0.6 ? "var(--amber)" : "var(--cyan)"));
+    var verdict = z.verdict_odin ? z.verdict_odin : "— (no verdict while dissipating)";
+    var rel = (mx != null && mx >= RELEASE_LINE) ? ' · <span style="color:var(--red);font-weight:700">full release in 24h forecast</span>' : "";
+    return '<div class="zone"><div class="row"><span class="name">' + esc(z.name) + '</span>' +
+      '<span class="status" style="color:' + statusColor(z.status) + '">' + esc(z.status || "—") + '</span></div>' +
+      '<div class="bar"><div class="max" style="left:0;width:' + (mx == null ? 0 : mx * 100) + '%"></div>' +
+      '<div class="fill" style="width:' + pct + '%;background:' + fillColor + '"></div>' +
+      '<div class="line" style="left:80%"></div></div>' +
+      '<div class="meta">Saturation ' + (sat == null ? "unknown" : pct + "%") +
+      ' · 24h max ' + (mx == null ? "—" : Math.round(mx * 100) + "%") + rel + '<br>' +
+      'Load ' + (z.load == null ? "unknown" : z.load) + ' · Odin verdict ' + esc(String(verdict)) + '</div></div>';
+  }).join("");
+
+  var sc = data.score || {};
+  document.getElementById("scoreBig").innerHTML =
+    (sc.hits == null ? "—" : sc.hits) + " / " + (sc.total == null ? "—" : sc.total) +
+    ' <small>hits · accuracy ' + (sc.accuracy == null ? "—" : Math.round(sc.accuracy * 100) + "%") + '</small>';
+
+  var alerts = data.alerts || [];
+  document.getElementById("alertsBox").innerHTML = alerts.length
+    ? "<ul style='margin:0;padding-left:16px'>" + alerts.map(function(a){
+        return "<li>" + esc(typeof a === "string" ? a : JSON.stringify(a)) + "</li>"; }).join("") + "</ul>"
+    : "No alerts raised by the monitor.";
+  drawGlobe();
+  reportSize();
+}
+function esc(s){
+  return String(s).replace(/[&<>"']/g, function(ch){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];
+  });
+}
+function statusColor(s){
+  s = (s || "").toLowerCase();
+  if (s.indexOf("charg") >= 0) return "var(--amber)";
+  if (s.indexOf("releas") >= 0) return "var(--red)";
+  if (s.indexOf("dissip") >= 0) return "var(--ghost)";
+  return "var(--mut)";
+}
+
+/* ---------- canvas world ---------- */
+/* Coarse continent outlines (lon/lat), a schematic treatment. */
+var LAND = [
+  [[-168,66],[-140,70],[-125,71],[-110,68],[-95,69],[-85,66],[-80,62],[-78,58],[-85,55],[-92,57],[-95,50],[-90,48],[-85,46],[-76,44],[-70,42],[-74,39],[-76,35],[-80,32],[-81,26],[-84,30],[-89,30],[-94,29],[-97,26],[-97,22],[-94,18],[-90,15],[-83,9],[-79,9],[-77,7],[-80,10],[-86,13],[-92,15],[-97,16],[-102,18],[-105,20],[-110,23],[-114,28],[-117,33],[-122,37],[-124,46],[-130,55],[-150,60],[-162,62],[-168,66]],
+  [[-77,7],[-70,11],[-62,10],[-55,6],[-51,4],[-50,-1],[-44,-3],[-35,-8],[-39,-13],[-40,-20],[-48,-26],[-52,-33],[-58,-39],[-62,-41],[-65,-45],[-67,-50],[-68,-54],[-71,-54],[-73,-46],[-73,-37],[-71,-30],[-70,-20],[-70,-18],[-75,-15],[-79,-8],[-80,-4],[-77,1],[-77,7]],
+  [[-10,36],[-9,43],[-2,48],[0,46],[-5,50],[3,53],[8,55],[8,57],[12,56],[18,56],[21,59],[18,60],[12,60],[5,59],[5,62],[10,64],[14,67],[18,69],[25,71],[31,70],[40,68],[50,69],[60,69],[70,72],[85,73],[100,77],[115,73],[130,71],[145,72],[158,70],[170,67],[178,66],[178,64],[162,60],[156,52],[142,50],[140,45],[135,40],[130,38],[127,40],[122,38],[120,32],[122,28],[115,23],[108,18],[106,9],[103,2],[100,6],[98,10],[95,16],[92,20],[89,22],[86,20],[80,15],[77,8],[73,12],[72,19],[68,23],[62,25],[57,27],[52,28],[50,25],[48,28],[44,29],[43,35],[42,38],[40,41],[36,36],[30,36],[27,37],[23,36],[19,40],[15,38],[12,44],[8,44],[3,42],[0,39],[-2,37],[-6,36],[-10,36]],
+  [[-17,15],[-16,20],[-14,24],[-10,29],[-6,34],[-2,35],[3,37],[10,37],[11,34],[20,32],[30,31],[32,31],[35,28],[37,22],[39,20],[41,15],[43,12],[46,11],[50,12],[53,12],[55,17],[58,20],[59,22],[57,24],[52,25],[50,27],[48,29],[44,29],[43,31],[40,31],[36,31],[34,28],[35,24],[34,20],[33,15],[35,12],[38,10],[40,8],[42,5],[41,0],[40,-5],[39,-10],[37,-15],[35,-20],[33,-26],[30,-30],[27,-33],[20,-35],[18,-33],[17,-30],[15,-27],[13,-20],[12,-15],[13,-10],[12,-6],[9,-1],[9,3],[6,4],[0,5],[-3,5],[-8,5],[-13,8],[-16,12],[-17,15]],
+  [[95,10],[98,15],[100,20],[103,25],[106,29],[108,33],[110,35],[112,38],[115,40],[118,42],[120,45],[122,48],[125,50],[127,52],[130,55],[135,58],[140,60],[142,62],[145,65],[150,68],[155,70],[160,72],[165,73],[170,74],[175,75],[178,76],[178,70],[170,66],[162,62],[158,58],[156,52],[150,50],[145,48],[142,45],[140,42],[138,38],[135,35],[132,33],[130,30],[127,28],[124,25],[121,22],[118,20],[115,18],[112,15],[110,12],[108,10],[105,8],[102,6],[100,5],[97,7],[95,10]],
+  [[113,-22],[114,-28],[115,-33],[118,-35],[124,-33],[129,-32],[132,-32],[135,-35],[137,-35],[139,-37],[141,-38],[144,-38],[146,-39],[149,-37],[150,-37],[153,-32],[153,-27],[151,-24],[149,-20],[146,-19],[143,-15],[142,-11],[141,-14],[139,-17],[137,-20],[135,-22],[133,-25],[131,-28],[130,-31],[128,-32],[126,-33],[124,-34],[122,-34],[120,-33],[117,-32],[115,-31],[113,-28],[113,-25],[113,-22]],
+  [[167,-45],[170,-43],[172,-41],[174,-39],[176,-37],[178,-37],[176,-40],[174,-42],[172,-44],[169,-46],[167,-46],[167,-45]],
+  [[-46,60],[-44,62],[-42,65],[-40,68],[-38,70],[-32,72],[-28,74],[-24,76],[-22,78],[-28,80],[-35,80],[-42,78],[-48,76],[-52,73],[-54,70],[-53,66],[-50,63],[-46,60]],
+  [[130,-2],[135,-3],[140,-4],[145,-4],[148,-5],[146,-8],[142,-9],[138,-9],[134,-8],[131,-6],[130,-2]],
+  [[95,5],[100,3],[105,0],[110,-3],[115,-6],[120,-8],[125,-9],[120,-10],[112,-10],[105,-8],[100,-6],[96,-2],[95,5]]
+];
+function xOf(lon, w){ return (lon + 180) / 360 * w; }
+function yOf(lat, h){ return (90 - lat) / 180 * h; }
+
+var pulseT = 0;
+function drawGlobe(){
+  var cv = document.getElementById("globe");
+  var dpr = window.devicePixelRatio || 1;
+  var w = cv.clientWidth, h = cv.clientHeight;
+  if (!w || !h) return;
+  if (cv.width !== Math.round(w * dpr)){ cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  var ctx = cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  /* graticule */
+  ctx.strokeStyle = "rgba(90,120,180,.16)"; ctx.lineWidth = 1;
+  for (var lon = -150; lon <= 180; lon += 30){
+    ctx.beginPath(); ctx.moveTo(xOf(lon, w), 0); ctx.lineTo(xOf(lon, w), h); ctx.stroke();
+  }
+  for (var lat = -60; lat <= 60; lat += 30){
+    ctx.beginPath(); ctx.moveTo(0, yOf(lat, h)); ctx.lineTo(w, yOf(lat, h)); ctx.stroke();
+  }
+  /* land */
+  var light = document.documentElement.getAttribute("data-theme") === "light";
+  ctx.fillStyle = light ? "rgba(70,110,70,.35)" : "rgba(84,140,96,.30)";
+  ctx.strokeStyle = light ? "rgba(50,90,55,.55)" : "rgba(120,190,140,.45)";
+  LAND.forEach(function(poly){
+    ctx.beginPath();
+    poly.forEach(function(pt, i){
+      var x = xOf(pt[0], w), y = yOf(pt[1], h);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  });
+
+  function corridor(lonC, coreDeg, bandDeg, colorCore, colorBand, dashed){
+    var bx0 = xOf(lonC - bandDeg, w), bx1 = xOf(lonC + bandDeg, w);
+    ctx.fillStyle = colorBand; ctx.fillRect(bx0, 0, bx1 - bx0, h);
+    var cx0 = xOf(lonC - coreDeg, w), cx1 = xOf(lonC + coreDeg, w);
+    ctx.fillStyle = colorCore; ctx.fillRect(cx0, 0, Math.max(cx1 - cx0, 2), h);
+    ctx.strokeStyle = colorCore; ctx.lineWidth = 1.5; ctx.setLineDash(dashed || []);
+    ctx.beginPath(); ctx.moveTo(xOf(lonC, w), 0); ctx.lineTo(xOf(lonC, w), h); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  /* Odin axis -120.5 and antipode +59.5; Thor placeholder +29.5 */
+  corridor(-120.5, 1.2, 10, "rgba(255,176,32,.85)", "rgba(255,176,32,.14)");
+  corridor(59.5, 1.2, 10, "rgba(255,176,32,.5)", "rgba(255,176,32,.08)");
+  corridor(29.5, 1.2, 10, "rgba(154,123,255,.55)", "rgba(154,123,255,.08)", [6, 5]);
+  ctx.fillStyle = "rgba(255,176,32,.9)"; ctx.font = "600 10px sans-serif";
+  ctx.fillText("ODIN −120.5°", xOf(-120.5, w) + 5, 13);
+  ctx.fillStyle = "rgba(154,123,255,.9)";
+  ctx.fillText("THOR (placeholder)", xOf(29.5, w) + 5, 13);
+
+  /* solar wind particles streaming from the left (sun side) */
+  var sun = (state && state.sun) || {};
+  var dens = sun.density == null ? 3 : Number(sun.density);
+  ctx.fillStyle = "rgba(255,214,90,.5)";
+  var n = Math.min(90, 12 + Math.round(dens * 6));
+  for (var i = 0; i < n; i++){
+    var px = ((i * 67 + pulseT * (14 + (i % 5) * 5)) % (w + 30)) - 15;
+    var py = ((i * 41) % h);
+    ctx.fillRect(px, py, 5, 1.4);
+  }
+
+  /* zones */
+  var zones = (state && state.zones) || [];
+  zones.forEach(function(z){
+    if (z.lat == null || z.lon == null) return;
+    var x = xOf(Number(z.lon), w), y = yOf(Number(z.lat), h);
+    var col = statusColor(z.status);
+    var cssCol = col === "var(--amber)" ? "#ffb020" : col === "var(--red)" ? "#ff5347" : "#7e93b8";
+    var load = z.load == null ? null : Number(z.load);
+    var base = load == null ? 5 : 5 + Math.min(9, Math.abs(load) / 14);
+    var pulse = (Math.sin(pulseT / 380 + x) + 1) / 2;
+    ctx.strokeStyle = cssCol; ctx.globalAlpha = 0.55;
+    ctx.beginPath(); ctx.arc(x, y, base + 5 + pulse * 7, 0, Math.PI * 2); ctx.stroke();
+    ctx.globalAlpha = 1;
+    /* saturation ring with red tick at 0.8 */
+    var sat = z.saturation == null ? null : Number(z.saturation);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(140,160,200,.35)";
+    ctx.beginPath(); ctx.arc(x, y, base + 4, 0, Math.PI * 2); ctx.stroke();
+    if (sat != null){
+      ctx.strokeStyle = sat >= RELEASE_LINE ? "#ff5347" : (sat >= 0.6 ? "#ffb020" : "#39c2d7");
+      ctx.beginPath(); ctx.arc(x, y, base + 4, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(sat, 1)); ctx.stroke();
+    }
+    var tickA = -Math.PI / 2 + Math.PI * 2 * RELEASE_LINE;
+    ctx.strokeStyle = "#ff5347"; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x + Math.cos(tickA) * (base + 1), y + Math.sin(tickA) * (base + 1));
+    ctx.lineTo(x + Math.cos(tickA) * (base + 7), y + Math.sin(tickA) * (base + 7));
+    ctx.stroke();
+    /* marker */
+    ctx.fillStyle = cssCol;
+    ctx.beginPath(); ctx.arc(x, y, load == null ? 3 : base, 0, Math.PI * 2); ctx.fill();
+    if (load == null){ ctx.strokeStyle = cssCol; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, base, 0, Math.PI * 2); ctx.stroke(); }
+    ctx.fillStyle = light ? "#20304d" : "#dfe8fa"; ctx.font = "600 10px sans-serif";
+    if (x > w - 120){ ctx.textAlign = "right"; ctx.fillText(z.name, x - base - 9, y + 3); ctx.textAlign = "left"; }
+    else { ctx.fillText(z.name, x + base + 9, y + 3); }
+  });
+}
+(function animate(){
+  pulseT += 16;
+  if (state) drawGlobe();
+  requestAnimationFrame(animate);
+})();
+
+/* ---------- boot: MCP Apps handshake, or standalone sample ---------- */
+(function boot(){
+  var params = new URLSearchParams(location.search);
+  if (params.get("mock") === "1" || window.__ODIN_MOCK__){
+    render(window.__ODIN_MOCK__ || SAMPLE, { sample: true });
+    if (params.get("wide") === "1") setWide(true);
+    if (params.get("fs") === "1") setMode("fullscreen");
+    autoWide();
+    return;
+  }
+  var settled = false;
+  rpcRequest("ui/initialize", {
+    protocolVersion: "2026-01-26",
+    appInfo: { name: "odin-gods-eye", version: "0.2.0" },
+    appCapabilities: { availableDisplayModes: ["inline", "fullscreen"] }
+  }).then(function(result){
+    settled = true; bridgeLive = true;
+    applyHostContext((result && result.hostContext) || {});
+    rpcNotify("ui/notifications/initialized", {});
+    refresh();
+  }).catch(function(){
+    if (!settled){ render(SAMPLE, { sample: true }); }
+  });
+  setTimeout(function(){
+    if (!bridgeLive && !settled){ render(SAMPLE, { sample: true }); }
+  }, 2500);
+  autoWide();
+})();
+</script>
+</body>
+</html>
