@@ -1,0 +1,3 @@
+Parsed: 26 flares, 134 runs, 10 quakes, 3 crossings
+Score: 2/10 hits
+Report written: D:\ECHO_OMEGA_PRIME\01_WORKSPACES\odin-review\score-report-2026-12-03.md

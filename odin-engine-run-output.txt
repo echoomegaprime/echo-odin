@@ -1,0 +1,16 @@
+ODIN FORWARD PICTURE — 2026-12-04T05:14:28Z UTC
+  Latest flare: class unknown (peak flux 1.0579448826320004e-05, peak 2026-12-03T05:20:00Z)
+  Solar wind: density 3.13 p/cm3, speed 585.61 km/s; Kp 2.33
+  Poles absorb 67% — ground takes 33%.
+  Zones by load:
+    Vanuatu: dissipating — density under the threshold of 10, nothing stored (saturation 0.00).
+    Japan Izu/Bonin: dissipating — density under the threshold of 10, nothing stored (saturation 0.00).
+    NZ Hikurangi: dissipating — density under the threshold of 10, nothing stored (saturation 0.54).
+    Midland: dissipating — density under the threshold of 10, nothing stored (saturation 0.48).
+    California target: dissipating — density under the threshold of 10, nothing stored (saturation 0.70).
+  24h saturation forecast:
+    Vanuatu: stays leak for the next 24 hours.
+    Japan Izu/Bonin: stays leak for the next 24 hours.
+    NZ Hikurangi: stays leak for the next 24 hours.
+    Midland: stays leak for the next 24 hours.
+    California target: stays leak for the next 24 hours.

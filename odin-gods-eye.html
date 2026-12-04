@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Odin-SCPM — God's-Eye View</title>
+<!--
+  ================================================================
+  ODIN GOD'S-EYE VIEW — DATA CONTRACT (for the engine crew)
+  ================================================================
+  This page renders ONE data object: ODIN_DATA (defined in the
+  first script block below). To go live, replace that object with
+  engine JSON of exactly this shape — no page changes needed.
+  Field names mirror the Odin-SCPM engine (predict_activity /
+  predict_zone_release in odin_scpm) plus the zone registry's
+  lat/lon placement fields.
+
+  {
+    "generated_at": ISO-8601 string,
+    "sun":  { "flare_class": "M8.9", "flare_flux": 8.9e-5,
+              "solar_density": 30.4,        // protons/cm^3
+              "solar_speed_kms": 512, "kp": 6.7 },
+    "polar_share": 0.23,        // polar_absorption_share(kp), 0..1
+    "ground_share": 0.77,       // 1 - polar_share
+    "axes": {
+      "odin_meridian_deg": -120.5, "odin_core_deg": 1.2, "odin_grid_deg": 10,
+      "thor_meridian_deg": 29.5,          // Thor axis, SEPARATE from Odin
+      "thor_axis_confirmed": false,       // false = placeholder, drawn dashed
+      "junction": { "lat": -78.0, "lon": 110.0, "confirmed": false,
+                    "label": "Antarctic junction — mountain at the magnetic point" }
+    },
+    "scoreboard": { "predictions": 148, "hits": 121, "misses": 27 },
+    "zones": [ {
+      "name": "Vanuatu", "lat": -16.0, "lon": 167.9,   // registry placement
+      "status": "charging" | "dissipating",
+      "load": 118.4 | null,          // null = unknown (never shown as zero)
+      "charge_units": 89.0 | null,   // flare charge, shown even if dissipating
+      "polar_share": 0.23, "ground_share": 0.77,
+      "verdict_geo":    { "code": "DIRECT"|"GRID"|"GHOST", "label": "...", "deviation_deg": 0.9 } | null,
+      "verdict_ground": { "code": "DIRECT"|"GRID"|"GHOST", "label": "..." } | null,
+      "release": "leak" | "full" | null,
+      "saturation": 0.83 | null,
+      "saturation_curve": [ { "t_hours": 0, "saturation": 0.83 }, ... ],  // out to 1008 h
+      "release_eta_hours": 9 | null,   // hours from generated_at
+      "window_minutes": 1440 | null,
+      "hold_days": 21 | null,          // capacitor hold, max 42
+      "lag_minutes": 640 | null,
+      "record": { "hits": 26, "misses": 4 }   // scoring-loop track record
+    } ]
+  }
+
+  DISPLAY RULES the page applies when scrubbing the 42-day timeline:
+  - full release: load holds until release_eta_hours, the pin flares
+    inside its window, then drops to 10% at once (Bob's dry-capacitor
+    cliff — the dump is instant, it is never graded).
+  - leak: after eta, remaining load decays to 75% per day.
+  - past hold_days the banked charge is expired: load shows 0.
+  - load null stays "unknown" at every scrub time.
+  ================================================================
+-->
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; height: 100%; background: #04070f; color: #dfe9f5;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+#app { display: flex; flex-direction: column; height: 100vh; }
+header { padding: 8px 14px 6px; border-bottom: 1px solid #1b3350; background: #060d1a; }
+header .titlerow { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+h1 { font-size: 17px; margin: 0; letter-spacing: 0.12em; color: #aee6ff; }
+.subtitle { color: #7f95ad; font-size: 12px; }
+#sunbar { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 6px; font-size: 13px; align-items: center; }
+#sunbar .lab { color: #7f95ad; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
+#sunbar b { color: #ffd76a; }
+#splitwrap { flex: 1 1 220px; min-width: 200px; }
+#splitbar { display: flex; height: 12px; border-radius: 6px; overflow: hidden; border: 1px solid #2c537a; }
+#split-polar { background: #7a5cff; height: 100%; transition: width 0.4s; }
+#split-ground { background: #ffb347; height: 100%; transition: width 0.4s; }
+#split-label { font-size: 11px; color: #9db4cc; margin-top: 2px; }
+main { display: flex; flex: 1; min-height: 0; }
+#mapwrap { flex: 1; position: relative; min-width: 0; }
+#globe { display: block; cursor: pointer; }
+#legend { position: absolute; left: 10px; bottom: 10px; background: rgba(5,10,20,0.82);
+  border: 1px solid #1b3350; border-radius: 8px; padding: 8px 10px; font-size: 11px; color: #9db4cc; }
+#legend div { margin: 2px 0; }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+aside { width: 300px; flex: 0 0 300px; border-left: 1px solid #1b3350; background: #060d1a;
+  padding: 10px 12px; overflow-y: auto; }
+aside h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: #7f95ad; margin: 12px 0 6px; }
+aside h2:first-child { margin-top: 0; }
+.sb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.sb-cell { background: #0a1728; border: 1px solid #1b3350; border-radius: 8px; padding: 7px 9px; }
+.sb-cell .n { font-size: 19px; font-weight: 700; color: #aee6ff; }
+.sb-cell .l { font-size: 10px; color: #7f95ad; text-transform: uppercase; letter-spacing: 0.07em; }
+.rankrow { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px dashed #14273f; font-size: 13px; }
+.rankrow:last-child { border-bottom: none; }
+#zonecard h3 { margin: 0 0 6px; font-size: 15px; color: #aee6ff; }
+.kv { display: flex; justify-content: space-between; gap: 10px; padding: 2px 0; font-size: 12.5px; border-bottom: 1px dashed #14273f; }
+.kv span { color: #7f95ad; }
+.kv b { text-align: right; font-weight: 600; }
+.dim { color: #7f95ad; }
+.small { font-size: 11px; }
+.v-direct { color: #3df5a6; font-weight: 700; }
+.v-grid { color: #ffc857; font-weight: 700; }
+.v-ghost { color: #b39dff; font-weight: 700; }
+#spark { margin-top: 8px; background: #0a1728; border: 1px solid #1b3350; border-radius: 6px; width: 100%; }
+footer { border-top: 1px solid #1b3350; background: #060d1a; padding: 8px 14px 10px; }
+#timeline { display: flex; align-items: center; gap: 12px; }
+#scrub { flex: 1; accent-color: #40beff; height: 26px; }
+#scrub-label { font-size: 13px; color: #aee6ff; min-width: 170px; }
+.tbtn { background: #0a1728; color: #dfe9f5; border: 1px solid #2c537a; border-radius: 6px;
+  padding: 5px 12px; font-size: 13px; cursor: pointer; }
+.tbtn:hover { border-color: #40beff; }
+#ticks { display: flex; justify-content: space-between; font-size: 10px; color: #5f748e; margin: 0 2px; }
+@media (max-width: 760px) {
+  main { flex-direction: column; }
+  aside { width: auto; flex: 0 0 auto; border-left: none; border-top: 1px solid #1b3350; }
+  #mapwrap { min-height: 46vh; }
+}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="titlerow">
+      <h1>ODIN-SCPM — GOD'S-EYE VIEW</h1>
+      <span class="subtitle">Solar-Capacitor Projection Model · Earth from above · two axes: Odin &amp; Thor</span>
+    </div>
+    <div id="sunbar">
+      <span><span class="lab">Latest flare</span> <b id="sun-flare">—</b></span>
+      <span><span class="lab">Solar wind density</span> <b id="sun-density">—</b> p/cm³</span>
+      <span><span class="lab">Speed</span> <b id="sun-speed">—</b> km/s</span>
+      <span><span class="lab">Kp</span> <b id="sun-kp">—</b></span>
+      <div id="splitwrap">
+        <div id="splitbar"><div id="split-polar"></div><div id="split-ground"></div></div>
+        <div id="split-label">Polar split —</div>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div id="mapwrap">
+      <canvas id="globe"></canvas>
+      <div id="legend">
+        <div><span class="sw" style="background:#3df5a6"></span>DIRECT verdict</div>
+        <div><span class="sw" style="background:#ffc857"></span>GRID verdict</div>
+        <div><span class="sw" style="background:#b39dff"></span>GHOST verdict</div>
+        <div><span class="sw" style="background:#ff5a3c"></span>Ring filling = release window approaching (red = full, amber = leak)</div>
+        <div>Pin size &amp; pulse speed = load · grey hollow pin = load unknown</div>
+      </div>
+    </div>
+    <aside>
+      <h2>Scoreboard — model vs reality</h2>
+      <div class="sb-grid">
+        <div class="sb-cell"><div class="n" id="sb-acc">—</div><div class="l">Scored accuracy</div></div>
+        <div class="sb-cell"><div class="n" id="sb-pred">—</div><div class="l">Predictions made</div></div>
+        <div class="sb-cell"><div class="n" id="sb-hits">—</div><div class="l">Windows hit</div></div>
+        <div class="sb-cell"><div class="n" id="sb-miss">—</div><div class="l">Windows missed</div></div>
+      </div>
+      <h2>Top loaded zones (at scrub time)</h2>
+      <div id="ranking"></div>
+      <h2>Zone</h2>
+      <div id="zonecard"><p class="dim">Click a zone pin for its card.</p></div>
+      <h2>Per-zone track record</h2>
+      <div id="zonerecords"></div>
+    </aside>
+  </main>
+  <footer>
+    <div id="timeline">
+      <button class="tbtn" id="nowbtn">Now</button>
+      <button class="tbtn" id="playbtn">▶ Play</button>
+      <input type="range" id="scrub" min="0" max="1008" step="1" value="0">
+      <span id="scrub-label">+0d 0h</span>
+    </div>
+    <div id="ticks"><span>now</span><span>+1d</span><span>+7d</span><span>+14d</span><span>+21d</span><span>+28d</span><span>+35d</span><span>+42d (capacitor hold limit)</span></div>
+  </footer>
+</div>
+<script>
+/* ================================================================
+   ODIN_DATA — SAMPLE DATA. The engine crew replaces this whole
+   object with live engine JSON of exactly this shape; the page
+   structure does not change. See the contract comment at the top
+   of odin-gods-eye.html.
+   ================================================================ */
+var ODIN_DATA = {
+  "generated_at": "2026-12-03T18:46:00-06:00",
+  "sun": {
+    "flare_class": "M8.9",
+    "flare_flux": 8.9e-5,
+    "solar_density": 30.4,
+    "solar_speed_kms": 512,
+    "kp": 6.7
+  },
+  "polar_share": 0.23,
+  "ground_share": 0.77,
+  "axes": {
+    "odin_meridian_deg": -120.5,
+    "odin_core_deg": 1.2,
+    "odin_grid_deg": 10,
+    "thor_meridian_deg": 29.5,
+    "thor_axis_confirmed": false,
+    "junction": { "lat": -78.0, "lon": 110.0, "label": "Antarctic junction — mountain at the magnetic point", "confirmed": false }
+  },
+  "scoreboard": { "predictions": 148, "hits": 121, "misses": 27 },
+  "zones": [
+    {
+      "name": "Dutchsinse Target", "lat": 40.2, "lon": -121.4,
+      "status": "charging", "load": 92.5, "charge_units": 89.0,
+      "polar_share": 0.23, "ground_share": 0.77,
+      "verdict_geo": { "code": "DIRECT", "label": "Direct Match: Core Odin Axis Corridor", "deviation_deg": 0.9 },
+      "verdict_ground": { "code": "DIRECT", "label": "Direct Match: Core Odin Axis Corridor" },
+      "release": "leak", "saturation": 0.74,
+      "saturation_curve": [
+        { "t_hours": 0, "saturation": 0.74 }, { "t_hours": 24, "saturation": 0.76 },
+        { "t_hours": 48, "saturation": 0.75 }, { "t_hours": 168, "saturation": 0.70 },
+        { "t_hours": 1008, "saturation": 0.66 }
+      ],
+      "release_eta_hours": 30, "window_minutes": 4320, "hold_days": 42, "lag_minutes": 812,
+      "record": { "hits": 31, "misses": 5 }
+    },
+    {
+      "name": "Midland Texas", "lat": 32.03, "lon": -102.14,
+      "status": "charging", "load": 61.2, "charge_units": 89.0,
+      "polar_share": 0.23, "ground_share": 0.77,
+      "verdict_geo": { "code": "GHOST", "label": "Ghost Deviation: External to Axis Node", "deviation_deg": 18.36 },
+      "verdict_ground": { "code": "GHOST", "label": "Ghost Deviation: External to Axis Node" },
+      "release": "leak", "saturation": 0.51,
+      "saturation_curve": [
+        { "t_hours": 0, "saturation": 0.51 }, { "t_hours": 24, "saturation": 0.53 },
+        { "t_hours": 72, "saturation": 0.55 }, { "t_hours": 1008, "saturation": 0.52 }
+      ],
+      "release_eta_hours": 55, "window_minutes": 2880, "hold_days": 38, "lag_minutes": 1040,
+      "record": { "hits": 18, "misses": 7 }
+    },
+    {
+      "name": "Vanuatu", "lat": -16.0, "lon": 167.9,
+      "status": "charging", "load": 118.4, "charge_units": 89.0,
+      "polar_share": 0.23, "ground_share": 0.77,
+      "verdict_geo": { "code": "GHOST", "label": "Ghost Deviation: External to Axis Node", "deviation_deg": 71.6 },
+      "verdict_ground": { "code": "GRID", "label": "Grid Match: Within 10-Degree Geometric Limit (ground-adjusted)" },
+      "release": "full", "saturation": 0.83,
+      "saturation_curve": [
+        { "t_hours": 0, "saturation": 0.83 }, { "t_hours": 12, "saturation": 0.85 },
+        { "t_hours": 24, "saturation": 0.86 }, { "t_hours": 48, "saturation": 0.84 },
+        { "t_hours": 1008, "saturation": 0.60 }
+      ],
+      "release_eta_hours": 9, "window_minutes": 1440, "hold_days": 21, "lag_minutes": 640,
+      "record": { "hits": 26, "misses": 4 }
+    },
+    {
+      "name": "Japan Izu-Bonin", "lat": 30.9, "lon": 139.9,
+      "status": "charging", "load": 74.8, "charge_units": 89.0,
+      "polar_share": 0.23, "ground_share": 0.77,
+      "verdict_geo": { "code": "GHOST", "label": "Ghost Deviation: External to Axis Node", "deviation_deg": 99.6 },
+      "verdict_ground": { "code": "GHOST", "label": "Ghost Deviation: External to Axis Node" },
+      "release": "leak", "saturation": 0.62,
+      "saturation_curve": [
+        { "t_hours": 0, "saturation": 0.62 }, { "t_hours": 24, "saturation": 0.64 },
+        { "t_hours": 96, "saturation": 0.66 }, { "t_hours": 1008, "saturation": 0.61 }
+      ],
+      "release_eta_hours": 80, "window_minutes": 3600, "hold_days": 30, "lag_minutes": 905,
+      "record": { "hits": 22, "misses": 6 }
+    },
+    {
+      "name": "NZ Hikurangi", "lat": -39.0, "lon": 178.3,
+      "status": "charging", "load": 47.3, "charge_units": 89.0,
+      "polar_share": 0.23, "ground_share": 0.77,
+      "verdict_geo": { "code": "GHOST", "label": "Ghost Deviation: External to Axis Node", "deviation_deg": 61.2 },
+      "verdict_ground": { "code": "GHOST", "label": "Ghost Deviation: External to Axis Node" },
+      "release": "full", "saturation": 0.79,
+      "saturation_curve": [
+        { "t_hours": 0, "saturation": 0.79 }, { "t_hours": 10, "saturation": 0.81 },
+        { "t_hours": 24, "saturation": 0.83 }, { "t_hours": 48, "saturation": 0.80 },
+        { "t_hours": 1008, "saturation": 0.58 }
+      ],
+      "release_eta_hours": 20, "window_minutes": 2160, "hold_days": 26, "lag_minutes": 1180,
+      "record": { "hits": 15, "misses": 3 }
+    },
+    {
+      "name": "Reykjanes Iceland", "lat": 63.9, "lon": -22.4,
+      "status": "dissipating", "load": 0.0, "charge_units": 12.0,
+      "polar_share": 0.23, "ground_share": 0.77,
+      "verdict_geo": null, "verdict_ground": null,
+      "release": null, "saturation": 0.44,
+      "saturation_curve": [
+        { "t_hours": 0, "saturation": 0.44 }, { "t_hours": 1008, "saturation": 0.45 }
+      ],
+      "release_eta_hours": null, "window_minutes": null, "hold_days": null, "lag_minutes": null,
+      "record": { "hits": 9, "misses": 2 }
+    },
+    {
+      "name": "Aleutian Arc", "lat": 52.0, "lon": -175.0,
+      "status": "charging", "load": null, "charge_units": null,
+      "polar_share": 0.23, "ground_share": 0.77,
+      "verdict_geo": { "code": "GHOST", "label": "Ghost Deviation: External to Axis Node", "deviation_deg": 54.5 },
+      "verdict_ground": null,
+      "release": null, "saturation": null,
+      "saturation_curve": [],
+      "release_eta_hours": null, "window_minutes": null, "hold_days": null, "lag_minutes": null,
+      "record": { "hits": 0, "misses": 0 }
+    }
+  ]
+};
+
+</script>
+<script>
+'use strict';
+/* Odin God's-eye view — rendering + interaction.
+   Data comes from the ODIN_DATA object defined in the page (see the
+   contract comment at the top of odin-gods-eye.html). */
+
+function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+function fmt(n, d) { return (n === null || n === undefined) ? 'unknown' : Number(n).toFixed(d); }
+
+/* Coarse stylised continent outlines as [lon, lat] polygons. Deliberately
+   low-detail: the map is a display surface for corridors and zones, not a
+   navigation chart. */
+var CONTINENTS = [
+  [[-168,65],[-158,71],[-145,70],[-135,69],[-125,71],[-115,68],[-105,72],[-95,80],[-88,80],[-82,72],[-80,66],[-86,61],[-94,58],[-95,54],[-89,52],[-92,48],[-88,43],[-83,41],[-78,39],[-75,36],[-76,32],[-80,30],[-81,26],[-84,28],[-87,30],[-89,29],[-92,29],[-95,28],[-97,26],[-97,22],[-94,18],[-90,19],[-87,15],[-83,9],[-79,9],[-83,12],[-87,14],[-90,14],[-95,16],[-100,18],[-105,20],[-108,23],[-110,24],[-112,28],[-115,30],[-118,33],[-122,37],[-124,42],[-124,47],[-128,52],[-133,56],[-140,60],[-152,58],[-158,56],[-162,58],[-165,60]],
+  [[-45,60],[-40,64],[-32,68],[-22,70],[-20,74],[-25,78],[-35,80],[-50,78],[-55,74],[-55,70],[-52,64]],
+  [[-79,9],[-75,11],[-70,12],[-64,11],[-60,9],[-53,5],[-50,0],[-44,-3],[-38,-5],[-35,-8],[-39,-13],[-40,-20],[-42,-23],[-48,-27],[-52,-33],[-55,-35],[-58,-39],[-62,-41],[-65,-45],[-67,-50],[-68,-54],[-71,-54],[-73,-50],[-73,-44],[-72,-38],[-71,-32],[-70,-24],[-70,-18],[-75,-15],[-79,-8],[-81,-4],[-80,1],[-77,4],[-78,7]],
+  [[-17,15],[-16,20],[-14,24],[-10,29],[-6,33],[-2,35],[3,37],[10,37],[11,34],[15,32],[20,32],[25,32],[30,31],[33,28],[35,24],[38,21],[40,15],[43,12],[48,11],[51,12],[50,15],[45,12],[42,10],[40,5],[41,-2],[40,-8],[39,-15],[37,-20],[35,-24],[33,-27],[30,-30],[26,-34],[20,-35],[17,-32],[15,-27],[13,-20],[12,-15],[13,-10],[12,-5],[9,-1],[9,4],[5,5],[0,6],[-5,5],[-8,5],[-12,8],[-15,11],[-17,13]],
+  [[44,-16],[47,-14],[50,-16],[49,-20],[47,-24],[45,-25],[44,-22],[43,-19]],
+  [[-9,37],[-9,43],[-2,44],[-1,46],[-5,48],[-2,50],[2,51],[5,53],[8,55],[8,57],[10,59],[6,60],[5,62],[10,64],[14,67],[18,69],[25,71],[32,70],[40,68],[50,69],[60,70],[70,72],[80,73],[90,75],[100,77],[110,74],[120,73],[130,72],[140,72],[150,71],[160,70],[170,66],[179,65],[179,62],[170,60],[162,57],[157,51],[150,46],[143,44],[141,40],[140,36],[137,35],[133,34],[130,32],[127,34],[126,38],[122,38],[121,34],[122,30],[119,26],[114,22],[109,19],[108,14],[106,9],[103,6],[100,8],[98,11],[95,15],[93,17],[90,22],[88,21],[85,19],[81,15],[79,10],[77,8],[75,12],[73,17],[71,20],[68,23],[64,25],[59,24],[56,26],[52,25],[50,28],[48,30],[50,29],[51,26],[55,25],[57,27],[59,22],[57,19],[55,17],[53,16],[51,14],[48,13],[44,12],[43,13],[42,15],[39,20],[36,28],[34,31],[36,36],[33,36],[30,36],[27,37],[23,36],[22,37],[19,40],[15,40],[12,44],[10,44],[8,44],[6,43],[3,42],[0,39],[-2,37]],
+  [[-5,50],[-3,53],[-5,56],[-7,58],[-8,55],[-6,52]],
+  [[130,31],[133,34],[137,35],[139,36],[140,38],[141,41],[142,44],[140,45],[139,40],[138,37],[136,35],[133,34],[131,32]],
+  [[95,5],[100,0],[104,-3],[106,-5],[103,-4],[99,1],[96,4]],
+  [[109,1],[113,3],[117,5],[119,1],[117,-2],[113,-3],[110,-2]],
+  [[106,-6],[110,-7],[114,-8],[114,-9],[108,-8]],
+  [[131,-1],[136,-2],[141,-3],[146,-6],[150,-9],[147,-9],[142,-6],[137,-4],[132,-3]],
+  [[113,-22],[114,-28],[115,-33],[118,-35],[124,-33],[129,-32],[132,-32],[135,-35],[138,-36],[140,-38],[144,-38],[147,-38],[150,-37],[153,-32],[153,-27],[151,-24],[149,-20],[146,-19],[142,-15],[142,-11],[141,-13],[139,-17],[136,-15],[135,-12],[132,-11],[130,-12],[126,-14],[122,-17],[118,-20],[114,-21]],
+  [[167,-45],[170,-43],[172,-41],[174,-39],[176,-38],[178,-37],[176,-39],[174,-41],[172,-43],[169,-46]],
+  [[-180,-70],[-150,-72],[-120,-73],[-95,-72],[-80,-69],[-70,-65],[-62,-63],[-55,-66],[-48,-69],[-30,-71],[0,-70],[30,-69],[60,-68],[90,-67],[120,-66],[150,-67],[180,-67],[180,-90],[-180,-90]]
+];
+
+var canvas = document.getElementById('globe');
+var ctx = canvas.getContext('2d');
+var scrub = document.getElementById('scrub');
+var state = { tHours: 0, selected: null, playing: false, lastPlayTs: 0, pins: [] };
+
+function proj(lon, lat, W, H) {
+  return [ (lon + 180) / 360 * W, (90 - lat) / 180 * H ];
+}
+
+function satAt(zone, tHours) {
+  var c = zone.saturation_curve;
+  if (!c || !c.length) return zone.saturation;
+  if (tHours <= c[0].t_hours) return c[0].saturation;
+  for (var i = 1; i < c.length; i++) {
+    if (tHours <= c[i].t_hours) {
+      var a = c[i - 1], b = c[i];
+      var f = (tHours - a.t_hours) / Math.max(1e-9, b.t_hours - a.t_hours);
+      return a.saturation + f * (b.saturation - a.saturation);
+    }
+  }
+  return c[c.length - 1].saturation;
+}
+
+/* Display state of one zone at scrub time t (hours). Implements the
+   documented display rules from the contract comment. */
+function zoneStateAt(zone, tHours) {
+  var sat = satAt(zone, tHours);
+  if (zone.status === 'dissipating') {
+    return { load: 0, sat: sat, phase: 'dissipating' };
+  }
+  if (zone.load === null || zone.load === undefined) {
+    return { load: null, sat: sat, phase: 'unknown' };
+  }
+  var load = zone.load;
+  var eta = zone.release_eta_hours;
+  var winH = (zone.window_minutes || 0) / 60;
+  if (zone.hold_days !== null && zone.hold_days !== undefined && tHours > zone.hold_days * 24) {
+    return { load: 0, sat: sat, phase: 'expired' };
+  }
+  if (eta === null || eta === undefined) {
+    return { load: load, sat: sat, phase: 'banked' };
+  }
+  if (tHours < eta) return { load: load, sat: sat, phase: 'banked' };
+  if (zone.release === 'full') {
+    if (tHours <= eta + winH) return { load: load, sat: sat, phase: 'in-window' };
+    return { load: load * 0.1, sat: sat, phase: 'released' };
+  }
+  if (zone.release === 'leak') {
+    var days = (tHours - eta) / 24;
+    return { load: load * Math.pow(0.75, days), sat: sat, phase: 'leaking' };
+  }
+  return { load: load, sat: sat, phase: 'banked' };
+}
+
+function loadColor(load) {
+  if (load === null || load === undefined) return '#8a93a6';
+  var t = clamp(load / 120, 0, 1);
+  var hue = 210 - 210 * t;
+  return 'hsl(' + hue + ', 90%, ' + (45 + 10 * t) + '%)';
+}
+
+function drawBand(W, H, meridian, halfWidthDeg, fill) {
+  var x1 = (meridian - halfWidthDeg + 180) / 360 * W;
+  var x2 = (meridian + halfWidthDeg + 180) / 360 * W;
+  ctx.fillStyle = fill;
+  ctx.fillRect(x1, 0, x2 - x1, H);
+}
+
+function draw(nowMs) {
+  var W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+  var bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#071426'); bg.addColorStop(1, '#04070f');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+  /* graticule */
+  ctx.strokeStyle = 'rgba(90,140,190,0.14)'; ctx.lineWidth = 1;
+  var lon, lat, p;
+  for (lon = -180; lon <= 180; lon += 30) {
+    p = proj(lon, 90, W, H); ctx.beginPath(); ctx.moveTo(p[0], 0); ctx.lineTo(p[0], H); ctx.stroke();
+  }
+  for (lat = -60; lat <= 90; lat += 30) {
+    p = proj(-180, lat, W, H); ctx.beginPath(); ctx.moveTo(0, p[1]); ctx.lineTo(W, p[1]); ctx.stroke();
+  }
+
+  /* land */
+  ctx.fillStyle = '#132a44'; ctx.strokeStyle = '#2c537a'; ctx.lineWidth = 1;
+  CONTINENTS.forEach(function (poly) {
+    ctx.beginPath();
+    poly.forEach(function (pt, i) {
+      var q = proj(pt[0], pt[1], W, H);
+      if (i === 0) ctx.moveTo(q[0], q[1]); else ctx.lineTo(q[0], q[1]);
+    });
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  });
+
+  var ax = ODIN_DATA.axes || {};
+  var odinM = (ax.odin_meridian_deg !== undefined) ? ax.odin_meridian_deg : -120.5;
+  var core = ax.odin_core_deg || 1.2, grid = ax.odin_grid_deg || 10;
+  var antiM = odinM + 180; if (antiM > 180) antiM -= 360;
+
+  /* Thor corridor first (under Odin): dashed outline, hollow fill */
+  if (ax.thor_meridian_deg !== null && ax.thor_meridian_deg !== undefined) {
+    drawBand(W, H, ax.thor_meridian_deg, grid, 'rgba(150,110,255,0.05)');
+    drawBand(W, H, ax.thor_meridian_deg, core, 'rgba(150,110,255,0.10)');
+    var tx = proj(ax.thor_meridian_deg, 0, W, H)[0];
+    ctx.save();
+    ctx.strokeStyle = 'rgba(170,130,255,0.55)'; ctx.setLineDash([6, 5]); ctx.lineWidth = 1;
+    [ax.thor_meridian_deg - grid, ax.thor_meridian_deg + grid].forEach(function (m) {
+      var xx = proj(m, 0, W, H)[0];
+      ctx.beginPath(); ctx.moveTo(xx, 0); ctx.lineTo(xx, H); ctx.stroke();
+    });
+    ctx.restore();
+    ctx.fillStyle = 'rgba(190,160,255,0.85)';
+    ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('THOR AXIS' + (ax.thor_axis_confirmed ? '' : ' (placeholder — unpinned)'), tx, 16);
+  }
+
+  /* Odin corridor: grid band + core, on the meridian and its antipode */
+  [odinM, antiM].forEach(function (m, idx) {
+    var dim = idx === 1 ? 0.55 : 1;
+    drawBand(W, H, m, grid, 'rgba(64,190,255,' + (0.07 * dim) + ')');
+    drawBand(W, H, m, core, 'rgba(64,220,255,' + (0.20 * dim) + ')');
+    var cx = proj(m, 0, W, H)[0];
+    ctx.strokeStyle = 'rgba(120,230,255,' + (0.8 * dim) + ')'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, H); ctx.stroke();
+  });
+  ctx.fillStyle = 'rgba(160,235,255,0.95)';
+  ctx.font = 'bold 11px system-ui, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('ODIN AXIS ' + odinM + '°', proj(odinM, 0, W, H)[0], 16);
+  ctx.font = '11px system-ui, sans-serif';
+  ctx.fillText('ODIN ANTIPODE ' + antiM + '°E', proj(antiM, 0, W, H)[0], H - 26);
+
+  /* antipode marker for the first zone (alternative conductor path) */
+  var z0 = ODIN_DATA.zones && ODIN_DATA.zones[0];
+  if (z0) {
+    var aLat = -z0.lat, aLon = z0.lon + 180; if (aLon > 180) aLon -= 360;
+    var ap = proj(aLon, aLat, W, H);
+    ctx.strokeStyle = 'rgba(120,230,255,0.8)'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(ap[0], ap[1], 7, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(ap[0] - 10, ap[1]); ctx.lineTo(ap[0] + 10, ap[1]);
+    ctx.moveTo(ap[0], ap[1] - 10); ctx.lineTo(ap[0], ap[1] + 10); ctx.stroke();
+    ctx.fillStyle = 'rgba(160,235,255,0.8)'; ctx.font = '10px system-ui, sans-serif';
+    ctx.fillText('antipode: ' + z0.name, ap[0], ap[1] + 20);
+  }
+
+  /* Odin–Thor junction in Antarctica */
+  if (ax.junction) {
+    var jp = proj(ax.junction.lon, ax.junction.lat, W, H);
+    ctx.save();
+    ctx.strokeStyle = '#ffd76a'; ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(jp[0], jp[1] - 10); ctx.lineTo(jp[0] + 8, jp[1] + 6);
+    ctx.lineTo(jp[0] - 8, jp[1] + 6); ctx.closePath(); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = 'rgba(255,215,106,0.9)'; ctx.font = '10px system-ui, sans-serif';
+    ctx.fillText('JUNCTION — Antarctica, magnetic point' + (ax.junction.confirmed ? '' : ' (position unconfirmed)'), jp[0], jp[1] + 20);
+  }
+
+  /* zones */
+  state.pins = [];
+  (ODIN_DATA.zones || []).forEach(function (zone, zi) {
+    var st = zoneStateAt(zone, state.tHours);
+    var q = proj(zone.lon, zone.lat, W, H);
+    var baseR = (st.load === null) ? 6 : 5 + 9 * Math.sqrt(clamp(st.load / 120, 0, 1));
+    var speed = st.load === null ? 0.6 : 0.8 + clamp(st.load / 120, 0, 1) * 2.4;
+    var pulse = 1 + 0.18 * Math.sin(nowMs / 1000 * speed + zi * 1.7);
+    var r = baseR * pulse;
+    var col = loadColor(st.load);
+
+    /* release ring: fills over the 24 h before eta, solid inside window */
+    if (zone.release_eta_hours !== null && zone.release_eta_hours !== undefined && st.phase !== 'released' && st.phase !== 'expired') {
+      var eta = zone.release_eta_hours;
+      var frac;
+      if (state.tHours >= eta) frac = 1;
+      else frac = clamp((state.tHours - (eta - 24)) / 24, 0, 1);
+      if (frac > 0) {
+        ctx.strokeStyle = zone.release === 'full' ? 'rgba(255,90,60,0.9)' : 'rgba(255,180,80,0.8)';
+        ctx.lineWidth = st.phase === 'in-window' ? 3 : 2;
+        ctx.beginPath();
+        ctx.arc(q[0], q[1], r + 7, -Math.PI / 2, -Math.PI / 2 + frac * Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+
+    /* pin */
+    var grad = ctx.createRadialGradient(q[0], q[1], 0, q[0], q[1], r * 2.1);
+    grad.addColorStop(0, col); grad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = grad;
+    ctx.globalAlpha = st.phase === 'dissipating' || st.phase === 'expired' ? 0.35 : 0.55;
+    ctx.beginPath(); ctx.arc(q[0], q[1], r * 2.1, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, Math.PI * 2); ctx.fill();
+    if (st.load === null) {
+      ctx.strokeStyle = '#c8cfdd'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, Math.PI * 2); ctx.stroke();
+    }
+    if (state.selected === zone) {
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(q[0], q[1], r + 11, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(230,240,255,0.92)';
+    ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(zone.name, q[0], q[1] - r - 10);
+    state.pins.push({ x: q[0], y: q[1], r: Math.max(r + 6, 13), zone: zone });
+  });
+}
+
+function verdictHTML(v) {
+  if (!v) return '<span class="dim">none</span>';
+  var cls = 'v-' + String(v.code || '').toLowerCase();
+  return '<span class="' + cls + '">' + v.code + '</span> <span class="dim">' + (v.label || '') + '</span>';
+}
+
+function windowWords(zone, st) {
+  var eta = zone.release_eta_hours;
+  if (zone.status === 'dissipating') return 'Dissipating — flare fired, wind calm, nothing stored.';
+  if (eta === null || eta === undefined) return 'No release window forecast.';
+  var dh = eta - state.tHours;
+  if (st.phase === 'in-window') return (zone.release === 'full' ? 'FULL RELEASE WINDOW OPEN NOW.' : 'Release window open now.');
+  if (st.phase === 'released') return 'Released — charge dumped (dry-capacitor cliff).';
+  if (st.phase === 'leaking') return 'Leaking — slow release under way since the window opened.';
+  if (st.phase === 'expired') return 'Banked charge expired — past the ' + fmt(zone.hold_days, 0) + '-day hold.';
+  var hrs = Math.round(dh);
+  var when = hrs >= 48 ? ('about ' + Math.round(hrs / 24) + ' days') : ('about ' + hrs + ' hours');
+  return (zone.release === 'full' ? 'Goes full in ' : 'Window opens in ') + when + '.';
+}
+
+function showZoneCard(zone) {
+  var card = document.getElementById('zonecard');
+  if (!zone) { card.innerHTML = '<p class="dim">Click a zone pin for its card.</p>'; return; }
+  var st = zoneStateAt(zone, state.tHours);
+  var rec = zone.record || { hits: 0, misses: 0 };
+  var tot = rec.hits + rec.misses;
+  var acc = tot ? Math.round(1000 * rec.hits / tot) / 10 : null;
+  card.innerHTML =
+    '<h3>' + zone.name + '</h3>' +
+    '<div class="kv"><span>Status</span><b>' + zone.status + (st.phase !== zone.status ? ' · ' + st.phase : '') + '</b></div>' +
+    '<div class="kv"><span>Geometric verdict</span><b>' + verdictHTML(zone.verdict_geo) + '</b></div>' +
+    '<div class="kv"><span>Ground-adjusted</span><b>' + verdictHTML(zone.verdict_ground) + '</b></div>' +
+    '<div class="kv"><span>Deviation</span><b>' + fmt(zone.verdict_geo && zone.verdict_geo.deviation_deg, 2) + '°</b></div>' +
+    '<div class="kv"><span>Load (at scrub)</span><b>' + fmt(st.load, 1) + '</b></div>' +
+    '<div class="kv"><span>Charge units</span><b>' + fmt(zone.charge_units, 1) + '</b></div>' +
+    '<div class="kv"><span>Saturation (at scrub)</span><b>' + fmt(st.sat, 2) + '</b></div>' +
+    '<div class="kv"><span>Release mode</span><b>' + (zone.release || 'none') + '</b></div>' +
+    '<div class="kv"><span>Window</span><b>' + windowWords(zone, st) + '</b></div>' +
+    '<div class="kv"><span>Hold</span><b>' + fmt(zone.hold_days, 0) + ' days</b></div>' +
+    '<div class="kv"><span>Track record</span><b>' + rec.hits + ' hits / ' + rec.misses + ' misses' + (acc === null ? '' : ' (' + acc + '%)') + '</b></div>' +
+    '<canvas id="spark" width="260" height="54"></canvas>' +
+    '<div class="dim small">Saturation curve — dashed line is the 0.8 full-release threshold; marker is scrub time.</div>';
+  drawSpark(zone);
+}
+
+function drawSpark(zone) {
+  var c = document.getElementById('spark');
+  if (!c || !zone.saturation_curve || !zone.saturation_curve.length) return;
+  var g = c.getContext('2d'), W = c.width, H = c.height;
+  g.clearRect(0, 0, W, H);
+  var maxT = 1008;
+  function sx(t) { return t / maxT * (W - 8) + 4; }
+  function sy(s) { return H - 6 - clamp(s, 0, 1) * (H - 12); }
+  g.strokeStyle = 'rgba(255,90,60,0.7)'; g.setLineDash([4, 4]);
+  g.beginPath(); g.moveTo(0, sy(0.8)); g.lineTo(W, sy(0.8)); g.stroke(); g.setLineDash([]);
+  g.strokeStyle = '#6fd3ff'; g.lineWidth = 1.6; g.beginPath();
+  zone.saturation_curve.forEach(function (pt, i) {
+    if (i === 0) g.moveTo(sx(pt.t_hours), sy(pt.saturation)); else g.lineTo(sx(pt.t_hours), sy(pt.saturation));
+  });
+  g.stroke();
+  g.strokeStyle = 'rgba(255,255,255,0.65)'; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(sx(state.tHours), 2); g.lineTo(sx(state.tHours), H - 2); g.stroke();
+}
+
+function renderScoreboard() {
+  var sb = (ODIN_DATA.scoreboard || { predictions: 0, hits: 0, misses: 0 });
+  var tot = sb.hits + sb.misses;
+  var acc = tot ? (100 * sb.hits / tot) : 0;
+  document.getElementById('sb-acc').textContent = tot ? acc.toFixed(1) + '%' : '—';
+  document.getElementById('sb-pred').textContent = sb.predictions;
+  document.getElementById('sb-hits').textContent = sb.hits;
+  document.getElementById('sb-miss').textContent = sb.misses;
+
+  var ranked = (ODIN_DATA.zones || []).map(function (z) {
+    return { zone: z, st: zoneStateAt(z, state.tHours) };
+  }).sort(function (a, b) {
+    var la = a.st.load === null ? -1 : a.st.load, lb = b.st.load === null ? -1 : b.st.load;
+    return lb - la;
+  });
+  var html = '';
+  ranked.slice(0, 6).forEach(function (row, i) {
+    html += '<div class="rankrow"><span>' + (i + 1) + '. ' + row.zone.name + '</span><b style="color:' +
+      loadColor(row.st.load) + '">' + fmt(row.st.load, 1) + '</b></div>';
+  });
+  document.getElementById('ranking').innerHTML = html;
+
+  var zhtml = '';
+  ranked.forEach(function (row) {
+    var rec = row.zone.record || { hits: 0, misses: 0 };
+    zhtml += '<div class="rankrow"><span>' + row.zone.name + '</span><span class="dim">' +
+      rec.hits + 'H / ' + rec.misses + 'M</span></div>';
+  });
+  document.getElementById('zonerecords').innerHTML = zhtml;
+}
+
+function renderSun() {
+  var s = ODIN_DATA.sun || {};
+  document.getElementById('sun-flare').textContent = s.flare_class || '—';
+  document.getElementById('sun-density').textContent = fmt(s.solar_density, 1);
+  document.getElementById('sun-speed').textContent = fmt(s.solar_speed_kms, 0);
+  document.getElementById('sun-kp').textContent = fmt(s.kp, 1);
+  var polar = ODIN_DATA.polar_share, ground = ODIN_DATA.ground_share;
+  document.getElementById('split-polar').style.width = (polar === null || polar === undefined ? 0 : polar * 100) + '%';
+  document.getElementById('split-ground').style.width = (ground === null || ground === undefined ? 0 : ground * 100) + '%';
+  document.getElementById('split-label').textContent =
+    'Poles absorb ' + fmt(polar === null ? null : polar * 100, 0) + '% · Ground receives ' +
+    fmt(ground === null ? null : ground * 100, 0) + '%';
+}
+
+function renderScrubLabel() {
+  var t = state.tHours;
+  var d = Math.floor(t / 24), h = Math.round(t % 24);
+  document.getElementById('scrub-label').textContent = '+' + d + 'd ' + h + 'h  (hour ' + Math.round(t) + ' of 1008)';
+}
+
+function resize() {
+  var wrap = document.getElementById('mapwrap');
+  var dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.max(300, wrap.clientWidth) * dpr;
+  canvas.height = Math.max(300, wrap.clientHeight) * dpr;
+  canvas.style.width = wrap.clientWidth + 'px';
+  canvas.style.height = wrap.clientHeight + 'px';
+}
+
+function frame(ts) {
+  if (state.playing) {
+    if (state.lastPlayTs) {
+      state.tHours += (ts - state.lastPlayTs) / 1000 * 6;
+      if (state.tHours >= 1008) { state.tHours = 1008; state.playing = false; document.getElementById('playbtn').textContent = '▶ Play'; }
+      scrub.value = state.tHours;
+      renderScrubLabel(); renderScoreboard();
+      if (state.selected) showZoneCard(state.selected);
+    }
+    state.lastPlayTs = ts;
+  }
+  draw(ts);
+  requestAnimationFrame(frame);
+}
+
+scrub.addEventListener('input', function () {
+  state.tHours = Number(scrub.value);
+  renderScrubLabel(); renderScoreboard();
+  if (state.selected) showZoneCard(state.selected);
+});
+document.getElementById('nowbtn').addEventListener('click', function () {
+  state.tHours = 0; scrub.value = 0;
+  renderScrubLabel(); renderScoreboard();
+  if (state.selected) showZoneCard(state.selected);
+});
+document.getElementById('playbtn').addEventListener('click', function () {
+  state.playing = !state.playing; state.lastPlayTs = 0;
+  if (state.playing && state.tHours >= 1008) state.tHours = 0;
+  this.textContent = state.playing ? '⏸ Pause' : '▶ Play';
+});
+canvas.addEventListener('click', function (ev) {
+  var rect = canvas.getBoundingClientRect();
+  var dpr = window.devicePixelRatio || 1;
+  var x = (ev.clientX - rect.left) * dpr, y = (ev.clientY - rect.top) * dpr;
+  var best = null, bestD = 1e18;
+  state.pins.forEach(function (pin) {
+    var dx = pin.x - x, dy = pin.y - y, d = dx * dx + dy * dy;
+    if (d < bestD) { bestD = d; best = pin; }
+  });
+  if (best && bestD <= Math.pow(best.r * dpr, 2) * 1.6) {
+    state.selected = best.zone; showZoneCard(best.zone);
+  }
+});
+window.addEventListener('resize', resize);
+
+resize();
+renderSun();
+renderScrubLabel();
+renderScoreboard();
+showZoneCard(null);
+requestAnimationFrame(frame);
+
+</script>
+</body>
+</html>
