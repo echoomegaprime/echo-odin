@@ -1,0 +1,1 @@
+{"mcpServers":{"odin":{"args":["/ABSOLUTE/PATH/TO/echo-odin/plugin/server/odin_mcp_server.py"],"command":"python3","env":{"ODIN_API_BASE":"http://100.74.111.86:8977"}}}}
