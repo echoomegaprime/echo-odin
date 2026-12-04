@@ -149,8 +149,23 @@ class TestVerdictDiscipline(unittest.TestCase):
     def test_thor_axis_is_separate(self):
         both = m.axis_verdicts(-121.4, None)
         self.assertEqual(both["odin"]["geometric_code"], m.DIRECT)
-        # Thor meridian unnamed: slot held, no verdict invented.
-        self.assertIsNone(both["thor"])
+        # Thor meridian pinned at +29.5 (Bob, 2026-12-04): Thor now
+        # judges by default — the Odin-axis target is Ghost-far from
+        # the Thor axis (deviation 150.9 degrees).
+        self.assertIsNotNone(both["thor"])
+        self.assertEqual(both["thor"]["geometric_code"], m.GHOST)
+        self.assertAlmostEqual(both["thor"]["deviation"], 150.9)
+        # A target on the pinned Thor axis earns its own Direct by
+        # default while sitting Ghost-far from Odin; one inside the
+        # 10-degree grid but outside the core earns Grid.
+        on_thor = m.axis_verdicts(29.0, None)
+        self.assertEqual(on_thor["thor"]["geometric_code"], m.DIRECT)
+        self.assertEqual(on_thor["odin"]["geometric_code"], m.GHOST)
+        grid_thor = m.axis_verdicts(20.0, None)
+        self.assertEqual(grid_thor["thor"]["geometric_code"], m.GRID)
+        # Explicit None still holds the Thor slot empty.
+        self.assertIsNone(
+            m.axis_verdicts(-121.4, None, thor_axis_meridian=None)["thor"])
         # Once a meridian is supplied, Thor judges on its own axis:
         # a target on the Odin axis is far off the Thor axis...
         both = m.axis_verdicts(-121.4, None, thor_axis_meridian=59.5)
@@ -169,7 +184,12 @@ class TestVerdictDiscipline(unittest.TestCase):
         self.assertNotEqual(zone["verdict_code"], m.DIRECT)
         self.assertNotIn("Direct Match", zone["verdict"])
         self.assertIn("Ghost", zone["geometric_verdict"])
-        self.assertIsNone(zone["thor_verdict"])
+        # Thor verdict rides along, judged off the pinned +29.5
+        # meridian with the same ground step as the Odin call
+        # (deviation 60.0 = Ghost geometry, ground-adjusted to Grid).
+        expected_thor = m.axis_verdicts(
+            -30.5, m.ground_absorption(500.0, 0.05))["thor"]["label"]
+        self.assertEqual(zone["thor_verdict"], expected_thor)
 
 
 class TestDemoCase(unittest.TestCase):

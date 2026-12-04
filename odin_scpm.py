@@ -23,11 +23,15 @@ from datetime import datetime
 #      labelled a ground-adjusted Grid call, not a geometric Grid
 #      match.
 #   3. Thor is a SEPARATE axis with its own corridor and verdicts.
-#      Its meridian is NOT set here: Bob and Jason name the point
-#      (the junction runs through the mountain in Antarctica at the
-#      magnetic point). Until then thor_axis_meridian stays None and
-#      every Thor verdict is None — the slot is held, no coordinates
-#      invented.
+#      Its meridian was held unset until Bob named the point; Bob
+#      pinned it 2026-12-04: thor_axis_meridian = +29.5, with the
+#      Odin-Thor junction at the mountain in Antarctica at the
+#      magnetic point, lat -78.0, lon 110.0. (The junction
+#      coordinates live on the God's-eye map, not in this model —
+#      verdicts need only the meridian.) Thor verdicts now compute
+#      off +29.5 with the same geometry gating as Odin off -120.5.
+#      Passing thor_axis_meridian=None explicitly still holds the
+#      Thor slot empty.
 #   4. Wet release keeps its cliff at the saturation threshold
 #      (Bob's ruling: the ground acts like a dry capacitor, instant
 #      drop-off when the circuit completes). Below the threshold the
@@ -129,10 +133,11 @@ def _verdict_label(geo_code, adjusted_code, deviation):
     )
 
 def axis_verdicts(longitude, absorption=None,
-                  odin_axis_meridian=-120.5, thor_axis_meridian=None):
+                  odin_axis_meridian=-120.5, thor_axis_meridian=29.5):
     """Verdicts for BOTH axes, kept separate, each with its own
     corridor. Returns {"odin": {...}, "thor": {...} or None}.
-    Thor is None until its meridian is named — no invented point."""
+    Thor's meridian is pinned at +29.5 (Bob, 2026-12-04); the thor
+    entry is None only when None is passed explicitly."""
     def _one(axis_meridian):
         geo, adjusted, deviation = verdict_codes(
             longitude, absorption, axis_meridian)
@@ -346,7 +351,7 @@ def flare_charge_units(peak_flux, m1_flux=1e-6):
 def predict_zone_release(zone_name, longitude, solar_density, flare_flux,
                          kp, saturation, telluric_mV_per_km=None,
                          conductivity_S_per_m=None, base_constant=1450,
-                         thor_axis_meridian=None):
+                         thor_axis_meridian=29.5):
     """Forward prediction for one zone after a flare.
 
     Returns a dict: load, verdict, earliest release, window, release
@@ -354,8 +359,8 @@ def predict_zone_release(zone_name, longitude, solar_density, flare_flux,
     Density below 10 = dissipating: the flare fired but the wind is
     calm, so nothing is stored and there is nothing to release.
     The verdict is the Odin-axis call; thor_verdict carries the
-    separate Thor-axis call when a Thor meridian is supplied, and
-    stays None until Bob/Jason name that point.
+    separate Thor-axis call off the pinned Thor meridian (+29.5),
+    and stays None only when None is passed explicitly.
     """
     polar = polar_absorption_share(kp)
     ground_share = None if polar is None else 1.0 - polar
