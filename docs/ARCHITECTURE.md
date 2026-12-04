@@ -172,9 +172,9 @@ Two different things share the name; keep them separate:
   mirroring the engine output. The copy in the certified repo
   snapshot is the first build (37 KB); the live copy on QUENCH was
   rebuilt afterward (261 KB, earlier build kept as
-  `odin-gods-eye.html.bak-visuals`). Its Thor meridian and Antarctic
-  junction values are placeholders flagged `confirmed=false` on
-  screen — unpinned by design.
+  `odin-gods-eye.html.bak-visuals`). Its Thor meridian (+29.5°) and Antarctic
+  junction (−78.0°, 110.0°) are pinned (Bob, 2026-12-04) and flagged
+  `confirmed=true`, drawn solid.
 - **The external God's Eye View globe application** (the open-source
   3D-globe product) is installed and live on QUENCH: scheduled task
   `GodsEyeView`, port 4173 — Tailscale `http://100.74.111.86:4173`,
