@@ -6,7 +6,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "downloads"
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 
 
 def archive(folder, target, names):

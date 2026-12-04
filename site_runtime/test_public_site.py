@@ -51,6 +51,24 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(self.request("/plugins")[0], 308)
         self.assertEqual(self.request("/snapshot.json")[2]["Cache-Control"], "no-store")
         self.assertEqual(self.request("/earthquakes.geojson")[2]["Content-Type"], "application/geo+json")
+        self.assertIn(b'src="/globe/?embed=1"', html)
+
+    def test_globe_assets_are_public_and_cacheable(self):
+        status, page, headers = self.request("/globe/")
+        self.assertEqual(status, 200)
+        self.assertIn(b"odin-globe.js", page)
+        self.assertEqual(headers["Access-Control-Allow-Origin"], "*")
+        status, body, headers = self.request("/globe/odin-globe.js")
+        self.assertEqual((status, headers["Content-Type"]), (200, "text/javascript"))
+        self.assertIn(b"Three.js Authors", body)
+        status, _, headers = self.request("/globe/tex/earth-day-2k.jpg")
+        self.assertEqual((status, headers["Content-Type"]), (200, "image/jpeg"))
+        self.assertEqual(headers["Access-Control-Allow-Origin"], "*")
+        self.assertIn("max-age=604800", headers["Cache-Control"])
+        for path in ("/snapshot.json", "/earthquakes.geojson"):
+            _, _, headers = self.request(path)
+            self.assertEqual((headers["Access-Control-Allow-Origin"], headers["Cache-Control"]), ("*", "no-store"))
+        self.assertNotIn("Access-Control-Allow-Origin", self.request("/")[2])
 
     def test_release_hashes(self):
         status, sums, _ = self.request("/downloads/SHA256SUMS.txt")

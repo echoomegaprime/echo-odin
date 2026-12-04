@@ -1,81 +1,154 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OdinThor earthquake globe</title>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OdinThor · God's-eye globe</title>
 <style>
-*{box-sizing:border-box}body{margin:0;color:#eaf5f2;background:#0a161b;font:15px/1.45 system-ui,sans-serif}main{padding:.9rem}
-header,nav,.stats{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
-header{justify-content:space-between}h1{font-size:1.12rem;letter-spacing:-.025em;margin:0}
-button,a{font:inherit;color:#b4ece0}button{border:1px solid #39555c;border-radius:5px;background:#14282d;padding:.3rem .56rem;cursor:pointer}button:focus-visible,a:focus-visible{outline:2px solid #90ffe0}
-iframe{display:block;width:100%;height:clamp(260px,49vh,540px);border:1px solid #36585d;border-radius:8px;background:#071318}
-body.wide iframe{aspect-ratio:21/9;height:auto}body.full iframe{height:70vh}p{margin:.45rem 0}
-#time{color:#a6c0c4;font-size:.83rem}.stats{margin:.55rem 0;color:#d9e4e2}summary{cursor:pointer}
+  html,body{margin:0;background:#010309;color:#d7e3ee;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  #wrap{position:relative;height:560px;border-radius:12px;overflow:hidden}
+  body.full #wrap{height:100vh;border-radius:0}
+  #globe{position:absolute;inset:0}
+  #fallback{display:none;padding:16px 18px}
+  #fallback h1{font:700 18px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.2em;margin:0 0 6px;color:#fff}
+  #fallback h1 span{color:#ffb454}
+  #fallback p{margin:.35rem 0;color:#c2d2e0}
+  #fallback ul{margin:.4rem 0;padding-left:1.1rem}
+  #fallback a{color:#57d7ff}
+  body.nogl #wrap{display:none}
+  body.nogl #fallback{display:block}
 </style>
-<main>
-<header><h1>OdinThor · Earthquake globe</h1><nav aria-label="Display"><button id="wide" aria-pressed="false">Widescreen</button><button id="full" hidden>Fullscreen</button><a id="open" href="https://odinthor.echo-op.com/globe/" target="_blank" rel="noopener noreferrer">Open globe ↗</a></nav></header>
-<p id="time" aria-live="polite">Waiting for the public snapshot.</p>
-<iframe src="https://odinthor.echo-op.com/globe/?embed=1" title="OdinThor public globe with observed USGS earthquakes and experimental watch zones" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" allow="fullscreen" referrerpolicy="no-referrer" allowfullscreen></iframe>
-<p class="stats" id="stats"></p>
-<details><summary>Recent observed earthquakes</summary><ul id="events"></ul></details>
-</main>
+</head>
+<body>
+<div id="wrap"><div id="globe" aria-label="OdinThor live globe"></div></div>
+<div id="fallback" role="status">
+  <h1>ODIN<span>THOR</span></h1>
+  <p id="fb-time">Waiting for the public snapshot.</p>
+  <ul id="fb-zones"></ul>
+  <p>Odin is a research model scored in public, not an official earthquake or tsunami warning.</p>
+  <p><a id="fb-open" href="https://odinthor.echo-op.com/globe/" target="_blank" rel="noopener noreferrer">Open the live globe ↗</a></p>
+</div>
+<script src="https://odinthor.echo-op.com/globe/odin-globe.js?v=1.0.0" crossorigin="anonymous"></script>
 <script>
 "use strict";
-const endpoint="https://odinthor.echo-op.com/globe/";
-const el=id=>document.getElementById(id);
-let requestId=0,hostReady=false;
-const requests=new Map();
-function rpc(method,params={}){
-  return new Promise((resolve,reject)=>{
-    const id=++requestId;
-    const timer=setTimeout(()=>{requests.delete(id);reject(new Error("host timeout"));},5500);
-    requests.set(id,{resolve,reject,timer});
-    parent.postMessage({jsonrpc:"2.0",id,method,params},"*");
-  });
-}
-function context(ctx={}){
-  const full=ctx.displayMode==="fullscreen";
-  document.body.classList.toggle("full",full);
-  el("full").textContent=full?"Inline":"Fullscreen";
-  const modes=ctx.availableDisplayModes;
-  el("full").hidden=!(Array.isArray(modes)&&modes.includes("fullscreen")) && !full;
-}
-function render(data){
-  if(!data || !Array.isArray(data.zones)) return;
-  el("time").textContent=(data.stale?"Stale snapshot · ":"Snapshot · ")+(data.updated_utc||"Time unavailable");
-  const total=data.observations?.matching_event_count;
-  el("stats").textContent=[data.zones.length+" watch zones",total==null?"":total+" observed events in the displayed catalog filter",data.sun?.flare_class?"Solar flare class "+data.sun.flare_class:""].filter(Boolean).join(" · ");
-  const list=el("events");
-  list.replaceChildren();
-  const events=data.observations?.events||[];
-  if(!events.length){const li=document.createElement("li");li.textContent="No observations returned for this filter.";list.append(li);}
-  for(const e of events){
-    const li=document.createElement("li");
-    li.textContent="M"+(e.mag??"—")+" · "+(e.place||"Location unavailable")+" · "+(e.time_utc||"Time unavailable");
-    list.append(li);
+(function () {
+  var BASE = "https://odinthor.echo-op.com/";
+  var GLOBE_URL = BASE + "globe/";
+  var globe = null, pending = null, hostReady = false, nextId = 0;
+  var calls = new Map();
+  var $ = function (id) { return document.getElementById(id); };
+
+  function rpc(method, params) {
+    return new Promise(function (resolve, reject) {
+      var id = ++nextId;
+      var timer = setTimeout(function () { calls.delete(id); reject(new Error("host timeout")); }, 6000);
+      calls.set(id, { resolve: resolve, reject: reject, timer: timer });
+      parent.postMessage({ jsonrpc: "2.0", id: id, method: method, params: params || {} }, "*");
+    });
   }
-}
-window.addEventListener("message",ev=>{
-  if(ev.source!==parent || ev.data?.jsonrpc!=="2.0") return;
-  const msg=ev.data;
-  if(requests.has(msg.id)){
-    const r=requests.get(msg.id);clearTimeout(r.timer);requests.delete(msg.id);
-    if(msg.error) r.reject(new Error("host declined"));else r.resolve(msg.result);
-  }else if(msg.method==="ui/notifications/tool-result") render(msg.params?.structuredContent);
-  else if(msg.method==="ui/notifications/host-context-changed") context(msg.params);
-});
-el("wide").onclick=()=>{const enabled=document.body.classList.toggle("wide");el("wide").setAttribute("aria-pressed",String(enabled));};
-el("full").onclick=()=>rpc("ui/request-display-mode",{mode:document.body.classList.contains("full")?"inline":"fullscreen"})
-  .then(r=>context({displayMode:r.mode,availableDisplayModes:["inline","fullscreen"]})).catch(()=>{});
-el("open").onclick=ev=>{if(hostReady){ev.preventDefault();rpc("ui/open-link",{url:endpoint}).catch(()=>{el("open").onclick=null;});}};
-window.addEventListener("openai:set_globals",e=>render(e.detail?.globals?.toolOutput));
-if(window.openai?.toolOutput)render(window.openai.toolOutput);
-if(parent!==window){
- rpc("ui/initialize",{protocolVersion:"2026-01-26",appInfo:{name:"odinthor",version:"0.3.0"},appCapabilities:{availableDisplayModes:["inline","fullscreen"]}})
- .then(result=>{
-   hostReady=true;context(result.hostContext);
-   parent.postMessage({jsonrpc:"2.0",method:"ui/notifications/initialized",params:{}},"*");
-   new ResizeObserver(()=>parent.postMessage({jsonrpc:"2.0",method:"ui/notifications/size-changed",params:{height:document.querySelector("main").offsetHeight}},"*")).observe(document.querySelector("main"));
- }).catch(()=>{});
-}
+
+  function setFull(full) {
+    document.body.classList.toggle("full", !!full);
+    report();
+  }
+
+  function report() {
+    if (!hostReady) return;
+    parent.postMessage({ jsonrpc: "2.0", method: "ui/notifications/size-changed", params: { height: document.body.scrollHeight } }, "*");
+  }
+
+  function fallback(data) {
+    if (!data || !Array.isArray(data.zones)) return;
+    $("fb-time").textContent = (data.stale ? "Stale snapshot · " : "Snapshot · ") + (data.updated_utc || "time unavailable");
+    var ul = $("fb-zones");
+    ul.replaceChildren();
+    data.zones.forEach(function (z) {
+      var li = document.createElement("li");
+      li.textContent = z.name + " · saturation " + (typeof z.saturation === "number" ? z.saturation.toFixed(3) : "—") + " · " + (z.status || "");
+      ul.appendChild(li);
+    });
+  }
+
+  function setData(data) {
+    if (!data || typeof data !== "object") return;
+    fallback(data);
+    if (globe) globe.applySnapshot(data, true);
+    else pending = data;
+  }
+
+  function openLink(url) {
+    if (window.openai && typeof window.openai.openExternal === "function") { window.openai.openExternal({ href: url }); return; }
+    if (hostReady) { rpc("ui/open-link", { url: url }).catch(function () { window.open(url, "_blank", "noopener"); }); return; }
+    window.open(url, "_blank", "noopener");
+  }
+
+  function toggleFull() {
+    var want = document.body.classList.contains("full") ? "inline" : "fullscreen";
+    if (window.openai && typeof window.openai.requestDisplayMode === "function") {
+      Promise.resolve(window.openai.requestDisplayMode({ mode: want })).then(function (r) { setFull((r && r.mode ? r.mode : want) === "fullscreen"); }).catch(function () {});
+      return;
+    }
+    if (hostReady) {
+      rpc("ui/request-display-mode", { mode: want }).then(function (r) { setFull((r && r.mode) === "fullscreen"); }).catch(function () { openLink(GLOBE_URL); });
+      return;
+    }
+    openLink(GLOBE_URL);
+  }
+
+  $("fb-open").addEventListener("click", function (e) { e.preventDefault(); openLink(GLOBE_URL); });
+
+  if (window.OdinGlobe) {
+    try {
+      globe = window.OdinGlobe.mount($("globe"), {
+        mode: "widget", dataBase: BASE, siteBase: BASE,
+        onOpenFull: openLink, onRequestFullscreen: toggleFull,
+      });
+      if (pending) { globe.applySnapshot(pending, true); pending = null; }
+    } catch (e) {
+      document.body.classList.add("nogl");
+    }
+  } else {
+    document.body.classList.add("nogl");
+  }
+
+  window.addEventListener("message", function (ev) {
+    if (ev.source !== parent || !ev.data || ev.data.jsonrpc !== "2.0") return;
+    var msg = ev.data;
+    if (msg.id !== undefined && calls.has(msg.id)) {
+      var c = calls.get(msg.id);
+      clearTimeout(c.timer);
+      calls.delete(msg.id);
+      if (msg.error) c.reject(new Error("host declined")); else c.resolve(msg.result);
+    } else if (msg.method === "ui/notifications/tool-result") {
+      setData(msg.params && msg.params.structuredContent);
+    } else if (msg.method === "ui/notifications/host-context-changed") {
+      if (msg.params && msg.params.displayMode) setFull(msg.params.displayMode === "fullscreen");
+    }
+  });
+
+  window.addEventListener("openai:set_globals", function (e) {
+    var g = e.detail && e.detail.globals;
+    if (!g) return;
+    if (g.toolOutput) setData(g.toolOutput);
+    if (g.displayMode) setFull(g.displayMode === "fullscreen");
+  });
+  if (window.openai && window.openai.toolOutput) setData(window.openai.toolOutput);
+
+  if (parent !== window) {
+    rpc("ui/initialize", {
+      protocolVersion: "2026-01-26",
+      appInfo: { name: "odinthor", version: "0.4.0" },
+      appCapabilities: { availableDisplayModes: ["inline", "fullscreen"] },
+    }).then(function (result) {
+      hostReady = true;
+      var ctx = (result && result.hostContext) || {};
+      if (ctx.displayMode) setFull(ctx.displayMode === "fullscreen");
+      parent.postMessage({ jsonrpc: "2.0", method: "ui/notifications/initialized", params: {} }, "*");
+      report();
+      if (window.ResizeObserver) new ResizeObserver(report).observe(document.body);
+    }).catch(function () {});
+  }
+})();
 </script>
+</body>
 </html>

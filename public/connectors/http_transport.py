@@ -8,19 +8,31 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 PROTOCOLS = ("2025-11-25", "2025-06-18", "2025-03-26")
 BASE = "https://odinthor.echo-op.com"
 ORIGINS = {BASE, "https://claude.ai", "https://chatgpt.com"}
-UI_URI = "ui://odinthor/globe-v3.html"
+UI_URI = "ui://odinthor/globe-v4.html"
 UI_MIME = "text/html;profile=mcp-app"
 RESOURCE = {"uri": UI_URI, "name": "OdinThor globe", "mimeType": UI_MIME}
+USGS_HOST = "https://earthquake.usgs.gov"
+# Model geometry pinned in odin_scpm.py (Thor meridian and junction pinned 2026-12-04).
+AXES = {
+    "odin": {"meridian": -120.5, "antipode": 59.5},
+    "thor": {"meridian": 29.5, "antipode": -150.5},
+    "bands_degrees": {"direct": 1.2, "grid": 10.0},
+    "verdicts": "Direct within 1.2 degrees of the meridian, Grid within 10 degrees, Ghost beyond.",
+    "junction": {"latitude": -78.0, "longitude": 110.0, "description": "Odin-Thor junction at the Antarctic magnetic point."},
+    "thresholds": {"charging_density_p_cm3": 10, "release_saturation": 0.8, "storage_days": 42},
+    "experimental": True,
+}
 TITLES = {
     "odin_health": "Check the public snapshot timestamp and whether its measurements are stale.",
-    "odin_status": "Read the public solar measurements, watch zones, score and USGS summary.",
-    "odin_gods_eye": "Open the interactive earthquake globe in this chat, with USGS observations and experimental Odin watch zones.",
+    "odin_status": "Read the public solar measurements, watch zones, score, alerts and USGS summary.",
+    "odin_gods_eye": "Open the live OdinThor God's-eye globe in this chat: a real-time 3D Earth with the Odin and Thor corridors, the Antarctic junction, the five experimental watch zones, the day and night line, solar wind, a Kp aurora and USGS earthquakes.",
+    "odin_axes": "Read the model geometry: the Odin and Thor meridians and antipodes, the Direct and Grid bands, the junction and the model thresholds.",
     "odin_sun": "Read solar wind speed and density, GOES flux, flare class, Kp and modeled polar share.",
-    "odin_flares": "Read the solar flare class, GOES flux and peak flare class in the 24-hour window.",
+    "odin_flares": "Read the solar flare class, GOES flux, peak flare class in the 24-hour window and recent flare alerts.",
     "odin_zones": "Read the experimental Odin watch zones, their coordinates and modeled saturation.",
     "odin_zone": "Read one experimental watch zone by its published name (case insensitive).",
     "odin_predictions": "Read the model's experimental zone status and 24-hour maximum saturation.",
@@ -66,8 +78,9 @@ def snapshot(path):
     result["score"]["interpretation"] = "Historical fraction of observed earthquakes matched under the dataset rules. This does not measure false alarms or prospective prediction accuracy."
     usgs = raw.get("usgs") or {}
     result["usgs"] = select(usgs, ("quakes_7d_m5plus_count", "near_zone_24h_count"))
-    result["usgs"]["quakes_24h_m5plus"] = [select(event, ("mag", "place", "time_utc")) for event in
-                                         usgs.get("quakes_24h_m5plus", []) if isinstance(event, dict)]
+    result["usgs"]["quakes_24h_m5plus"] = [select(event, ("mag", "place", "time_utc", "lat", "lon", "nearest_zone", "distance_km"))
+                                         for event in usgs.get("quakes_24h_m5plus", []) if isinstance(event, dict)]
+    result["alerts"] = [a[:300] for a in (raw.get("alerts") or []) if isinstance(a, str)][:8]
     return result
 
 
@@ -128,7 +141,9 @@ def descriptor(name):
     item = {"name": name, "description": TITLES[name], "inputSchema": schema,
             "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False}}
     if name == "odin_gods_eye":
-        item["_meta"] = {"ui": {"resourceUri": UI_URI}, "openai/outputTemplate": UI_URI}
+        item["_meta"] = {"ui": {"resourceUri": UI_URI}, "openai/outputTemplate": UI_URI,
+                         "openai/toolInvocation/invoking": "Opening the OdinThor globe",
+                         "openai/toolInvocation/invoked": "OdinThor globe ready"}
     return item
 
 
@@ -150,6 +165,8 @@ def call_tool(name, args, snapshot_path, earthquakes_path):
         if not numeric(minimum) or not -3 <= minimum <= 10 or type(limit) is not int or not 1 <= limit <= 50:
             raise InvalidParams("min_magnitude must be -3 to 10 and limit must be an integer from 1 to 50.")
         return observed_quakes(earthquakes_path, state, minimum, limit)
+    if name == "odin_axes":
+        return {"axes": AXES, "updated_utc": state.get("updated_utc") if state else None}
     if name == "odin_health":
         return {"available": state is not None, "stale": state["stale"] if state else True,
                 "updated_utc": state.get("updated_utc") if state else None,
@@ -159,10 +176,10 @@ def call_tool(name, args, snapshot_path, earthquakes_path):
     header = select(state, ("updated_utc", "stale", "age_seconds"))
     if name == "odin_gods_eye":
         try:
-            observed = observed_quakes(earthquakes_path, state, 4.5, 8)
+            observed = observed_quakes(earthquakes_path, state, 2.5, 60)
         except ValueError:
             observed = {"events": [], "stale": True}
-        return {**state, "observations": observed, "globe_url": BASE + "/globe/"}
+        return {**state, "axes": AXES, "observations": observed, "globe_url": BASE + "/globe/"}
     if name == "odin_status":
         return state
     if name == "odin_zone":
@@ -174,7 +191,8 @@ def call_tool(name, args, snapshot_path, earthquakes_path):
                 return {**header, "zone": zone}
         raise ValueError("No watch zone has that name. Use odin_zones to see available names.")
     if name == "odin_flares":
-        return {**header, "flares": select(state["sun"], ("flare_class", "goes_flux", "flare_24h_peak"))}
+        alerts = [a for a in state.get("alerts", []) if "flare" in a.lower()]
+        return {**header, "flares": select(state["sun"], ("flare_class", "goes_flux", "flare_24h_peak")), "flare_alerts": alerts}
     section = {"odin_sun": "sun", "odin_zones": "zones", "odin_predictions": "zones", "odin_score": "score"}[name]
     return {**header, section: state[section]}
 
@@ -210,9 +228,11 @@ def dispatch(req, snapshot_path, earthquakes_path):
     elif method == "resources/read":
         if params.get("uri") != UI_URI:
             return error(-32002, "Unknown resource.", ident)
-        csp = {"connectDomains": [], "resourceDomains": [], "frameDomains": [BASE]}
+        csp = {"connectDomains": [BASE, USGS_HOST], "resourceDomains": [BASE]}
         meta = {"ui": {"prefersBorder": True, "csp": csp},
-                "openai/widgetCSP": {"connect_domains": [], "resource_domains": [], "frame_domains": [BASE]}}
+                "openai/widgetCSP": {"connect_domains": [BASE, USGS_HOST], "resource_domains": [BASE]},
+                "openai/widgetDomain": BASE,
+                "openai/widgetDescription": "A live 3D globe of the Odin research model: corridors, junction, watch zones and observed USGS earthquakes."}
         html = Path(__file__).with_name("globe_app.html").read_text(encoding="utf-8")
         result = {"contents": [{"uri": UI_URI, "mimeType": UI_MIME, "text": html, "_meta": meta}]}
     elif method == "tools/call":

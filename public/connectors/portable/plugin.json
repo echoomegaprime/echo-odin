@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "odinthor",
-  "version": "0.3.0",
-  "description": "Explore observed earthquakes, solar measurements, and experimental Odin watch zones.",
+  "version": "0.4.0",
+  "description": "Live OdinThor data in your AI: observed USGS earthquakes, solar readings, the experimental Odin watch zones, the Odin and Thor axes, and the God's-eye globe in chat.",
   "author": {
     "name": "Jason — Coding Innovator and Designer; Echo — Builder and Finisher"
   },

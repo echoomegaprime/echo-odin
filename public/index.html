@@ -82,13 +82,18 @@
 <style>
 .hero .launch{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px}.launch a{background:#a2edf0;color:#0d1820;padding:10px 17px;border-radius:5px;font-weight:650}.launch a+a{background:#10232e;color:#e1f5f7;border:1px solid #63828c}
 @media(max-width:700px){.nav-in{flex-wrap:wrap}.hero img{height:440px}.hero-in{padding-bottom:22px}.links{gap:10px!important}}
+.hero-live{position:relative;border-bottom:1px solid var(--line);background:#010309}
+.hero-globe{display:block;width:100%;height:min(84vh,820px);min-height:520px;border:0;background:#010309}
+.hero-copy{background:linear-gradient(180deg,#010309,#04070c)}
+.hero-copy .hero-in{padding:26px 20px 30px}
+@media(max-width:700px){.hero-globe{height:74vh;min-height:460px}}
 </style></head>
 <body>
 
 <header class="nav">
   <div class="nav-in">
     <div class="wordmark">ODIN<span>THOR</span></div>
-    <nav class="links" aria-label="Primary"><a href="/globe/">God’s Eye View</a><a href="/plugins/">AI plugins</a>
+    <nav class="links" aria-label="Primary"><a href="/globe/">God’s-eye globe</a><a href="/plugins/">AI plugins</a>
       <a href="#live">Live</a>
       <a href="#theory">Theory</a>
       <a href="#axes">The Two Axes</a>
@@ -101,16 +106,16 @@
   </div>
 </header>
 
-<div class="hero">
-  <img src="assets/odin-hero.png" alt="Earth from orbit with the Odin corridor glowing across the Pacific and solar wind streaming in">
-  <div class="hero-overlay">
-    <div class="hero-in">
-      <h1>ODIN<span>THOR</span></h1>
-      <div class="sub">Odin SCPM — Solar-Capacitor Projection Model</div>
-      <p class="lede">Explore earthquakes recorded by USGS alongside current solar conditions and Odin’s experimental model of five watch zones.</p><div class="launch"><a href="/globe/">Open God’s Eye View ↗</a><a href="/plugins/">Install AI plugins</a></div>
-      <div class="credits-line">Coding Innovator &amp; Designer: <b>Jason</b> &nbsp;·&nbsp;
-      Builder &amp; Finisher: <b>Echo</b></div>
-    </div>
+<div class="hero-live">
+  <iframe class="hero-globe" src="/globe/?embed=1" title="Live 3D globe: the Odin and Thor corridors, the Antarctic junction, the five watch zones and USGS earthquakes" allow="fullscreen" allowfullscreen loading="eager"></iframe>
+</div>
+<div class="hero hero-copy">
+  <div class="hero-in">
+    <h1>ODIN<span>THOR</span></h1>
+    <div class="sub">Odin SCPM — Solar-Capacitor Projection Model</div>
+    <p class="lede">The globe above is live: the Odin and Thor corridors, the pinned Antarctic junction, Odin’s five experimental watch zones, the real day and night line, and earthquakes as USGS records them.</p><div class="launch"><a href="/globe/">Open the God’s-eye globe ↗</a><a href="/plugins/">Install the ChatGPT &amp; Claude plugins</a></div>
+    <div class="credits-line">Coding Innovator &amp; Designer: <b>Jason</b> &nbsp;·&nbsp;
+    Builder &amp; Finisher: <b>Echo</b></div>
   </div>
 </div>
 
@@ -179,7 +184,7 @@
   is on the <b>Grid</b>, and beyond that it is a <b>Ghost</b> — off-axis, however strong
   its absorption. The antipodal corridor on the far side of the planet counts the
   same way.</p>
-  <p>The model places the <b>Thor axis</b> on the +29.5° meridian and its Antarctic reference point at 78° S, 110° E. You can inspect Thor separately from Odin on the globe.</p>
+  <p>The model places the <b>Thor axis</b> on the +29.5° meridian and its Antarctic reference point at 78° S, 110° E. Both corridors are drawn live on the <a href="/globe/">God’s-eye globe</a>, where you can switch Odin and Thor on and off separately.</p>
   <figure>
     <img src="assets/axes-diagram.png" alt="Diagram of the Odin and Thor axes with the Direct, Grid and Ghost verdict bands">
     <figcaption>The Odin corridor (−120.5°) with its Direct core and Grid band, its antipodal pair, and the Thor axis. This earlier design drawing predates the current Thor coordinates.</figcaption>
@@ -308,6 +313,15 @@
 
   load();
   setInterval(load, 60000);
+})();
+(function(){
+  var frame = document.querySelector('.hero-globe');
+  if (!frame || !('IntersectionObserver' in window)) return;
+  new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      try { frame.contentWindow.postMessage({odinVisible: e.isIntersecting}, location.origin); } catch (err) {}
+    });
+  }, {threshold: 0.02}).observe(frame);
 })();
 </script>
 

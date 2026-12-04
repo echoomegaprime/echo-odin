@@ -78,8 +78,34 @@ class PublicMCPTest(unittest.TestCase):
         self.assertEqual(entry["uri"], UI_URI)
         widget = self.request("resources/read", {"uri": UI_URI})[1]["result"]["contents"][0]
         self.assertEqual(widget["mimeType"], "text/html;profile=mcp-app")
-        self.assertIn("https://odinthor.echo-op.com/globe/?embed=1", widget["text"])
-        self.assertIn("frameDomains", widget["_meta"]["ui"]["csp"])
+        self.assertIn("https://odinthor.echo-op.com/globe/odin-globe.js", widget["text"])
+        csp = widget["_meta"]["ui"]["csp"]
+        self.assertIn("https://odinthor.echo-op.com", csp["resourceDomains"])
+        self.assertIn("https://odinthor.echo-op.com", csp["connectDomains"])
+        self.assertNotIn("frameDomains", csp)
+        self.assertEqual(widget["_meta"]["openai/widgetCSP"]["resource_domains"], csp["resourceDomains"])
+
+    def test_coordinates_alerts_and_geometry(self):
+        path = self.dir / "snapshot.json"
+        snapshot = json.loads(path.read_text())
+        snapshot["usgs"]["quakes_24h_m5plus"][0].update({"lat": -10.4, "lon": 164.9, "private_note": "test-marker"})
+        snapshot["alerts"] = ["M-class flare M1.2 peaked", "M5.3 quake near Vanuatu", {"not": "a string"}]
+        path.write_text(json.dumps(snapshot))
+        status = self.call("odin_status")["result"]["structuredContent"]
+        quake = status["usgs"]["quakes_24h_m5plus"][0]
+        self.assertEqual((quake["lat"], quake["lon"]), (-10.4, 164.9))
+        self.assertNotIn("test-marker", json.dumps(status))
+        self.assertEqual(status["alerts"], ["M-class flare M1.2 peaked", "M5.3 quake near Vanuatu"])
+        flares = self.call("odin_flares")["result"]["structuredContent"]
+        self.assertEqual(flares["flare_alerts"], ["M-class flare M1.2 peaked"])
+        axes = self.call("odin_axes")["result"]["structuredContent"]["axes"]
+        self.assertEqual((axes["odin"]["meridian"], axes["thor"]["meridian"]), (-120.5, 29.5))
+        self.assertEqual((axes["junction"]["latitude"], axes["junction"]["longitude"]), (-78.0, 110.0))
+        globe = self.call("odin_gods_eye")["result"]["structuredContent"]
+        self.assertEqual(globe["observations"]["matching_event_count"], 2)
+        self.assertEqual(globe["axes"]["bands_degrees"], {"direct": 1.2, "grid": 10.0})
+        path.unlink()
+        self.assertEqual(self.call("odin_axes")["result"]["structuredContent"]["axes"]["thor"]["antipode"], -150.5)
 
     def test_filter_and_observation_fallback(self):
         data = self.call("odin_usgs", {"limit": 1})["result"]["structuredContent"]

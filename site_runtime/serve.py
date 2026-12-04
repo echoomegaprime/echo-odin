@@ -91,6 +91,17 @@ def feed_loop(cache):
         time.sleep(300)
 
 
+def cache_policy(path, live):
+    """Live feeds are never cached; textures are stable; everything else revalidates."""
+    if live:
+        return "no-store"
+    if path.startswith("/globe/tex/"):
+        return "public, max-age=604800"
+    if path == "/globe/odin-globe.js":
+        return "public, max-age=3600"
+    return "no-cache"
+
+
 class PublicHandler(BaseHTTPRequestHandler):
     server_version = "OdinThor/1"
     sys_version = ""
@@ -150,7 +161,12 @@ class PublicHandler(BaseHTTPRequestHandler):
             self.send_header("Content-Type", mime)
             self.send_header("Content-Length", str(os.fstat(stream.fileno()).st_size))
             self.send_header("X-Content-Type-Options", "nosniff")
-            self.send_header("Cache-Control", "no-store" if fname in (self.server.quakes, self.server.snapshot) else "no-cache")
+            self.send_header("Cache-Control", cache_policy(path, fname in (self.server.quakes, self.server.snapshot)))
+            if path in ("/snapshot.json", "/earthquakes.geojson") or path.startswith("/globe/"):
+                # Public, credential-free data and globe assets: the in-chat MCP app loads
+                # them from a host sandbox origin, and WebGL textures need CORS to upload.
+                self.send_header("Access-Control-Allow-Origin", "*")
+                self.send_header("Cross-Origin-Resource-Policy", "cross-origin")
             if path.startswith("/downloads/") and fname.suffix != ".txt":
                 self.send_header("Content-Disposition", 'attachment; filename="' + fname.name + '"')
             self.end_headers()

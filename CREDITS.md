@@ -12,3 +12,13 @@ model core (`odin_scpm.py`), the resident prediction engine, the scoring
 loop, the live feeds wrapper, the monitor service, the API, and the
 God's-eye interface — tested (31 unit tests) and run through CertForge
 certification.
+
+## Public globe and AI plugins
+
+The live God's-eye globe at `odinthor.echo-op.com/globe/`, on the home page
+and inside the OdinThor MCP app for ChatGPT and Claude, was built by Echo on
+Jason's model. It uses three.js (MIT License, copyright 2010-2026 three.js
+authors; the notice is kept in `public/globe/odin-globe.js`). Earth imagery is
+NASA Visible Earth Blue Marble and Black Marble (public domain), as packaged
+in the three-globe examples. Earthquakes come from the U.S. Geological Survey
+real-time feeds (public domain). Source for the globe is in `globe-src/`.
