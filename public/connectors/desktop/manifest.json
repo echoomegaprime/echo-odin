@@ -1,0 +1,21 @@
+{
+  "manifest_version": "0.3",
+  "name": "odinthor",
+  "version": "0.4.0",
+  "description": "Live OdinThor data in your AI: observed USGS earthquakes, solar readings, the experimental Odin watch zones, the Odin and Thor axes, and the God's-eye globe in chat.",
+  "author": {
+    "name": "Jason — Coding Innovator and Designer; Echo — Builder and Finisher"
+  },
+  "homepage": "https://odinthor.echo-op.com/",
+  "display_name": "OdinThor",
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/server/index.js"
+      ]
+    }
+  }
+}

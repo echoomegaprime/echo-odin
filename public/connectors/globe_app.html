@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OdinThor · God's-eye globe</title>
+<style>
+  html,body{margin:0;background:#010309;color:#d7e3ee;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  #wrap{position:relative;height:560px;border-radius:12px;overflow:hidden}
+  body.full #wrap{height:100vh;border-radius:0}
+  #globe{position:absolute;inset:0}
+  #fallback{display:none;padding:16px 18px}
+  #fallback h1{font:700 18px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.2em;margin:0 0 6px;color:#fff}
+  #fallback h1 span{color:#ffb454}
+  #fallback p{margin:.35rem 0;color:#c2d2e0}
+  #fallback ul{margin:.4rem 0;padding-left:1.1rem}
+  #fallback a{color:#57d7ff}
+  body.nogl #wrap{display:none}
+  body.nogl #fallback{display:block}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="globe" aria-label="OdinThor live globe"></div></div>
+<div id="fallback" role="status">
+  <h1>ODIN<span>THOR</span></h1>
+  <p id="fb-time">Waiting for the public snapshot.</p>
+  <ul id="fb-zones"></ul>
+  <p>Odin is a research model scored in public, not an official earthquake or tsunami warning.</p>
+  <p><a id="fb-open" href="https://odinthor.echo-op.com/globe/" target="_blank" rel="noopener noreferrer">Open the live globe ↗</a></p>
+</div>
+<script src="https://odinthor.echo-op.com/globe/odin-globe.js?v=1.0.1" crossorigin="anonymous"></script>
+<script>
+"use strict";
+(function () {
+  var BASE = "https://odinthor.echo-op.com/";
+  var GLOBE_URL = BASE + "globe/";
+  var globe = null, pending = null, hostReady = false, nextId = 0;
+  var calls = new Map();
+  var $ = function (id) { return document.getElementById(id); };
+
+  function rpc(method, params) {
+    return new Promise(function (resolve, reject) {
+      var id = ++nextId;
+      var timer = setTimeout(function () { calls.delete(id); reject(new Error("host timeout")); }, 6000);
+      calls.set(id, { resolve: resolve, reject: reject, timer: timer });
+      parent.postMessage({ jsonrpc: "2.0", id: id, method: method, params: params || {} }, "*");
+    });
+  }
+
+  function setFull(full) {
+    document.body.classList.toggle("full", !!full);
+    report();
+  }
+
+  function report() {
+    if (!hostReady) return;
+    parent.postMessage({ jsonrpc: "2.0", method: "ui/notifications/size-changed", params: { height: document.body.scrollHeight } }, "*");
+  }
+
+  function fallback(data) {
+    if (!data || !Array.isArray(data.zones)) return;
+    $("fb-time").textContent = (data.stale ? "Stale snapshot · " : "Snapshot · ") + (data.updated_utc || "time unavailable");
+    var ul = $("fb-zones");
+    ul.replaceChildren();
+    data.zones.forEach(function (z) {
+      var li = document.createElement("li");
+      li.textContent = z.name + " · saturation " + (typeof z.saturation === "number" ? z.saturation.toFixed(3) : "—") + " · " + (z.status || "");
+      ul.appendChild(li);
+    });
+  }
+
+  function setData(data) {
+    if (!data || typeof data !== "object") return;
+    fallback(data);
+    if (globe) globe.applySnapshot(data, true);
+    else pending = data;
+  }
+
+  function openLink(url) {
+    if (window.openai && typeof window.openai.openExternal === "function") { window.openai.openExternal({ href: url }); return; }
+    if (hostReady) { rpc("ui/open-link", { url: url }).catch(function () { window.open(url, "_blank", "noopener"); }); return; }
+    window.open(url, "_blank", "noopener");
+  }
+
+  function toggleFull() {
+    var want = document.body.classList.contains("full") ? "inline" : "fullscreen";
+    if (window.openai && typeof window.openai.requestDisplayMode === "function") {
+      Promise.resolve(window.openai.requestDisplayMode({ mode: want })).then(function (r) { setFull((r && r.mode ? r.mode : want) === "fullscreen"); }).catch(function () {});
+      return;
+    }
+    if (hostReady) {
+      rpc("ui/request-display-mode", { mode: want }).then(function (r) { setFull((r && r.mode) === "fullscreen"); }).catch(function () { openLink(GLOBE_URL); });
+      return;
+    }
+    openLink(GLOBE_URL);
+  }
+
+  $("fb-open").addEventListener("click", function (e) { e.preventDefault(); openLink(GLOBE_URL); });
+
+  if (window.OdinGlobe) {
+    try {
+      globe = window.OdinGlobe.mount($("globe"), {
+        mode: "widget", dataBase: BASE, siteBase: BASE,
+        onOpenFull: openLink, onRequestFullscreen: toggleFull,
+      });
+      if (pending) { globe.applySnapshot(pending, true); pending = null; }
+    } catch (e) {
+      document.body.classList.add("nogl");
+    }
+  } else {
+    document.body.classList.add("nogl");
+  }
+
+  window.addEventListener("message", function (ev) {
+    if (ev.source !== parent || !ev.data || ev.data.jsonrpc !== "2.0") return;
+    var msg = ev.data;
+    if (msg.id !== undefined && calls.has(msg.id)) {
+      var c = calls.get(msg.id);
+      clearTimeout(c.timer);
+      calls.delete(msg.id);
+      if (msg.error) c.reject(new Error("host declined")); else c.resolve(msg.result);
+    } else if (msg.method === "ui/notifications/tool-result") {
+      setData(msg.params && msg.params.structuredContent);
+    } else if (msg.method === "ui/notifications/host-context-changed") {
+      if (msg.params && msg.params.displayMode) setFull(msg.params.displayMode === "fullscreen");
+    }
+  });
+
+  window.addEventListener("openai:set_globals", function (e) {
+    var g = e.detail && e.detail.globals;
+    if (!g) return;
+    if (g.toolOutput) setData(g.toolOutput);
+    if (g.displayMode) setFull(g.displayMode === "fullscreen");
+  });
+  if (window.openai && window.openai.toolOutput) setData(window.openai.toolOutput);
+
+  if (parent !== window) {
+    rpc("ui/initialize", {
+      protocolVersion: "2026-01-26",
+      appInfo: { name: "odinthor", version: "0.4.0" },
+      appCapabilities: { availableDisplayModes: ["inline", "fullscreen"] },
+    }).then(function (result) {
+      hostReady = true;
+      var ctx = (result && result.hostContext) || {};
+      if (ctx.displayMode) setFull(ctx.displayMode === "fullscreen");
+      parent.postMessage({ jsonrpc: "2.0", method: "ui/notifications/initialized", params: {} }, "*");
+      report();
+      if (window.ResizeObserver) new ResizeObserver(report).observe(document.body);
+    }).catch(function () {});
+  }
+})();
+</script>
+</body>
+</html>

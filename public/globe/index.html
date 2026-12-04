@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#010309">
+<title>OdinThor · Live God's-eye globe</title>
+<meta name="description" content="Live 3D globe of the Odin SCPM research model: the Odin and Thor corridors, the Antarctic junction, five watch zones, the real day and night line, solar wind, Kp aurora and live USGS earthquakes.">
+<meta property="og:title" content="OdinThor · Live God's-eye globe">
+<meta property="og:description" content="The Odin and Thor corridors, five watch zones and live USGS earthquakes on a real-time 3D Earth.">
+<meta property="og:image" content="https://odinthor.echo-op.com/assets/odin-hero.png">
+<link rel="icon" href="data:,">
+<style>
+  html,body{margin:0;height:100%;background:#010309;overscroll-behavior:none}
+  #app{position:fixed;inset:0}
+  .nojs{color:#c2d2e0;font:15px/1.5 system-ui,sans-serif;padding:24px}
+  .nojs a{color:#57d7ff}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<noscript><div class="nojs">The live globe needs JavaScript. The corridors are drawn in the <a href="/#axes">two-axes diagram</a>, and live readings are on the <a href="/#live">OdinThor home page</a>.</div></noscript>
+<script src="odin-globe.js?v=1.0.1"></script>
+<script>
+(function () {
+  var app = document.getElementById('app');
+  var q = new URLSearchParams(location.search);
+  if (!window.OdinGlobe) {
+    app.innerHTML = '<div class="nojs">The globe script did not load. Live readings are on the <a href="/#live">OdinThor home page</a>.</div>';
+    return;
+  }
+  window.__odinGlobe = window.OdinGlobe.mount(app, { mode: q.get('embed') === '1' ? 'embed' : 'full' });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "odinthor": {
+      "httpUrl": "https://odinthor.echo-op.com/mcp"
+    }
+  }
+}

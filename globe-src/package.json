@@ -1,0 +1,17 @@
+{
+  "name": "odinthor-globe",
+  "version": "1.0.1",
+  "private": true,
+  "description": "OdinThor live God's-eye globe (three.js) for odinthor.echo-op.com and the OdinThor MCP app.",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2020 --legal-comments=eof --outfile=../public/globe/odin-globe.js",
+    "textures": "python3 prepare_textures.py"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "three-globe": "2.45.7"
+  }
+}
