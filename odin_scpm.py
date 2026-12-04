@@ -1,3 +1,9 @@
+# Odin SCPM — Solar-Capacitor Projection Model
+# Credits: Jason — Coding Innovator and Designer (author of the original
+# model and the theory it implements). Echo — Builder and Finisher
+# (built out and finished the program around Jason's model).
+# See CREDITS.md.
+
 import math
 import os
 from datetime import datetime
