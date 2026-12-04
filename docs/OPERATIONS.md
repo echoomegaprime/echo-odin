@@ -116,3 +116,47 @@ The CertForge signed verdict on the current build expires
 production deployment enrolled for CertForge production E2E
 attestation; see the README's project status. Day-to-day operation
 of the QUENCH deployment does not depend on the verdict.
+
+## API key gate (optional, off by default)
+
+The API ships **ungated**: with no key configured it behaves exactly
+as it always has (open on the LAN/Tailscale). To gate it:
+
+1. Choose a key value yourself — the code sets and ships none.
+2. Set the environment variable `ODIN_API_KEY` to that value in the
+   environment of the `OdinApi` task (e.g. in
+   `start-odin-api.cmd`: `set ODIN_API_KEY=<value>` before the
+   python line).
+3. Restart the task (`schtasks /end /tn OdinApi` then
+   `schtasks /run /tn OdinApi`).
+
+With a key set, every endpoint except `GET /health` requires the
+header `X-API-Key: <value>`; a missing or wrong key returns
+`401 {"error": "unauthorized"}`. `GET /health` always stays open and
+reports `"api_key_gate": true/false` so the gate state is checkable.
+Callers pass the header per request; the key is compared in constant
+time and is never logged.
+
+## Access log and feed freshness
+
+Every API request is logged (method, path, status, duration, client)
+to `odin-api-access.log` in the build folder, rotating at 1 MB with
+3 backups. Unhandled errors are logged there with their traceback
+server-side; clients only ever receive JSON errors.
+
+`GET /health` carries a `feeds` block: the state's age plus
+`sun_stale_fields`. When a live feed is down, the monitor keeps the
+watch running on last-known values and names the affected fields in
+`sun.stale_fields` inside `odin-state.json` (zone entries appear as
+`zone_saturation:<name>`); the key is absent when every feed answers.
+A non-empty `sun_stale_fields` means the picture is degraded, not
+dead — check the named feed.
+
+## Service resilience settings
+
+Both `OdinApi` and `OdinMonitor` run on logon and are set to restart
+on failure (3 attempts, 1 minute apart). Each monitor tick also
+refreshes the God's Eye View data pack and scene in the GEV checkout
+and pushes the live annotation view when the GEV server is listening
+(port 4173); the monitor log shows one `gev bridge refresh` line per
+tick, and a bridge failure never fails the tick.
