@@ -1,6 +1,6 @@
 {
   "name": "odinthor-globe",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "OdinThor live God's-eye globe (three.js) for odinthor.echo-op.com and the OdinThor MCP app.",
   "scripts": {

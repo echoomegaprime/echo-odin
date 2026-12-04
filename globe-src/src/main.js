@@ -17,7 +17,7 @@ import { normSnapshot, quakesFromFeed, quakesFromSnapshot, quakesFromObservation
 
 const SCRIPT_URL = (document.currentScript && document.currentScript.src) || location.href;
 const ASSET_BASE = new URL('.', SCRIPT_URL).href;
-export const VERSION = '1.0.0';
+export const VERSION = '1.0.1';
 const USGS_DAY = 'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson';
 const USGS_WEEK = 'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_week.geojson';
 
