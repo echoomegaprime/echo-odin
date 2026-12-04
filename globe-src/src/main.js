@@ -122,7 +122,7 @@ const TEMPLATE = `
   <button type="button" data-a="replay">▶ Replay 7 days</button>
   <button type="button" data-a="spin" class="on" aria-pressed="true">⟲ Spin</button>
   <button type="button" data-a="full" aria-label="Fullscreen">⛶</button>
-  <button type="button" data-a="open" hidden>Open full globe ↗</button>
+  <button type="button" data-a="open" hidden aria-label="Open the full globe"><span class="og-long">Open full globe </span>↗</button>
 </div>
 <div class="og-replay og-panel" data-k="replay" hidden></div>
 <div class="og-card og-panel" data-k="card" hidden role="dialog" aria-live="polite"></div>
@@ -1048,6 +1048,7 @@ class OdinGlobe {
     this.applyLayers();
     const l = this.$('loading');
     setTimeout(() => l && l.classList.add('done'), 150);
+    setTimeout(() => { if (l) l.style.display = 'none'; }, 1300);
     this.flyTo(16, AXES.odin.meridian + 4, this.fitDistance(), 3600);
     if (this.allowFetch) {
       this.loadSnapshot();

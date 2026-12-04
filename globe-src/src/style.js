@@ -117,7 +117,7 @@ export const CSS = `
 .og-zstrip{display:none}
 .og-mode-embed .og-zstrip,.og-mode-widget .og-zstrip{display:flex;position:absolute;right:14px;top:14px;z-index:4;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:min(560px,60%)}
 .og-mode-widget .og-zstrip{top:auto;bottom:96px;left:18px;right:auto;justify-content:flex-start}
-.og-zstrip button{display:flex;gap:7px;align-items:center;padding:5px 10px;border-radius:20px;border:1px solid rgba(255,255,255,.14);background:rgba(4,10,20,.62);font-size:11.5px;color:#dfe9f2;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.og-zstrip button{display:flex;gap:7px;align-items:center;white-space:nowrap;flex:none;padding:5px 10px;border-radius:20px;border:1px solid rgba(255,255,255,.14);background:rgba(4,10,20,.62);font-size:11.5px;color:#dfe9f2;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .og-zstrip b{font:600 11px ui-monospace,Menlo,Consolas,monospace}
 .og-zstrip i{width:8px;height:8px;border-radius:50%}
 @media (max-width:1100px){
@@ -159,6 +159,7 @@ export const CSS = `
   .og-mode-embed .og-gate{bottom:146px}
 }
 @media (max-width:560px){
+  .og-mode-embed .og-long,.og-mode-widget .og-long{display:none}
   .og-mode-embed .og-sub,.og-mode-widget .og-sub{display:none}
   .og-mode-embed .og-brand,.og-mode-widget .og-brand{font-size:18px}
   .og-mode-embed .og-controls [data-a="spin"],.og-mode-widget .og-controls [data-a="spin"],
