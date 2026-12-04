@@ -1,3 +1,4 @@
+import {axes, corridorWidths, junction} from './geometry.js';
 import {createApplicationViewer} from './vendor/gev/src/render/cesium/applicationViewer.js';
 
 export async function makeRenderer(container, credits, onSelect, onFailure) {
@@ -21,19 +22,26 @@ export async function makeRenderer(container, credits, onSelect, onFailure) {
     viewer.camera.setView({destination:C.Cartesian3.fromDegrees(-134,22,roughAltitude)});
   } catch(e) { viewer.destroy();throw e; }
 
-  const groups={events:new C.CustomDataSource('USGS earthquakes'),zones:new C.CustomDataSource('Odin watch zones'),axis:new C.CustomDataSource('Odin meridians')};
+  const groups={events:new C.CustomDataSource('USGS earthquakes'),zones:new C.CustomDataSource('Odin watch zones'),axis:new C.CustomDataSource('Odin meridians'),thor:new C.CustomDataSource('Thor meridians and junction')};
   await Promise.all(Object.values(groups).map(g=>viewer.dataSources.add(g)));
-  const axisColor=C.Color.fromCssColorString('#c1ef77');
-  for(const lon of [-120.5,59.5]) {
-    for(const [width,alpha] of [[10,.12],[1.2,.29]]) {
-      groups.axis.entities.add({rectangle:{coordinates:C.Rectangle.fromDegrees(lon-width,-89.99,lon+width,89.99),material:axisColor.withAlpha(alpha),height:1000}});
+  for(const axis of axes) for(const lon of axis.meridians) {
+    const axisColor=C.Color.fromCssColorString(axis.color);
+    for(const width of corridorWidths) {
+      const alpha=width===10?.12:.29;
+      groups[axis.id].entities.add({rectangle:{coordinates:C.Rectangle.fromDegrees(lon-width,-89.99,lon+width,89.99),material:axisColor.withAlpha(alpha),height:1000}});
     }
     for(const pos of [lon-10,lon,lon+10]) {
       const degrees=[];
       for(let lat=-89.9;lat<90;lat+=3)degrees.push(pos,lat,2000);
-      groups.axis.entities.add({polyline:{positions:C.Cartesian3.fromDegreesArrayHeights(degrees),width:pos===lon?1.45:.7,material:axisColor.withAlpha(pos===lon?.82:.35)}});
+      groups[axis.id].entities.add({polyline:{positions:C.Cartesian3.fromDegreesArrayHeights(degrees),width:pos===lon?1.45:.7,material:axisColor.withAlpha(pos===lon?.82:.35)}});
     }
   }
+  groups.thor.entities.add({
+    id:junction.key, position:C.Cartesian3.fromDegrees(junction.lon,junction.lat,16000),
+    point:{pixelSize:11,color:C.Color.fromCssColorString('#c995ff'),outlineColor:C.Color.BLACK,outlineWidth:2},
+    label:{text:'Antarctic junction',font:'14px sans-serif',fillColor:C.Color.WHITE,outlineColor:C.Color.BLACK,outlineWidth:3,
+      style:C.LabelStyle.FILL_AND_OUTLINE, horizontalOrigin:C.HorizontalOrigin.LEFT,pixelOffset:new C.Cartesian2(10,-9)}
+  });
   const pin=document.createElement('canvas');pin.width=36;pin.height=36;
   const ctx=pin.getContext('2d');
   ctx.translate(18,18);ctx.rotate(Math.PI/4);ctx.fillStyle='#183a37';ctx.fillRect(-10,-10,20,20);ctx.strokeStyle='#91f6db';ctx.lineWidth=2;ctx.strokeRect(-10,-10,20,20);ctx.fillStyle='#91f6db';ctx.fillRect(-3,-3,6,6);
@@ -71,8 +79,8 @@ export async function makeRenderer(container, credits, onSelect, onFailure) {
       const zoneKey=data.zones.map(o=>[o.key,o.lon,o.lat,o.saturation].join('/')).join('|');
       if(eventKey!==lastEvents){rebuild('events',data.events,false);lastEvents=eventKey;}
       if(zoneKey!==lastZones){rebuild('zones',data.zones,true);lastZones=zoneKey;}
-      groups.events.show=data.eventsVisible;groups.zones.show=data.zonesVisible;groups.axis.show=data.axisVisible;
-      entries=new Map([...(data.eventsVisible?data.events:[]),...(data.zonesVisible?data.zones:[])].map(o=>[o.key,o]));
+      groups.events.show=data.eventsVisible;groups.zones.show=data.zonesVisible;groups.axis.show=data.axisVisible;groups.thor.show=data.thorVisible;
+      entries=new Map([...(data.eventsVisible?data.events:[]),...(data.zonesVisible?data.zones:[]),...(data.thorVisible?[junction]:[])].map(o=>[o.key,o]));
       scene.requestRender();
     }
   };

@@ -1,9 +1,10 @@
+import {axes, corridorWidths, junction} from './geometry.js';
 import { normalizeEarthquakeSnapshot } from './vendor/gev/src/layers/earthquakes/records.js';
 const byId = id => document.getElementById(id);
 const MINUTE = 60_000;
 const registry = { events: [], zones: [] };
 const feeds = { events: { at: null }, zones: { at: null } };
-const switches = { events: byId('show-events'), zones: byId('show-zones'), axis: byId('show-axis') };
+const switches = { events: byId('show-events'), zones: byId('show-zones'), axis: byId('show-axis'), thor: byId('show-thor') };
 let selected = null;
 let renderer = null;
 let usingFlat = true;
@@ -27,7 +28,7 @@ async function readJSON(url) {
 function entities() {
   const threshold = Number(byId('minimum').value);
   return { events: registry.events.filter(event => event.mag >= threshold), zones: registry.zones,
-    eventsVisible: switches.events.checked, zonesVisible: switches.zones.checked, axisVisible: switches.axis.checked };
+    eventsVisible: switches.events.checked, zonesVisible: switches.zones.checked, axisVisible: switches.axis.checked, thorVisible: switches.thor.checked };
 }
 function node(tag, cls, value) {
   const el = document.createElement(tag);
@@ -42,10 +43,22 @@ function svg(tag, attrs) {
 }
 function drawFlat(data) {
   const frag = document.createDocumentFragment();
-  if (data.axisVisible) for (const lon of [-120.5, 59.5]) {
-    for (const [halfWidth, opacity] of [[10, .09], [1.2, .3]]) {
-      frag.append(svg('rect', { x: (180 + lon - halfWidth) * 2, y: 0, width: 4 * halfWidth, height: 360, fill: '#c2ee87', opacity }));
+  for (const axis of axes) {
+    if (!data[axis.id+'Visible']) continue;
+    for (const lon of axis.meridians) {
+      for (const width of corridorWidths) {
+        frag.append(svg('rect', { x: (180 + lon - width) * 2, y: 0, width: 4 * width, height: 360, fill: axis.color, opacity: width === 10 ? .1 : .33 }));
+      }
+      frag.append(svg('line',{ x1: (180+lon)*2, x2: (180+lon)*2, y1:0,y2:360,stroke:axis.color,'stroke-width':.8 }));
     }
+  }
+  if (data.thorVisible) {
+    const x=(180+junction.lon)*2, y=(90-junction.lat)*2;
+    const mark=svg('g',{'data-key':junction.key, 'aria-label':junction.title});
+    mark.append(svg('circle',{cx:x,cy:y,r:4.5,fill:'#c995ff',stroke:'#201329','stroke-width':1.4}));
+    const label=svg('text',{x:x-7,y:y-6,'text-anchor':'end',fill:'#f0dbff','font-size':8,stroke:'#19131f','stroke-width':2,'paint-order':'stroke'});
+    label.textContent='Antarctic junction'; mark.append(label);
+    mark.addEventListener('click',()=>choose(junction)); frag.append(mark);
   }
   const markers = [...(data.eventsVisible ? data.events : []), ...(data.zonesVisible ? data.zones : [])];
   for (const obj of markers) {
@@ -76,6 +89,12 @@ function updateSelection(obj) {
   selected = obj;
   byId('selection').hidden = !obj;
   if (!obj) return;
+  if (obj.kind === 'junction') {
+    byId('detail-kind').textContent='ODIN–THOR · MODEL GEOMETRY';
+    byId('detail-title').textContent=obj.title;
+    byId('detail-body').textContent='78°S, 110°E · Pinned reference point in the research model. Thor’s meridian is 29.5°E and its antipode is 150.5°W.';
+    byId('event-source').hidden=true; byId('event-source').removeAttribute('href'); return;
+  }
   const isZone = obj.kind === 'zone';
   byId('detail-kind').textContent = isZone ? 'ODIN · MODEL OUTPUT' : 'USGS · OBSERVED EARTHQUAKE';
   byId('detail-title').textContent = obj.title;
@@ -103,7 +122,8 @@ function stamp(kind) {
 }
 function paint() {
   const data = entities();
-  if (selected) {
+  if (selected?.kind === 'junction') { updateSelection(data.thorVisible ? junction : null); }
+  else if (selected) {
     const group = selected.kind === 'zone' ? data.zones : data.events;
     const next = group.find(x=>x.key===selected.key);
     updateSelection((selected.kind === 'zone' ? data.zonesVisible : data.eventsVisible) ? next : null);
@@ -166,6 +186,7 @@ async function start3D() {
     byId('map-mode').hidden=false;setMode(false);paint();
   } catch(e){console.warn('odin_globe_renderer',{mode:'flat',error:e.message});setMode(true,'3D unavailable · interactive flat map');}
 }
+byId('find-junction').onclick=()=>{if(!switches.thor.checked){switches.thor.checked=true;paint();}choose(junction,true);};
 byId('map-mode').onclick=()=>setMode(!usingFlat);
 byId('close-detail').onclick=()=>choose(null);
 Object.values(switches).forEach(s=>s.onchange=paint);byId('minimum').onchange=paint;
