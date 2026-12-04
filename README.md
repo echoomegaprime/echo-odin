@@ -120,6 +120,20 @@ scoring loop exists to move it with evidence, not by feel.
   release-strict policy requires a signed production end-to-end
   attestation from a live production deployment, and none has been
   collected yet. Verdict expires 2026-12-11.
+- **SDK capabilities:** Twelve Echo SDK capabilities are registered
+  under `echo.odin.*` (registration report
+  `odin-sdk-caps-report-2026-12-03.md`). Ten are active — health,
+  status, sun, zones, zone, flares, usgs, predictions, score,
+  monitor_status — all read-only under the family scope `odin.read`;
+  Bob approved the `odin.read` grant and it is being applied.
+  `echo.odin.engine_run` is registered deprecated as planned-not-wired
+  (the API has no run endpoint yet), and `echo.odin.godseye` points at
+  the live God's Eye View below.
+- **God's Eye View:** The external God's Eye View globe application is
+  live on QUENCH (scheduled task `GodsEyeView`, port 4173; Tailscale
+  `http://100.74.111.86:4173`, LAN `http://192.168.1.211:4173`) with the
+  Odin data pack installed in its `public/scene-assets/odin/` folder.
+  Odin's own God's-eye page also remains live at the API root.
 - **Roadmap:** saturation-gated release tuning (the knob the record
   points at); pinning the Thor meridian and the Antarctic junction
   point (currently unset by design — no coordinates invented);
