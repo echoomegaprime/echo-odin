@@ -5,7 +5,7 @@ Projection Model (odin_scpm_0_yrhk.py) consumes, from public sources,
 and returns each value in exactly the model's units:
 
     flare peak_flux        W/m2, GOES 0.1-0.8 nm band
-    solar_density          protons/cm3 (DSCOVR/ACE solar wind plasma)
+    solar_density          protons/cm3 (every RTSW spacecraft, merged: SOLAR-1, ACE, IMAP...)
     kp                     planetary K index, 0-9
     saturation_now         0.0-1.0 ground saturation under a zone
     saturation_forecast_24h  list of 24 hourly saturation values, 0.0-1.0
@@ -32,6 +32,7 @@ Sources:
   USGS FDSN event service  https://earthquake.usgs.gov/fdsnws
 """
 
+import os
 import time
 from datetime import datetime, timedelta, timezone
 
@@ -44,6 +45,20 @@ _SWPC = "https://services.swpc.noaa.gov"
 GOES_XRAYS_6H_URL = _SWPC + "/json/goes/primary/xrays-6-hour.json"
 GOES_XRAYS_7D_URL = _SWPC + "/json/goes/primary/xrays-7-day.json"
 GOES_FLARES_LATEST_URL = _SWPC + "/json/goes/primary/xray-flares-latest.json"
+GOES_SATELLITE_FEEDS = ("primary", "secondary")  # both GOES X-ray satellites SWPC serves
+
+# Solar wind: every spacecraft in the RTSW feed is read, every minute, not only the
+# newest row (Bob, 2026-12-05 17:33 CT: "use any feed that catches every flare or any
+# flare that takes multiple feeds and then use them"). A reading of 10+ counts when its
+# spacecraft holds 10+ for DENSITY_HOLD_MINUTES straight minutes, or another spacecraft
+# also reads 10+ within DENSITY_CROSS_MINUTES; any other 10+ reading is a one-spacecraft
+# blip and is set aside (listed in the provenance). Set ODIN_DENSITY_MERGE=union to count
+# every reading from every spacecraft instead.
+DENSITY_MERGE_RULE = os.environ.get("ODIN_DENSITY_MERGE", "confirmed").strip().lower()
+DENSITY_EVENT_THRESHOLD = 10.0
+DENSITY_HOLD_MINUTES = 5
+DENSITY_CROSS_MINUTES = 10
+DENSITY_WINDOW_MINUTES = 10  # look-back on each read: covers the time between 5-minute ticks
 RTSW_WIND_1M_URL = _SWPC + "/json/rtsw/rtsw_wind_1m.json"
 KP_URL = _SWPC + "/products/noaa-planetary-k-index.json"
 OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
@@ -112,71 +127,131 @@ def _to_float(value):
 # GOES X-ray flux (flare peak_flux, W/m2, 0.1-0.8 nm)
 # --------------------------------------------------------------------
 
-def goes_latest_xray_flux():
-    """Latest GOES long-channel (0.1-0.8 nm) X-ray flux, W/m2.
+def _goes_url(satellite, name):
+    return f"{_SWPC}/json/goes/{satellite}/{name}"
 
-    Returns (flux, provenance); flux None on any failure.
+
+def _goes_long_rows(name):
+    """Long-channel X-ray rows from both GOES satellites: [(time_tag, flux, satellite)].
+
+    Returns (rows, satellites_read). A satellite whose feed fails adds no rows.
     """
-    data = _get_json(GOES_XRAYS_6H_URL)
-    if not isinstance(data, list):
-        return None, _provenance("NOAA SWPC GOES xrays-6-hour",
-                                 GOES_XRAYS_6H_URL)
-    best = None
-    for row in data:
-        if not isinstance(row, dict) or row.get("energy") != _XRAY_LONG_BAND:
+    rows, read = [], []
+    for sat in GOES_SATELLITE_FEEDS:
+        data = _get_json(_goes_url(sat, name))
+        if not isinstance(data, list):
             continue
-        flux = _to_float(row.get("flux"))
-        t = row.get("time_tag")
-        if flux is None or not t:
-            continue
-        if best is None or t > best[0]:
-            best = (t, flux)
-    if best is None:
-        return None, _provenance("NOAA SWPC GOES xrays-6-hour",
-                                 GOES_XRAYS_6H_URL)
-    return best[1], _provenance("NOAA SWPC GOES xrays-6-hour",
-                                GOES_XRAYS_6H_URL,
-                                observed_at=_parse_swpc_time(best[0]),
-                                band=_XRAY_LONG_BAND)
+        read.append(sat)
+        for row in data:
+            if not isinstance(row, dict) or row.get("energy") != _XRAY_LONG_BAND:
+                continue
+            flux = _to_float(row.get("flux"))
+            t = row.get("time_tag")
+            if flux is None or not t:
+                continue
+            rows.append((t, flux, row.get("satellite") or sat))
+    return rows, read
+
+
+def goes_latest_xray_flux():
+    """Latest GOES long-channel (0.1-0.8 nm) X-ray flux, W/m2, from both GOES satellites.
+
+    The newest minute either satellite reported wins; when both reported it, the larger
+    flux. Returns (flux, provenance); flux None when neither feed answers.
+    """
+    rows, read = _goes_long_rows("xrays-6-hour.json")
+    source = "NOAA SWPC GOES xrays-6-hour (primary + secondary)"
+    if not rows:
+        return None, _provenance(source, _goes_url("primary", "xrays-6-hour.json"), satellites_read=read)
+    best = max(rows, key=lambda r: (r[0], r[1]))
+    return best[1], _provenance(source, _goes_url("primary", "xrays-6-hour.json"),
+                                observed_at=_parse_swpc_time(best[0]), band=_XRAY_LONG_BAND,
+                                satellite=best[2], satellites_read=read)
 
 
 def goes_peak_flux(hours=24):
-    """Peak GOES long-channel flux over the last `hours` hours, W/m2.
+    """Peak GOES long-channel flux over the last `hours` hours, W/m2, across both satellites.
 
-    Uses the 7-day X-ray series. Returns (peak_flux, provenance);
-    provenance carries peak_time. None on any failure.
+    Returns (peak_flux, provenance); provenance carries peak_time and the satellite.
+    None when neither feed answers or nothing falls in the window.
     """
-    data = _get_json(GOES_XRAYS_7D_URL)
-    if not isinstance(data, list):
-        return None, _provenance("NOAA SWPC GOES xrays-7-day",
-                                 GOES_XRAYS_7D_URL, window_hours=hours)
+    rows, read = _goes_long_rows("xrays-7-day.json")
+    source = "NOAA SWPC GOES xrays-7-day (primary + secondary)"
+    url = _goes_url("primary", "xrays-7-day.json")
     cutoff = datetime.now(timezone.utc) - timedelta(hours=hours)
     best = None
-    for row in data:
-        if not isinstance(row, dict) or row.get("energy") != _XRAY_LONG_BAND:
-            continue
-        flux = _to_float(row.get("flux"))
-        t = row.get("time_tag")
-        if flux is None or not t:
-            continue
+    for t, flux, sat in rows:
         try:
-            when = datetime.strptime(t, "%Y-%m-%dT%H:%M:%SZ").replace(
-                tzinfo=timezone.utc)
+            when = datetime.strptime(t, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
         except ValueError:
             continue
-        if when < cutoff:
-            continue
-        if best is None or flux > best[1]:
-            best = (t, flux)
+        if when >= cutoff and (best is None or flux > best[1]):
+            best = (t, flux, sat)
     if best is None:
-        return None, _provenance("NOAA SWPC GOES xrays-7-day",
-                                 GOES_XRAYS_7D_URL, window_hours=hours)
-    return best[1], _provenance("NOAA SWPC GOES xrays-7-day",
-                                GOES_XRAYS_7D_URL,
-                                observed_at=_parse_swpc_time(best[0]),
-                                band=_XRAY_LONG_BAND,
-                                window_hours=hours,
-                                peak_time=_parse_swpc_time(best[0]))
+        return None, _provenance(source, url, window_hours=hours, satellites_read=read)
+    return best[1], _provenance(source, url, observed_at=_parse_swpc_time(best[0]), band=_XRAY_LONG_BAND,
+                                window_hours=hours, peak_time=_parse_swpc_time(best[0]),
+                                satellite=best[2], satellites_read=read)
+
+
+def _flare_from_row(row):
+    peak = _to_float(row.get("max_xrlong"))
+    if peak is None:
+        peak = _flux_from_class(row.get("max_class"))
+    if peak is None:
+        return None
+    return {"peak_flux": peak, "class": row.get("max_class"),
+            "begin_time": _parse_swpc_time(row.get("begin_time")),
+            "max_time": _parse_swpc_time(row.get("max_time")),
+            "end_time": _parse_swpc_time(row.get("end_time")),
+            "satellites": [row.get("satellite")]}
+
+
+def _same_flare(a, b, minutes=10):
+    try:
+        ta = datetime.strptime(a["max_time"], "%Y-%m-%dT%H:%M:%SZ")
+        tb = datetime.strptime(b["max_time"], "%Y-%m-%dT%H:%M:%SZ")
+    except (TypeError, ValueError):
+        return False
+    return abs((ta - tb).total_seconds()) <= minutes * 60
+
+
+def goes_latest_flare():
+    """Most recent GOES flare seen by either GOES satellite (xray-flares-latest).
+
+    Returns (flare, provenance) where flare is a dict:
+        {"peak_flux": W/m2 (0.1-0.8 nm), "class": "C1.4", "begin_time": iso,
+         "max_time": iso, "end_time": iso|None, "satellites": [18, 19]}
+    When both satellites report the same flare (peaks within 10 minutes) it is one flare:
+    the primary's times are kept and the larger peak wins. A flare only one satellite
+    caught is still returned. peak_flux comes from max_xrlong (W/m2), else from
+    max_class. flare is None when neither feed answers.
+    """
+    found, read = [], []
+    for sat in GOES_SATELLITE_FEEDS:
+        data = _get_json(_goes_url(sat, "xray-flares-latest.json"))
+        if not isinstance(data, list):
+            continue
+        read.append(sat)
+        if data and isinstance(data[0], dict):
+            flare = _flare_from_row(data[0])
+            if flare is not None and flare["max_time"]:
+                found.append(flare)
+    prov = _provenance("NOAA SWPC GOES xray-flares-latest (primary + secondary)",
+                       _goes_url("primary", "xray-flares-latest.json"), satellites_read=read)
+    if not found:
+        return None, prov
+    newest = max(found, key=lambda f: f["max_time"])
+    group = [newest] + [f for f in found if f is not newest and _same_flare(newest, f)]
+    if len(group) > 1:
+        base = found[0] if any(f is found[0] for f in group) else newest  # the primary's times stay put
+        peak = max(group, key=lambda f: f["peak_flux"])
+        newest = dict(base, peak_flux=peak["peak_flux"],
+                      satellites=sorted({s for f in group for s in f["satellites"]}, key=str))
+        newest["class"] = peak["class"]
+    prov["observed_at"] = newest["max_time"]
+    prov["satellites"] = newest["satellites"]
+    return newest, prov
 
 
 # GOES class letter -> W/m2 scale for the numeral that follows it.
@@ -195,39 +270,6 @@ def _flux_from_class(goes_class):
     return numeral * scale
 
 
-def goes_latest_flare():
-    """Most recent GOES flare event from SWPC xray-flares-latest.
-
-    Returns (flare, provenance) where flare is a dict:
-        {"peak_flux": W/m2 (0.1-0.8 nm), "class": "C1.4",
-         "begin_time": iso, "max_time": iso, "end_time": iso|None}
-    peak_flux comes from the feed's max_xrlong, which SWPC serves
-    already in W/m2 (verified live 2026-12-03: max_xrlong
-    1.408e-06 alongside max_class C1.4). If max_xrlong is absent the
-    peak is derived from max_class. flare is None on any failure.
-    """
-    data = _get_json(GOES_FLARES_LATEST_URL)
-    prov = _provenance("NOAA SWPC GOES xray-flares-latest",
-                       GOES_FLARES_LATEST_URL)
-    if not isinstance(data, list) or not data or not isinstance(data[0], dict):
-        return None, prov
-    row = data[0]
-    peak = _to_float(row.get("max_xrlong"))
-    if peak is None:
-        peak = _flux_from_class(row.get("max_class"))
-    if peak is None:
-        return None, prov
-    flare = {
-        "peak_flux": peak,
-        "class": row.get("max_class"),
-        "begin_time": _parse_swpc_time(row.get("begin_time")),
-        "max_time": _parse_swpc_time(row.get("max_time")),
-        "end_time": _parse_swpc_time(row.get("end_time")),
-    }
-    prov["observed_at"] = flare["max_time"]
-    return flare, prov
-
-
 # --------------------------------------------------------------------
 # Solar wind plasma (DSCOVR/ACE via SWPC real-time solar wind)
 # --------------------------------------------------------------------
@@ -240,38 +282,119 @@ def _rtsw_rows():
     return [r for r in data if isinstance(r, dict)]
 
 
+def _rtsw_minute(t):
+    try:
+        return datetime.strptime(t[:16], "%Y-%m-%dT%H:%M").replace(tzinfo=timezone.utc)
+    except (TypeError, ValueError):
+        return None
+
+
+def merge_density_rows(rows, rule=None, now=None):
+    """Pick the solar wind reading from every RTSW spacecraft. Pure: no network.
+
+    rows: RTSW 1-minute rows (dicts with time_tag, source, active, proton_density,
+    proton_speed, proton_temperature). rule: "confirmed" (default from
+    DENSITY_MERGE_RULE) or "union". now: end of the look-back window; defaults to the
+    newest row's minute so a lagging feed still yields its latest data.
+
+    Returns (reading, details) or (None, details). In the window, the strongest
+    counted reading of 10+ wins (an event is never missed between ticks); with none,
+    the newest reading from the active spacecraft, else the newest from any.
+    """
+    rule = rule or DENSITY_MERGE_RULE
+    if rule not in ("confirmed", "union"):
+        rule = "confirmed"
+    by_craft = {}
+    for row in rows or []:
+        density = _to_float(row.get("proton_density"))
+        minute = _rtsw_minute(row.get("time_tag"))
+        craft = row.get("source") or "unknown"
+        if density is None or minute is None:
+            continue
+        prev = by_craft.setdefault(craft, {}).get(minute)
+        if prev is None or str(row.get("time_tag")) >= str(prev[1].get("time_tag")):
+            by_craft[craft][minute] = (density, row)
+    details = {"merge_rule": rule, "spacecraft_read": sorted(by_craft), "set_aside": []}
+    if not by_craft:
+        return None, details
+    newest = max(m for series in by_craft.values() for m in series)
+    end = now or newest
+    start = end - timedelta(minutes=DENSITY_WINDOW_MINUTES)
+    step = timedelta(minutes=1)
+    threshold = DENSITY_EVENT_THRESHOLD
+
+    def held(craft, minute):
+        series, run, t = by_craft[craft], 1, minute - step
+        while t in series and series[t][0] >= threshold:
+            run, t = run + 1, t - step
+        t = minute + step
+        while t in series and series[t][0] >= threshold:
+            run, t = run + 1, t + step
+        return run
+
+    def seen_elsewhere(craft, minute):
+        span = timedelta(minutes=DENSITY_CROSS_MINUTES)
+        return sorted(other for other, series in by_craft.items() if other != craft and any(
+            v >= threshold and minute - span <= m <= minute + span for m, (v, _) in series.items()))
+
+    counted = []
+    for craft, series in by_craft.items():
+        for minute, (density, row) in series.items():
+            why = None
+            if density >= threshold and rule == "confirmed":
+                run, others = held(craft, minute), seen_elsewhere(craft, minute)
+                if run >= DENSITY_HOLD_MINUTES:
+                    why = f"held {run} min"
+                elif others:
+                    why = "also seen by " + ", ".join(others)
+                else:
+                    if start <= minute <= end:
+                        details["set_aside"].append({"spacecraft": craft, "time": _parse_swpc_time(
+                            minute.strftime("%Y-%m-%dT%H:%M:%S")), "density": density, "held_min": run})
+                    continue
+            counted.append((minute, density, craft, row, why))
+    details["set_aside"] = sorted(details["set_aside"], key=lambda d: d["time"])[-20:]
+    if not counted:
+        return None, details
+    in_window = [c for c in counted if start <= c[0] <= end]
+    events = [c for c in in_window if c[1] >= threshold]
+    if events:
+        pick = max(events, key=lambda c: (c[1], c[0]))
+    else:
+        pool = in_window or counted  # a stale feed still yields its newest counted reading
+        active = [c for c in pool if c[3].get("active") is True]
+        pick = max(active or pool, key=lambda c: c[0])
+    minute, density, craft, row, why = pick
+    reading = {"density": density, "speed": _to_float(row.get("proton_speed")),
+               "temperature": _to_float(row.get("proton_temperature")), "spacecraft": craft,
+               "event": density >= threshold, "counted_because": why,
+               "active_spacecraft": bool(row.get("active"))}
+    details["observed_at"] = _parse_swpc_time(row.get("time_tag"))
+    return reading, details
+
+
 def solar_wind_latest():
-    """Latest solar wind proton density and speed.
+    """Solar wind proton density and speed from every RTSW spacecraft, merged.
 
     Returns (reading, provenance) where reading is:
-        {"density": protons/cm3, "speed": km/s,
-         "temperature": K|None, "spacecraft": "ACE"|"DSCOVR"|...}
-    The newest row (by time_tag) with a non-null density wins; its
-    spacecraft is named in the reading and the provenance.
+        {"density": protons/cm3, "speed": km/s, "temperature": K|None,
+         "spacecraft": "SOLAR1"|"ACE"|"IMAP"|..., "event": bool,
+         "counted_because": str|None, "active_spacecraft": bool}
+    Every spacecraft's rows over the last DENSITY_WINDOW_MINUTES are read; the strongest
+    counted reading of 10+ wins, so an event between ticks is not missed, and a 10+
+    reading only one spacecraft saw for under DENSITY_HOLD_MINUTES is set aside (see
+    merge_density_rows). With no event, the active spacecraft's newest reading.
     (None, provenance) on any failure.
     """
     rows = _rtsw_rows()
-    prov = _provenance("NOAA SWPC RTSW wind 1m", RTSW_WIND_1M_URL)
+    prov = _provenance("NOAA SWPC RTSW wind 1m (all spacecraft)", RTSW_WIND_1M_URL)
     if not rows:
         return None, prov
-    best = None
-    for row in rows:
-        density = _to_float(row.get("proton_density"))
-        t = row.get("time_tag")
-        if density is None or not t:
-            continue
-        if best is None or t > best.get("time_tag", ""):
-            best = row
-    if best is None:
+    reading, details = merge_density_rows(rows)
+    prov.update(details)
+    if reading is None:
         return None, prov
-    reading = {
-        "density": _to_float(best.get("proton_density")),
-        "speed": _to_float(best.get("proton_speed")),
-        "temperature": _to_float(best.get("proton_temperature")),
-        "spacecraft": best.get("source"),
-    }
-    prov["observed_at"] = _parse_swpc_time(best.get("time_tag"))
-    prov["spacecraft"] = best.get("source")
+    prov["spacecraft"] = reading["spacecraft"]
     return reading, prov
 
 
