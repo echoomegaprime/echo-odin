@@ -152,6 +152,35 @@ watch running on last-known values and names the affected fields in
 A non-empty `sun_stale_fields` means the picture is degraded, not
 dead — check the named feed.
 
+## Every feed, merged (2026-12-05)
+
+Bob's order (2026-12-05): use every feed that catches a flare, and
+combine feeds when one alone does not. `odin_feeds.py` now reads:
+
+- **Both GOES satellites** for X-ray flux, the 24-hour peak and the
+  latest flare. If one satellite's feed is down, the other covers it;
+  the same flare on both is one flare with the larger peak, and its
+  `satellites` field names who saw it.
+- **Every RTSW spacecraft** (SOLAR-1, ACE, IMAP, …), every minute of
+  the last 10, on each tick. The strongest counted reading of 10+ wins,
+  so an event between ticks is not missed; with no event, the active
+  spacecraft's newest reading.
+
+A reading of 10+ counts when its spacecraft holds 10+ for 5 straight
+minutes, or another spacecraft also reads 10+ within 10 minutes. Any
+other 10+ reading is a one-spacecraft blip: it is set aside and listed
+under `set_aside` in the solar wind provenance. (The Nov 26 hits rested
+on one such blip: ACE read 74.1 for one minute while SOLAR-1 read 2.2.)
+To count every reading from every spacecraft instead, set
+`ODIN_DENSITY_MERGE=union` in the monitor's environment and restart it.
+
+Installing on a machine whose `odin_feeds.py` differs from this repo:
+`python deploy/merged-feeds/apply_patch.py <installed odin_feeds.py>
+<patched copy>` splices the same code in, writes nothing unless every
+anchor matches once, and compiles the result. Keep a copy of the old
+file, swap in the patched one, then `schtasks /end /tn OdinMonitor` and
+`schtasks /run /tn OdinMonitor`.
+
 ## Service resilience settings
 
 Both `OdinApi` and `OdinMonitor` run on logon and are set to restart

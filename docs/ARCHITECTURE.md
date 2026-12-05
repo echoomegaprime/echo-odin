@@ -40,8 +40,8 @@ observation timestamp, fetch time).
 
 | Input | Source | Notes |
 |---|---|---|
-| GOES X-ray flux and flares | NOAA SWPC `services.swpc.noaa.gov` — `xrays-6-hour.json`, `xrays-7-day.json`, `xray-flares-latest.json` | Latest flux, peak flux over a window, latest flare event (peak flux, class, begin/max/end). |
-| Solar wind density and speed | NOAA SWPC RTSW `rtsw_wind_1m.json` | 1-minute cadence. SWPC's older plasma product files return HTTP 404 — that path is retired; the wrapper uses RTSW, which names the reporting spacecraft per row. |
+| GOES X-ray flux and flares | NOAA SWPC `services.swpc.noaa.gov` — `xrays-6-hour.json`, `xrays-7-day.json`, `xray-flares-latest.json`, from **both** GOES satellites (`goes/primary` and `goes/secondary`) | Latest flux, peak flux over a window, latest flare event (peak flux, class, begin/max/end, which satellites saw it). A flare only one satellite caught still counts; the same flare on both is one flare with the larger peak. |
+| Solar wind density and speed | NOAA SWPC RTSW `rtsw_wind_1m.json`, **every spacecraft** in it (SOLAR-1, ACE, IMAP, …) | 1-minute cadence. SWPC's older plasma product files return HTTP 404 — that path is retired. Every spacecraft's last 10 minutes are read each tick, so an event between ticks is caught. A reading of 10+ counts when its spacecraft holds 10+ for 5 straight minutes or another spacecraft also reads 10+ within 10 minutes; any other 10+ reading is set aside and listed in the provenance. `ODIN_DENSITY_MERGE=union` counts every reading instead. |
 | Planetary Kp | NOAA SWPC `noaa-planetary-k-index.json` | Latest official 3-hour Kp. |
 | Zone saturation | Open-Meteo forecast API (`api.open-meteo.com/v1/forecast`) | Hourly precipitation and soil moisture (0–1 cm, 1–3 cm). First-pass conversion: θ = mean of the two layers; saturation = clamp01(θ / 0.45 + 0.02 × precipitation_mm). An hour with no soil data is `None`. |
 | Earthquake catalog | USGS FDSN event service (`earthquake.usgs.gov/fdsnws/event/1/query`) | Used by the feeds wrapper for scoring windows and by `odin_usgs.py` for the live picture. An empty list is a successful answer. |
