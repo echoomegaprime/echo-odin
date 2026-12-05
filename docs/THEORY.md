@@ -156,11 +156,14 @@ wrapped at 180°:
 - **Thor axis:** a **separate** axis with its own corridor and its own
   verdicts, never merged with Odin's. Its junction with the Odin axis
   runs through the mountain in Antarctica at the magnetic point.
-  **The Thor meridian is not set.** Bob and Jason have yet to name the
-  point, so `thor_axis_meridian` is `None`, every Thor verdict is
-  `None`, and the God's-eye interface renders its Thor slot from
-  placeholder values flagged unconfirmed. No coordinates have been
-  invented for it anywhere in the system.
+  **The Thor meridian is pinned at +29.5°** (Bob, 2026-12-04), antipode
+  −150.5°, and the junction at the Antarctic magnetic point is pinned at
+  lat −78.0°, lon 110.0°. `thor_axis_meridian` defaults to `29.5`, and
+  Thor verdicts run off +29.5° exactly as Odin verdicts run off −120.5°:
+  Direct within 1.2°, Grid within 10°, Ghost beyond. The God's-eye
+  interface draws the Thor axis and the junction solid, flagged
+  confirmed. Passing `thor_axis_meridian=None` explicitly still holds
+  the Thor slot empty.
 
 **Verdict discipline (2026-12-03 fix).** Verdicts are decided as
 machine step codes — DIRECT, GRID, GHOST — and labels are generated
