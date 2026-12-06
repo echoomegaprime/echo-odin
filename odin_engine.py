@@ -29,6 +29,10 @@ except ImportError:  # shipped filename
     import odin_scpm_0_yrhk as model
 
 import odin_feeds as feeds
+try:  # the Schumann gauge is optional: the engine runs without it
+    import odin_schumann
+except Exception:
+    odin_schumann = None
 
 
 # Watch zones: the three zones in the historical dataset, plus the two
@@ -135,6 +139,15 @@ def current_picture(zones=ZONES):
         forecasts[z["name"]] = {"hours_until_full": hours, "mode": mode,
                                 "saturation_now": sat.get("saturation_now")}
     picture["forecasts"] = forecasts
+    # Schumann gauge (Tomsk charts): Bob's rule, read beside the model and
+    # never fed into it. Reads the stored history; refreshes in background.
+    picture["schumann"] = None
+    if odin_schumann is not None:
+        try:
+            odin_schumann.ensure_fresh()
+            picture["schumann"] = odin_schumann.schumann_gauge(zones=zones)
+        except Exception:
+            picture["schumann"] = None
     return picture
 
 
@@ -156,6 +169,8 @@ def format_picture(picture):
         lines.append(
             f"  Poles absorb {picture['polar_share'] * 100:.0f}%"
             f" — ground takes {picture['ground_share'] * 100:.0f}%.")
+    if odin_schumann is not None and "schumann" in picture:
+        lines.append("  " + odin_schumann.format_gauge(picture.get("schumann")))
     lines.append("  Zones by load:")
     for p in picture["ranked_zones"]:
         sat = p.get("saturation")

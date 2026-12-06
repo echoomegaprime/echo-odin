@@ -61,6 +61,7 @@ Tailscale addresses in docs/API.md).
 | `odin-alerts.jsonl` | One JSON line per alert event (ts_utc, type, message, numbers). Created when the first event fires — the file legitimately does not exist while the Sun is quiet. |
 | `odin-live-ledger.jsonl` | One line per near-zone quake judged against live predictions (hit / miss / no_prediction). |
 | `odin-monitor-internal.json` | Monitor bookkeeping (seen flare, previous peaks and saturations). Not part of the state contract — do not edit. |
+| `schumann-history.json` | Every Schumann reading read off the Tomsk charts (modes 1–4: `f`, `a`, `q`), keyed by UTC time, plus the last refresh's provenance under `last_refresh`. Written by a background thread at most every 15 minutes; safe to delete (the next tick starts it again from the three days on the charts). |
 
 ## Alert rules
 
@@ -90,6 +91,11 @@ the flare ones.
 3. **The picture makes sense.** `GET /status` — density under 10 with
    all zones dissipating is the normal quiet-Sun picture, not a
    fault. Saturations near 0.8 deserve a look at `/predictions`.
+4. **The Schumann gauge is current.** `GET /status` → `schumann`:
+   `stale` false and `observed_at` within about an hour. If it goes
+   stale, run `python odin_schumann.py refresh` in the build folder and
+   read the `charts` lines: `no chart` means sos70.ru did not answer;
+   `unreadable` or a skipped mode means the chart layout changed.
 
 ## Engine and scoring by hand
 

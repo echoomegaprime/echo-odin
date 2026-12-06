@@ -69,6 +69,9 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 python -m pytest test_odin_scpm.py
 # (equivalently: python -B scripts/certforge_journey.py)
 
+# Schumann gauge tests — 25 tests, no network needed
+python -m pytest test_odin_schumann.py
+
 # Model demo — Jason's built-in case
 python odin_scpm.py
 
@@ -154,6 +157,9 @@ scoring loop exists to move it with evidence, not by feel.
 | `odin_score.py` | Scoring loop against the historical record |
 | `odin_monitor.py` | Monitor service — ticks, alerts, state writes |
 | `odin_api.py` | HTTP API (FastAPI, port 8977) |
+| `odin_schumann.py` | Schumann gauge — reads the Tomsk charts; Bob's rule (low: sun-facing side takes the hit, high: poles absorb); never feeds the model |
+| `test_odin_schumann.py` | 25 tests for the chart reader, the gauge and the deploy patch |
+| `deploy/schumann/` | Patch that wires the gauge into a live install, with deploy and undo steps |
 | `odin-gods-eye.html` | God's-eye interface, served at the API root |
 | `odin-api.json` | Machine-readable API descriptor for other AIs |
 | `README-API.md` | Plain-language API guide |
