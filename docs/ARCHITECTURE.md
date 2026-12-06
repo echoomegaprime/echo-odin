@@ -45,6 +45,7 @@ observation timestamp, fetch time).
 | Planetary Kp | NOAA SWPC `noaa-planetary-k-index.json` | Latest official 3-hour Kp. |
 | Zone saturation | Open-Meteo forecast API (`api.open-meteo.com/v1/forecast`) | Hourly precipitation and soil moisture (0–1 cm, 1–3 cm). First-pass conversion: θ = mean of the two layers; saturation = clamp01(θ / 0.45 + 0.02 × precipitation_mm). An hour with no soil data is `None`. |
 | Earthquake catalog | USGS FDSN event service (`earthquake.usgs.gov/fdsnws/event/1/query`) | Used by the feeds wrapper for scoring windows and by `odin_usgs.py` for the live picture. An empty list is a successful answer. |
+| Schumann resonance | Tomsk State University SOS70 charts (`sos70.ru/provider.php?file=srf.jpg`, `sra.jpg`, `srq.jpg`) | No numeric feed exists: `odin_schumann.py` reads modes 1–4 off the chart images (trace colour, axis labels, printed dates) into `schumann-history.json`, refreshed in the background every 15 minutes. Feeds the Schumann gauge only — never the model. |
 
 ## Data flow
 
@@ -84,6 +85,7 @@ One document, written atomically, consumed by the API and the page:
 | `usgs` | `{quakes_24h_m5plus: [...], quakes_7d_m5plus_count, near_zone_24h: [...]}` — each quake `{mag, place, time_utc, lat, lon, nearest_zone, distance_km}` |
 | `score` | `{hits, total, accuracy}` |
 | `alerts` | Array of alert strings (the 10 most recent) |
+| `schumann` | `null` until there is a reading, else the Schumann gauge: `{measure, label, unit, value, observed_at, age_minutes, stale, window_hours, window_points, window_low, window_median, window_high, percentile (0–100), reading ("sun-facing side" / "between" / "poles"), rule, feeds_model: false, source, subsolar_point, sun_facing_zones}` |
 
 Contract rules for consumers:
 
@@ -109,6 +111,35 @@ used. The rule used is written on each ledger line. On the first live
 runs (2026-12-04 ~05:22Z) all 74 near-zone quakes recorded
 `no_prediction`: density was 2.7, every zone was dissipating, and the
 model honestly had nothing on the books to judge.
+
+## The Schumann gauge (2026-12-05)
+
+Bob's rule: the lower the Schumann resonance, the more direct the hit
+the sun-facing side of Earth takes; the higher it is, the more the
+poles absorb. The gauge reads beside the model and is never fed into
+it: the model's own polar/ground split (`polar_share`, from Kp) is
+untouched and printed above the gauge.
+
+- The reading is Tomsk's mode 1 frequency by default
+  (`ODIN_SCHUMANN_MEASURE` picks another mode or the amplitude or Q).
+- The needle is the newest reading's place among the last 72 hours of
+  readings (0–100). The bottom third reads `sun-facing side`, the top
+  third `poles`.
+- The gauge lists the watch zones in daylight at that moment (from the
+  subsolar point), so "the sun-facing side" names real places.
+- Every alert event in `odin-alerts.jsonl` carries the reading at that
+  moment. For any earlier time, `odin_schumann.schumann_at(t)` returns
+  the stored reading nearest `t` (within 15 minutes). The ledger and
+  the backtests can be read against the gauge without re-reading
+  charts.
+
+To check against real events: published ELF measurements report the
+opposite sign for frequency. Solar X-ray bursts, which ionise the sunlit
+side, raised the first-mode frequency. Solar proton events, absorbed over
+the poles, lowered it by about 0.15 Hz. Sources: Roldugin et al., Ann.
+Geophys. 17 (1999) and JGR 106 (2001), Kola Peninsula; Sátori et al.,
+Surv. Geophys. 37 (2016). The stored history is what lets the rule be
+checked against real flares and proton events.
 
 ## Services on QUENCH
 

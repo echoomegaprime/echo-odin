@@ -1,0 +1,5 @@
+__pycache__/
+.pytest_cache/
+schumann-history.json
+schumann-history.json.lock
+.schumann-history.json.*.tmp
