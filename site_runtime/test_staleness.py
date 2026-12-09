@@ -168,36 +168,65 @@ class WatchTests(unittest.TestCase):
         self.assertIsNone(self.run_at(NOW, {"updated_utc": iso(NOW - timedelta(minutes=5))}, [sender]))
         self.assertEqual(sender.sent, [])
 
-    def test_stale_snapshot_alerts_once_then_hourly_then_recovers(self):
+    def test_stale_snapshot_alerts_after_two_checks_then_hourly_then_recovers(self):
         sender = FakeSender()
         frozen = {"updated_utc": "2026-12-09T01:55:19Z"}
-        self.assertEqual(self.run_at(NOW, frozen, [sender]), "alert")
+        self.assertIsNone(self.run_at(NOW, frozen, [sender]))  # first stale check: confirm first
+        self.assertEqual(sender.sent, [])
+        self.assertEqual(self.run_at(NOW + timedelta(minutes=5), frozen, [sender]), "alert")
         self.assertEqual(len(sender.sent), 1)
         self.assertIn("STALE", sender.sent[0])
-        self.assertIn("4 h 24 min", sender.sent[0])
+        self.assertIn("4 h 29 min", sender.sent[0])
         self.assertIn("https://odinthor.example/", sender.sent[0])
-        self.assertIsNone(self.run_at(NOW + timedelta(minutes=5), frozen, [sender]))
-        self.assertEqual(self.run_at(NOW + timedelta(minutes=60), frozen, [sender]), "realert")
+        self.assertIsNone(self.run_at(NOW + timedelta(minutes=10), frozen, [sender]))
+        self.assertEqual(self.run_at(NOW + timedelta(minutes=65), frozen, [sender]), "realert")
         self.assertEqual(len(sender.sent), 2)
-        later = NOW + timedelta(minutes=65)
+        later = NOW + timedelta(minutes=70)
         self.assertEqual(self.run_at(later, {"updated_utc": iso(later)}, [sender]), "recover")
         self.assertIn("RECOVERED", sender.sent[-1])
         self.assertIsNone(self.run_at(later + timedelta(minutes=5), {"updated_utc": iso(later)}, [sender]))
         self.assertEqual(len(sender.sent), 3)
 
-    def test_unreachable_snapshot_alerts(self):
+    def test_one_late_tick_does_not_flap(self):
         sender = FakeSender()
-        self.assertEqual(self.run_at(NOW, TimeoutError("timed out"), [sender]), "alert")
+        late = {"updated_utc": iso(NOW - timedelta(minutes=16))}
+        self.assertIsNone(self.run_at(NOW, late, [sender]))
+        later = NOW + timedelta(minutes=5)
+        self.assertIsNone(self.run_at(later, {"updated_utc": iso(later)}, [sender]))
+        self.assertEqual(sender.sent, [])  # no alert, and no recovery for an alert never sent
+
+    def test_stale_checks_must_be_consecutive(self):
+        sender, frozen = FakeSender(), {"updated_utc": "2026-12-09T01:55:19Z"}
+        t1, t2, t3 = (NOW + timedelta(minutes=m) for m in (5, 10, 15))
+        self.assertIsNone(self.run_at(NOW, frozen, [sender]))
+        self.assertIsNone(self.run_at(t1, {"updated_utc": iso(t1)}, [sender]))
+        self.assertIsNone(self.run_at(t2, frozen, [sender]))
+        self.assertEqual(self.run_at(t3, frozen, [sender]), "alert")
+        self.assertEqual(len(sender.sent), 1)
+
+    def test_confirmation_count_is_configurable(self):
+        sender = FakeSender()
+        frozen = {"updated_utc": "2026-12-09T01:55:19Z"}
+        action = staleness_watch.run_once(lambda: frozen, [sender], self.state, NOW,
+                                          "https://odinthor.example/", confirm_checks=1)
+        self.assertEqual(action, "alert")
+        self.assertEqual(staleness_watch.CONFIRM_CHECKS, 2)
+
+    def test_unreachable_snapshot_alerts_after_two_checks(self):
+        sender = FakeSender()
+        self.assertIsNone(self.run_at(NOW, TimeoutError("timed out"), [sender]))
+        self.assertEqual(self.run_at(NOW + timedelta(minutes=5), TimeoutError("timed out"), [sender]), "alert")
         self.assertIn("unreachable", sender.sent[0])
         self.assertIn("TimeoutError", sender.sent[0])
 
     def test_failed_delivery_is_retried_on_the_next_run(self):
         frozen = {"updated_utc": "2026-12-09T01:55:19Z"}
         broken, healthy = FakeSender(fail=True), FakeSender()
-        self.assertEqual(self.run_at(NOW, frozen, [broken]), "alert")
-        self.assertEqual(self.run_at(NOW + timedelta(minutes=5), frozen, [broken, healthy]), "realert")
+        self.assertIsNone(self.run_at(NOW, frozen, [broken]))
+        self.assertEqual(self.run_at(NOW + timedelta(minutes=5), frozen, [broken]), "alert")
+        self.assertEqual(self.run_at(NOW + timedelta(minutes=10), frozen, [broken, healthy]), "realert")
         self.assertEqual(len(healthy.sent), 1)
-        self.assertIsNone(self.run_at(NOW + timedelta(minutes=10), frozen, [healthy]))
+        self.assertIsNone(self.run_at(NOW + timedelta(minutes=15), frozen, [healthy]))
 
     def test_esh_sender_addresses_lyra(self):
         calls = []

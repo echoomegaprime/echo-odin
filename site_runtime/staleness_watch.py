@@ -4,9 +4,14 @@ Run it on a short timer (every five minutes) on a host that is independent of th
 model producer. Each run reads the public snapshot, decides whether to alert, and
 records what it did in a small state file:
 
-* fresh -> stale (or the snapshot is unreachable): alert at once;
+* stale (or unreachable) on two consecutive checks: alert. One late tick
+  does not alert, so the alert does not flap; with the five-minute timer the
+  alert goes out about 20 minutes after the last model update;
 * still stale: alert again every hour until it recovers;
-* stale -> fresh: send one recovery notice.
+* fresh again after an alert: send one recovery notice.
+
+The page's red STALE strip is separate and shows at 15 minutes, on the
+first stale reading.
 
 Delivery is configured by environment so no host details live in the repository:
 
@@ -36,6 +41,7 @@ from staleness import STALE_AFTER_SECONDS, assess, format_age, parse_utc
 LOG = logging.getLogger("odinthor.staleness")
 DEFAULT_URL = "https://odinthor.echo-op.com/snapshot.json"
 REALERT_SECONDS = 3600
+CONFIRM_CHECKS = 2  # consecutive stale checks before the first alert
 DEFAULT_REF = "odinthor-staleness"
 
 
@@ -50,16 +56,30 @@ def fetch_snapshot(url, timeout=20):
         return json.loads(response.read(2_000_001))
 
 
-def decide(previous, stale, now, realert_seconds=REALERT_SECONDS):
-    """Return the action for this run: "alert", "realert", "recover" or None."""
+def decide(previous, stale, now, realert_seconds=REALERT_SECONDS, confirm_checks=CONFIRM_CHECKS):
+    """Return the action for this run: "alert", "realert", "recover" or None.
+
+    `previous` is the saved state of the last run. An alert needs `confirm_checks`
+    consecutive stale checks, counting this one; a recovery notice goes out only
+    when an alert was raised for this outage.
+    """
     if not stale:
-        return "recover" if previous.get("stale") else None
-    if not previous.get("stale"):
+        return "recover" if previous.get("alerting") else None
+    if stale_count(previous, stale) < confirm_checks:
+        return None
+    if not previous.get("alerting"):
         return "alert"
     last = parse_utc(previous.get("alerted_utc"))
     if last is None or (now - last).total_seconds() >= realert_seconds:
         return "realert"
     return None
+
+
+def stale_count(previous, stale):
+    """Consecutive stale checks including this one (0 when this check is fresh)."""
+    if not stale:
+        return 0
+    return int(previous.get("stale_checks") or 0) + 1 if previous.get("stale") else 1
 
 
 def compose(action, freshness, page_url, error=None):
@@ -144,7 +164,8 @@ def save_state(path, state):
 
 
 def run_once(fetch, senders, state_path, now, page_url,
-             threshold=STALE_AFTER_SECONDS, realert_seconds=REALERT_SECONDS):
+             threshold=STALE_AFTER_SECONDS, realert_seconds=REALERT_SECONDS,
+             confirm_checks=CONFIRM_CHECKS):
     """Check once, alert when needed, persist the outcome. Returns the action taken."""
     error = None
     try:
@@ -153,8 +174,10 @@ def run_once(fetch, senders, state_path, now, page_url,
         snapshot, error = None, f"{type(exc).__name__}: {exc}"[:200]
     freshness = assess(snapshot, now, threshold)
     previous = load_state(state_path)
-    action = decide(previous, freshness["stale"], now, realert_seconds)
+    action = decide(previous, freshness["stale"], now, realert_seconds, confirm_checks)
     state = {"stale": freshness["stale"], "checked_utc": _iso(now),
+             "stale_checks": stale_count(previous, freshness["stale"]),
+             "alerting": bool(freshness["stale"] and previous.get("alerting")),
              "updated_utc": freshness["updated_utc"], "age_seconds": freshness["age_seconds"],
              "since_utc": previous.get("since_utc") if previous.get("stale") else None,
              "alerted_utc": previous.get("alerted_utc") if freshness["stale"] else None}
@@ -170,8 +193,10 @@ def run_once(fetch, senders, state_path, now, page_url,
             except Exception as exc:  # one failed channel must not silence the others
                 LOG.error("alert_delivery_failed channel=%s error=%s", type(sender).__name__, type(exc).__name__)
         remote = [s for s in senders if not isinstance(s, LogSender)]
-        if action in ("alert", "realert") and (delivered or not remote):
-            state["alerted_utc"] = _iso(now)
+        if action in ("alert", "realert"):
+            state["alerting"] = True  # the outage is open; a recovery notice will follow
+            if delivered or not remote:
+                state["alerted_utc"] = _iso(now)
         state["last_action"], state["last_delivered"] = action, delivered
     save_state(state_path, state)
     return action
@@ -183,6 +208,8 @@ def main(argv=None):
     parser.add_argument("--state", type=Path, required=True, help="watch state file (outside the checkout)")
     parser.add_argument("--threshold", type=int, default=STALE_AFTER_SECONDS)
     parser.add_argument("--realert", type=int, default=REALERT_SECONDS)
+    parser.add_argument("--confirm", type=int, default=CONFIRM_CHECKS,
+                        help="consecutive stale checks before the first alert")
     parser.add_argument("--to", default="lyra", help="ESH recipient")
     parser.add_argument("--ref", default=DEFAULT_REF)
     parser.add_argument("--dry-run", action="store_true", help="log the alert only; send nothing")
@@ -196,7 +223,7 @@ def main(argv=None):
     page = args.url.rsplit("/", 1)[0] + "/"
     now = datetime.now(timezone.utc)
     action = run_once(lambda: fetch_snapshot(args.url), senders, args.state, now, page,
-                      args.threshold, args.realert)
+                      args.threshold, args.realert, args.confirm)
     stale = load_state(args.state).get("stale", True)
     LOG.info("staleness_check stale=%s action=%s", stale, action or "none")
     return 3 if stale else 0

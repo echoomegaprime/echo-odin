@@ -209,9 +209,13 @@ browser from the last snapshot and keeps the strip up.
 
 **In the fleet.** `site_runtime/staleness_watch.py` reads the public
 `/snapshot.json` on a five-minute timer on a host other than the model
-producer. It sends an alert when the snapshot goes stale or becomes
-unreachable, repeats it every hour while the problem lasts, and sends
-one `RECOVERED` notice when the snapshot is fresh again. The state file
+producer. It sends an alert when the snapshot is stale or unreachable
+on **two consecutive checks** (`--confirm`, default 2). One late tick
+therefore raises no alert. With the five-minute timer, the alert
+arrives about 20 minutes after the last model update, while the page
+strip shows at 15. The watcher repeats the alert every hour while the
+problem lasts. Once the snapshot is fresh again it sends one
+`RECOVERED` notice, but only if it raised an alert. The state file
 it keeps (path given with `--state`, outside the checkout) records what
 it sent. If an alert is not delivered, the watcher tries again on the
 next run. Delivery is configured only through the environment:
