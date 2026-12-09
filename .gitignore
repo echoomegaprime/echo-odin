@@ -1,0 +1,5 @@
+# Scoring harness download cache (ComCat, NCEI SOLAR-1, ACE, SWPC); URLs and hashes go to results/*/data_manifest.json
+data/
+__pycache__/
+*.pyc
+.pytest_cache/
