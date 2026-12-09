@@ -1,0 +1,545 @@
+{
+  "note": "Every download used by B2 (and B1), with query URL, retrieval time and SHA-256.",
+  "files": [
+    {
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&eventtype=earthquake&orderby=time-asc&limit=20000&starttime=2020-11-21T00:00:00&endtime=2021-11-22T00:00:00&latitude=-13.9&longitude=167.1&maxradiuskm=500&minmagnitude=4",
+      "file": "comcat/Vanuatu_M4_20201121_20211122T0000.csv",
+      "bytes": 72673,
+      "sha256": "b65df8ea065f05b2e8a2731d1ea8b040ed7f3a7e26a2119f50d550d4ef378224",
+      "retrieved_utc": "2026-12-09T07:31:00Z"
+    },
+    {
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&eventtype=earthquake&orderby=time-asc&limit=20000&starttime=2021-11-22T00:00:00&endtime=2022-11-23T00:00:00&latitude=-13.9&longitude=167.1&maxradiuskm=500&minmagnitude=4",
+      "file": "comcat/Vanuatu_M4_20211122_20221123T0000.csv",
+      "bytes": 65794,
+      "sha256": "de52c60a83d1a13f146bc872e6e427f632a0a8f29da25f39d5a613ead00d3af5",
+      "retrieved_utc": "2026-12-09T07:31:00Z"
+    },
+    {
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&eventtype=earthquake&orderby=time-asc&limit=20000&starttime=2022-11-23T00:00:00&endtime=2023-11-24T00:00:00&latitude=-13.9&longitude=167.1&maxradiuskm=500&minmagnitude=4",
+      "file": "comcat/Vanuatu_M4_20221123_20231124T0000.csv",
+      "bytes": 83206,
+      "sha256": "4f1dfe85048ffef6d2f3e1ab2e5ceac0883357eee1ee6820e07ea795b887e721",
+      "retrieved_utc": "2026-12-09T07:31:00Z"
+    },
+    {
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&eventtype=earthquake&orderby=time-asc&limit=20000&starttime=2023-11-24T00:00:00&endtime=2024-11-24T00:00:00&latitude=-13.9&longitude=167.1&maxradiuskm=500&minmagnitude=4",
+      "file": "comcat/Vanuatu_M4_20231124_20241124T0000.csv",
+      "bytes": 66538,
+      "sha256": "200217a179135af3595f0a9d539991980a3988ad28357d3c3d1e633759ef4686",
+      "retrieved_utc": "2026-12-09T07:31:01Z"
+    },
+    {
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&eventtype=earthquake&orderby=time-asc&limit=20000&starttime=2024-11-24T00:00:00&endtime=2025-11-25T00:00:00&latitude=-13.9&longitude=167.1&maxradiuskm=500&minmagnitude=4",
+      "file": "comcat/Vanuatu_M4_20241124_20251125T0000.csv",
+      "bytes": 82913,
+      "sha256": "5d1d9fda334dd6778ddaf640a1eaa1a3c1f9d271cf229a5783fff9d1ed7289eb",
+      "retrieved_utc": "2026-12-09T07:31:01Z"
+    },
+    {
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&eventtype=earthquake&orderby=time-asc&limit=20000&starttime=2025-11-25T00:00:00&endtime=2026-11-26T00:00:00&latitude=-13.9&longitude=167.1&maxradiuskm=500&minmagnitude=4",
+      "file": "comcat/Vanuatu_M4_20251125_20261126T0000.csv",
+      "bytes": 118929,
+      "sha256": "598a26435590886b60fb20b05eb9622b9ed3d9b430e71527e2ab91b30b2398b2",
+      "retrieved_utc": "2026-12-09T07:31:01Z"
+    },
+    {
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&eventtype=earthquake&orderby=time-asc&limit=20000&starttime=2026-11-26T00:00:00&endtime=2026-12-09T08:00:00&latitude=-13.9&longitude=167.1&maxradiuskm=500&minmagnitude=4",
+      "file": "comcat/Vanuatu_M4_20261126_20261209T0800.csv",
+      "bytes": 1865,
+      "sha256": "fb08f305c49f90be07287a611d67753ab4f7cbcc046c8f9e6a74d450d127ec58",
+      "retrieved_utc": "2026-12-09T07:31:02Z"
+    },
+    {
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&eventtype=earthquake&orderby=time-asc&limit=20000&starttime=2020-11-21T00:00:00&endtime=2021-11-22T00:00:00&latitude=30.5&longitude=140.8&maxradiuskm=500&minmagnitude=4",
+      "file": "comcat/Japan_Izu-Bonin_M4_20201121_20211122T0000.csv",
+      "bytes": 43351,
+      "sha256": "600ed546f367b926b700c949bb4aad862be2703a9e817532cd262e2de984bc7d",
+      "retrieved_utc": "2026-12-09T07:31:15Z"
+    },
+    {
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&eventtype=earthquake&orderby=time-asc&limit=20000&starttime=2021-11-22T00:00:00&endtime=2022-11-23T00:00:00&latitude=30.5&longitude=140.8&maxradiuskm=500&minmagnitude=4",
+      "file": "comcat/Japan_Izu-Bonin_M4_20211122_20221123T0000.csv",
+      "bytes": 89021,
+      "sha256": "8f32b9da1ae1d1b0b255b764c0c3538f2f899039903362b7486c5dfc8dceb662",
+      "retrieved_utc": "2026-12-09T07:31:15Z"
+    },
+    {
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&eventtype=earthquake&orderby=time-asc&limit=20000&starttime=2022-11-23T00:00:00&endtime=2023-11-24T00:00:00&latitude=30.5&longitude=140.8&maxradiuskm=500&minmagnitude=4",
+      "file": "comcat/Japan_Izu-Bonin_M4_20221123_20231124T0000.csv",
+      "bytes": 91647,
+      "sha256": "88fa54301eddb6e995f71906236fd3fefb6d75e672f9904bc4f710266844beb6",
+      "retrieved_utc": "2026-12-09T07:31:15Z"
+    },
+    {
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&eventtype=earthquake&orderby=time-asc&limit=20000&starttime=2023-11-24T00:00:00&endtime=2024-11-24T00:00:00&latitude=30.5&longitude=140.8&maxradiuskm=500&minmagnitude=4",
+      "file": "comcat/Japan_Izu-Bonin_M4_20231124_20241124T0000.csv",
+      "bytes": 43454,
+      "sha256": "37a6003aab7b2358623d6546a1ac17648807fea0c99c366b099c3244bbfb5d66",
+      "retrieved_utc": "2026-12-09T07:31:16Z"
+    },
+    {
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&eventtype=earthquake&orderby=time-asc&limit=20000&starttime=2024-11-24T00:00:00&endtime=2025-11-25T00:00:00&latitude=30.5&longitude=140.8&maxradiuskm=500&minmagnitude=4",
+      "file": "comcat/Japan_Izu-Bonin_M4_20241124_20251125T0000.csv",
+      "bytes": 37501,
+      "sha256": "0655bf2d6cbddc9b5371c545cea39b091049aee3e4966054c30ea434152e4f05",
+      "retrieved_utc": "2026-12-09T07:31:16Z"
+    },
+    {
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&eventtype=earthquake&orderby=time-asc&limit=20000&starttime=2025-11-25T00:00:00&endtime=2026-11-26T00:00:00&latitude=30.5&longitude=140.8&maxradiuskm=500&minmagnitude=4",
+      "file": "comcat/Japan_Izu-Bonin_M4_20251125_20261126T0000.csv",
+      "bytes": 40257,
+      "sha256": "9139da58c426de8318da426622e65b21165ec6ff062a0a090e867fe8d92dd67b",
+      "retrieved_utc": "2026-12-09T07:31:17Z"
+    },
+    {
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&eventtype=earthquake&orderby=time-asc&limit=20000&starttime=2026-11-26T00:00:00&endtime=2026-12-09T08:00:00&latitude=30.5&longitude=140.8&maxradiuskm=500&minmagnitude=4",
+      "file": "comcat/Japan_Izu-Bonin_M4_20261126_20261209T0800.csv",
+      "bytes": 533,
+      "sha256": "3a4e52f3b0a8e3e50bca3792a84bc84ff5ee700c62c60b552b02ba796a90e9f2",
+      "retrieved_utc": "2026-12-09T07:31:17Z"
+    },
+    {
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&eventtype=earthquake&orderby=time-asc&limit=20000&starttime=2020-11-21T00:00:00&endtime=2021-11-22T00:00:00&latitude=-37.6&longitude=178.3&maxradiuskm=500&minmagnitude=4",
+      "file": "comcat/NZ_Hikurangi_M4_20201121_20211122T0000.csv",
+      "bytes": 71869,
+      "sha256": "b21ae76e3780a4dac6c8b92f1e9b773e4884d1ca218f85bc2cbbdcef72a043a4",
+      "retrieved_utc": "2026-12-09T07:31:26Z"
+    },
+    {
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&eventtype=earthquake&orderby=time-asc&limit=20000&starttime=2021-11-22T00:00:00&endtime=2022-11-23T00:00:00&latitude=-37.6&longitude=178.3&maxradiuskm=500&minmagnitude=4",
+      "file": "comcat/NZ_Hikurangi_M4_20211122_20221123T0000.csv",
+      "bytes": 23651,
+      "sha256": "178d7d690baefce69cea58eeaa0d5e9817bec565f5e79ca5655e52026b362e1e",
+      "retrieved_utc": "2026-12-09T07:31:26Z"
+    },
+    {
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&eventtype=earthquake&orderby=time-asc&limit=20000&starttime=2022-11-23T00:00:00&endtime=2023-11-24T00:00:00&latitude=-37.6&longitude=178.3&maxradiuskm=500&minmagnitude=4",
+      "file": "comcat/NZ_Hikurangi_M4_20221123_20231124T0000.csv",
+      "bytes": 15473,
+      "sha256": "9c71fa88ae472f2cbfbda0422c794819e41532c15d59655891a5665ab4fe2e0d",
+      "retrieved_utc": "2026-12-09T07:31:27Z"
+    },
+    {
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&eventtype=earthquake&orderby=time-asc&limit=20000&starttime=2023-11-24T00:00:00&endtime=2024-11-24T00:00:00&latitude=-37.6&longitude=178.3&maxradiuskm=500&minmagnitude=4",
+      "file": "comcat/NZ_Hikurangi_M4_20231124_20241124T0000.csv",
+      "bytes": 21127,
+      "sha256": "9176fcb5e276a719b8ebc5abcac45420588b214e399d38e73a6d087e6f4886bf",
+      "retrieved_utc": "2026-12-09T07:31:27Z"
+    },
+    {
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&eventtype=earthquake&orderby=time-asc&limit=20000&starttime=2024-11-24T00:00:00&endtime=2025-11-25T00:00:00&latitude=-37.6&longitude=178.3&maxradiuskm=500&minmagnitude=4",
+      "file": "comcat/NZ_Hikurangi_M4_20241124_20251125T0000.csv",
+      "bytes": 26249,
+      "sha256": "3035e3565fe15091e7e47a85bc58cf1eb808448f9c2373735f07df169eac687e",
+      "retrieved_utc": "2026-12-09T07:31:27Z"
+    },
+    {
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&eventtype=earthquake&orderby=time-asc&limit=20000&starttime=2025-11-25T00:00:00&endtime=2026-11-26T00:00:00&latitude=-37.6&longitude=178.3&maxradiuskm=500&minmagnitude=4",
+      "file": "comcat/NZ_Hikurangi_M4_20251125_20261126T0000.csv",
+      "bytes": 23509,
+      "sha256": "2eed874dc1a96f910bacb8d2d5cc4bcc618f26d9d44c72b59d69f3e586061a92",
+      "retrieved_utc": "2026-12-09T07:31:28Z"
+    },
+    {
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&eventtype=earthquake&orderby=time-asc&limit=20000&starttime=2026-11-26T00:00:00&endtime=2026-12-09T08:00:00&latitude=-37.6&longitude=178.3&maxradiuskm=500&minmagnitude=4",
+      "file": "comcat/NZ_Hikurangi_M4_20261126_20261209T0800.csv",
+      "bytes": 2079,
+      "sha256": "49dc607953985073042931c61bf55ea8197670890cf41e3af52a0ac485d32b5a",
+      "retrieved_utc": "2026-12-09T07:31:28Z"
+    },
+    {
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&eventtype=earthquake&orderby=time-asc&limit=20000&starttime=2020-11-21T00:00:00&endtime=2021-11-22T00:00:00&latitude=32&longitude=-102.1&maxradiuskm=500&minmagnitude=2.5",
+      "file": "comcat/Midland_M2.5_20201121_20211122T0000.csv",
+      "bytes": 125847,
+      "sha256": "97300655a3a8b546c6decf8af307dbf565eefa3baea406fbfa5f5794d05acac3",
+      "retrieved_utc": "2026-12-09T07:31:30Z"
+    },
+    {
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&eventtype=earthquake&orderby=time-asc&limit=20000&starttime=2021-11-22T00:00:00&endtime=2022-11-23T00:00:00&latitude=32&longitude=-102.1&maxradiuskm=500&minmagnitude=2.5",
+      "file": "comcat/Midland_M2.5_20211122_20221123T0000.csv",
+      "bytes": 176213,
+      "sha256": "c59ae04fd0f0f590548e6a385400766b6eb43b47bacd9e7e2cbb4357d1803d68",
+      "retrieved_utc": "2026-12-09T07:31:30Z"
+    },
+    {
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&eventtype=earthquake&orderby=time-asc&limit=20000&starttime=2022-11-23T00:00:00&endtime=2023-11-24T00:00:00&latitude=32&longitude=-102.1&maxradiuskm=500&minmagnitude=2.5",
+      "file": "comcat/Midland_M2.5_20221123_20231124T0000.csv",
+      "bytes": 156618,
+      "sha256": "34d27961fbc24ab54438da67d78282b509debcfec5947d22c63d24fdb3da40ce",
+      "retrieved_utc": "2026-12-09T07:31:31Z"
+    },
+    {
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&eventtype=earthquake&orderby=time-asc&limit=20000&starttime=2023-11-24T00:00:00&endtime=2024-11-24T00:00:00&latitude=32&longitude=-102.1&maxradiuskm=500&minmagnitude=2.5",
+      "file": "comcat/Midland_M2.5_20231124_20241124T0000.csv",
+      "bytes": 136482,
+      "sha256": "32033cc2fb470294e0d095aeee576cacded7fd9d7a8734a20e15e617d820da44",
+      "retrieved_utc": "2026-12-09T07:31:32Z"
+    },
+    {
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&eventtype=earthquake&orderby=time-asc&limit=20000&starttime=2024-11-24T00:00:00&endtime=2025-11-25T00:00:00&latitude=32&longitude=-102.1&maxradiuskm=500&minmagnitude=2.5",
+      "file": "comcat/Midland_M2.5_20241124_20251125T0000.csv",
+      "bytes": 102266,
+      "sha256": "34072996e89fe9072147d7bddb1eb6549d81e30e3649d07868819b5c7d9539f0",
+      "retrieved_utc": "2026-12-09T07:31:32Z"
+    },
+    {
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&eventtype=earthquake&orderby=time-asc&limit=20000&starttime=2025-11-25T00:00:00&endtime=2026-11-26T00:00:00&latitude=32&longitude=-102.1&maxradiuskm=500&minmagnitude=2.5",
+      "file": "comcat/Midland_M2.5_20251125_20261126T0000.csv",
+      "bytes": 110757,
+      "sha256": "83a1714b81b06f3737dfe2bf94784b49bfa765276b98c1b01bd9320928c23408",
+      "retrieved_utc": "2026-12-09T07:31:33Z"
+    },
+    {
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&eventtype=earthquake&orderby=time-asc&limit=20000&starttime=2026-11-26T00:00:00&endtime=2026-12-09T08:00:00&latitude=32&longitude=-102.1&maxradiuskm=500&minmagnitude=2.5",
+      "file": "comcat/Midland_M2.5_20261126_20261209T0800.csv",
+      "bytes": 6086,
+      "sha256": "549a6d456b4de862b8b503e90352d232436b8b0e50c09b3db0059dad04ebf339",
+      "retrieved_utc": "2026-12-09T07:31:33Z"
+    },
+    {
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&eventtype=earthquake&orderby=time-asc&limit=20000&starttime=2020-11-21T00:00:00&endtime=2021-11-22T00:00:00&latitude=40.2&longitude=-121.4&maxradiuskm=500&minmagnitude=2.5",
+      "file": "comcat/California_target_M2.5_20201121_20211122T0000.csv",
+      "bytes": 233974,
+      "sha256": "72725a60a23509c8505c86a3771f5d50db3665861a6618c79efc4d6b29a6ade1",
+      "retrieved_utc": "2026-12-09T07:32:12Z"
+    },
+    {
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&eventtype=earthquake&orderby=time-asc&limit=20000&starttime=2021-11-22T00:00:00&endtime=2022-11-23T00:00:00&latitude=40.2&longitude=-121.4&maxradiuskm=500&minmagnitude=2.5",
+      "file": "comcat/California_target_M2.5_20211122_20221123T0000.csv",
+      "bytes": 147922,
+      "sha256": "c13027dbb320ed33d41e72b4bbc433c01cf50c31d3b40bd946a570b7df68ae4f",
+      "retrieved_utc": "2026-12-09T07:32:13Z"
+    },
+    {
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&eventtype=earthquake&orderby=time-asc&limit=20000&starttime=2022-11-23T00:00:00&endtime=2023-11-24T00:00:00&latitude=40.2&longitude=-121.4&maxradiuskm=500&minmagnitude=2.5",
+      "file": "comcat/California_target_M2.5_20221123_20231124T0000.csv",
+      "bytes": 148948,
+      "sha256": "1215ad00fb441846f55a066392a6bfaeee1886783a1e11d3d9eb045998c3726d",
+      "retrieved_utc": "2026-12-09T07:32:14Z"
+    },
+    {
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&eventtype=earthquake&orderby=time-asc&limit=20000&starttime=2023-11-24T00:00:00&endtime=2024-11-24T00:00:00&latitude=40.2&longitude=-121.4&maxradiuskm=500&minmagnitude=2.5",
+      "file": "comcat/California_target_M2.5_20231124_20241124T0000.csv",
+      "bytes": 112340,
+      "sha256": "94bce2c01a347c6559164270e490c645f0639ad4c5cc2fc79243630f0bba21fd",
+      "retrieved_utc": "2026-12-09T07:32:14Z"
+    },
+    {
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&eventtype=earthquake&orderby=time-asc&limit=20000&starttime=2024-11-24T00:00:00&endtime=2025-11-25T00:00:00&latitude=40.2&longitude=-121.4&maxradiuskm=500&minmagnitude=2.5",
+      "file": "comcat/California_target_M2.5_20241124_20251125T0000.csv",
+      "bytes": 265629,
+      "sha256": "81bd7f27fd3401d3d384f2a82d5efd729e4fbb45f407a4b9fa34049003f50bb6",
+      "retrieved_utc": "2026-12-09T07:32:15Z"
+    },
+    {
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&eventtype=earthquake&orderby=time-asc&limit=20000&starttime=2025-11-25T00:00:00&endtime=2026-11-26T00:00:00&latitude=40.2&longitude=-121.4&maxradiuskm=500&minmagnitude=2.5",
+      "file": "comcat/California_target_M2.5_20251125_20261126T0000.csv",
+      "bytes": 193382,
+      "sha256": "7ec0cef72599acdd0daaa633f1456e061b08b97a5558734e202912ed48268cc0",
+      "retrieved_utc": "2026-12-09T07:32:15Z"
+    },
+    {
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&eventtype=earthquake&orderby=time-asc&limit=20000&starttime=2026-11-26T00:00:00&endtime=2026-12-09T08:00:00&latitude=40.2&longitude=-121.4&maxradiuskm=500&minmagnitude=2.5",
+      "file": "comcat/California_target_M2.5_20261126_20261209T0800.csv",
+      "bytes": 6271,
+      "sha256": "90c75ccfa50a62d52d7912879c44e177d3ae718b5146ab81bef3efe6c7ce72b8",
+      "retrieved_utc": "2026-12-09T07:32:16Z"
+    },
+    {
+      "url": "https://sohoftp.nascom.nasa.gov/sdb/goes/ace/daily/20261120_ace_swepam_1m.txt",
+      "file": "ace/20261120_ace_swepam_1m.txt",
+      "bytes": 106006,
+      "sha256": "cd5779cb1c5881be9118b30c11fcd24291b56d33a8a593b9bb6e94f45c49ee9d",
+      "retrieved_utc": "2026-12-09T07:33:36Z"
+    },
+    {
+      "url": "https://sohoftp.nascom.nasa.gov/sdb/goes/ace/daily/20261121_ace_swepam_1m.txt",
+      "file": "ace/20261121_ace_swepam_1m.txt",
+      "bytes": 106006,
+      "sha256": "83a0ada15a7e19958fbf803972d4acbbdb22f7cc270ad5ebce313ead5584fe21",
+      "retrieved_utc": "2026-12-09T07:33:36Z"
+    },
+    {
+      "url": "https://sohoftp.nascom.nasa.gov/sdb/goes/ace/daily/20261122_ace_swepam_1m.txt",
+      "file": "ace/20261122_ace_swepam_1m.txt",
+      "bytes": 106006,
+      "sha256": "df2e9ebd33a67eca25c21506a444b7e194f7c7c6f38dbd06a80c7717b260b507",
+      "retrieved_utc": "2026-12-09T07:33:36Z"
+    },
+    {
+      "url": "https://sohoftp.nascom.nasa.gov/sdb/goes/ace/daily/20261123_ace_swepam_1m.txt",
+      "file": "ace/20261123_ace_swepam_1m.txt",
+      "bytes": 106006,
+      "sha256": "86dc6b4182de80e6a68b3da3db56269e313bbf3ecb46f07e6b7ed9280f487e76",
+      "retrieved_utc": "2026-12-09T07:33:37Z"
+    },
+    {
+      "url": "https://sohoftp.nascom.nasa.gov/sdb/goes/ace/daily/20261124_ace_swepam_1m.txt",
+      "file": "ace/20261124_ace_swepam_1m.txt",
+      "bytes": 106006,
+      "sha256": "52651cc3398b35e00165e91908dc8126eae7db8eb5cf539f9926bbbe0115c0dc",
+      "retrieved_utc": "2026-12-09T07:33:37Z"
+    },
+    {
+      "url": "https://sohoftp.nascom.nasa.gov/sdb/goes/ace/daily/20261125_ace_swepam_1m.txt",
+      "file": "ace/20261125_ace_swepam_1m.txt",
+      "bytes": 106006,
+      "sha256": "b7b55aa2ad26534699dcb9c52383ddc25fa8452e15fc204dd5d0204d55044d84",
+      "retrieved_utc": "2026-12-09T07:33:37Z"
+    },
+    {
+      "url": "https://sohoftp.nascom.nasa.gov/sdb/goes/ace/daily/20261126_ace_swepam_1m.txt",
+      "file": "ace/20261126_ace_swepam_1m.txt",
+      "bytes": 106006,
+      "sha256": "6699b7f29d761f1a14c777f2ba86c88691b4bb2aa36b52ebb03cdbc84c614f63",
+      "retrieved_utc": "2026-12-09T07:33:38Z"
+    },
+    {
+      "url": "https://sohoftp.nascom.nasa.gov/sdb/goes/ace/daily/20261127_ace_swepam_1m.txt",
+      "file": "ace/20261127_ace_swepam_1m.txt",
+      "bytes": 106006,
+      "sha256": "5bedc86fd8498804fbe1c544b75d6827d408b911e313538e6b3f133ea3679aab",
+      "retrieved_utc": "2026-12-09T07:33:38Z"
+    },
+    {
+      "url": "https://sohoftp.nascom.nasa.gov/sdb/goes/ace/daily/20261128_ace_swepam_1m.txt",
+      "file": "ace/20261128_ace_swepam_1m.txt",
+      "bytes": 106006,
+      "sha256": "964f5b326a9131fa95b4580a9377ae49c62150f769bc410acaebf270d6ed8bf4",
+      "retrieved_utc": "2026-12-09T07:33:39Z"
+    },
+    {
+      "url": "https://sohoftp.nascom.nasa.gov/sdb/goes/ace/daily/20261129_ace_swepam_1m.txt",
+      "file": "ace/20261129_ace_swepam_1m.txt",
+      "bytes": 106006,
+      "sha256": "0d7dce367827578564c3f7b024140407b85cebd184e8afcee10f842a185e6255",
+      "retrieved_utc": "2026-12-09T07:33:39Z"
+    },
+    {
+      "url": "https://sohoftp.nascom.nasa.gov/sdb/goes/ace/daily/20261130_ace_swepam_1m.txt",
+      "file": "ace/20261130_ace_swepam_1m.txt",
+      "bytes": 106006,
+      "sha256": "409b84504d68b427e2e2b2e83af44fd11cfc9d20b74ba1de6c80d4d6574d92b2",
+      "retrieved_utc": "2026-12-09T07:33:39Z"
+    },
+    {
+      "url": "https://sohoftp.nascom.nasa.gov/sdb/goes/ace/daily/20261201_ace_swepam_1m.txt",
+      "file": "ace/20261201_ace_swepam_1m.txt",
+      "bytes": 106006,
+      "sha256": "a0b5a563094b3f65c142b0b52472ad57842c94ab1acc13feacc4e9f4ac673c32",
+      "retrieved_utc": "2026-12-09T07:33:39Z"
+    },
+    {
+      "url": "https://sohoftp.nascom.nasa.gov/sdb/goes/ace/daily/20261202_ace_swepam_1m.txt",
+      "file": "ace/20261202_ace_swepam_1m.txt",
+      "bytes": 106006,
+      "sha256": "535502584468c72d16365283290b93b45c93c7fa99c604c0416e0c010fd932cb",
+      "retrieved_utc": "2026-12-09T07:33:40Z"
+    },
+    {
+      "url": "https://sohoftp.nascom.nasa.gov/sdb/goes/ace/daily/20261203_ace_swepam_1m.txt",
+      "file": "ace/20261203_ace_swepam_1m.txt",
+      "bytes": 106006,
+      "sha256": "923475fefb1bc7cc63d92d412b3a72b184e13f648049f63919bf28a6a23697b2",
+      "retrieved_utc": "2026-12-09T07:33:40Z"
+    },
+    {
+      "url": "https://sohoftp.nascom.nasa.gov/sdb/goes/ace/daily/20261204_ace_swepam_1m.txt",
+      "file": "ace/20261204_ace_swepam_1m.txt",
+      "bytes": 106006,
+      "sha256": "2871eb4b5aae468e6bd2fcc3cc924a082ff4416aa18980e520c592b38fcbbe60",
+      "retrieved_utc": "2026-12-09T07:33:40Z"
+    },
+    {
+      "url": "https://archive.data.noaa.gov/satellite-spaceweather?list-type=2&prefix=SWFO/SOLAR-1/SWIPS/swips-l2/2026/11/",
+      "file": "solar1_l2/listing_202611_20261209.xml",
+      "bytes": 12323,
+      "sha256": "476c55c511cd1c1767506e990d3ae6f1a2c3c7457e8ff20786cb347a59eb3302",
+      "retrieved_utc": "2026-12-09T07:42:31Z"
+    },
+    {
+      "url": "https://archive.data.noaa.gov/satellite-spaceweather?list-type=2&prefix=SWFO/SOLAR-1/SWIPS/swips-l2/2026/12/",
+      "file": "solar1_l2/listing_202612_20261209.xml",
+      "bytes": 3922,
+      "sha256": "43c23b7f7275f292979ebf245e27811f0fa54f42a8bcae659649123df711c7f0",
+      "retrieved_utc": "2026-12-09T07:42:31Z"
+    },
+    {
+      "url": "https://archive.data.noaa.gov/satellite-spaceweather/SWFO/SOLAR-1/SWIPS/swips-l2/2026/11/oe_swips-l2_solar1_s20261120T000000Z_e20261120T235959Z_p20261121T021703Z_pub.nc.gz",
+      "file": "solar1_l2/oe_swips-l2_solar1_s20261120T000000Z_e20261120T235959Z_p20261121T021703Z_pub.nc.gz",
+      "bytes": 226815,
+      "sha256": "fd83d27403a5aa00d6d9d37cee2cd354fa0d343ad84a9d31f35fbf0ee65b2d7a",
+      "retrieved_utc": "2026-12-09T07:42:31Z"
+    },
+    {
+      "url": "https://archive.data.noaa.gov/satellite-spaceweather/SWFO/SOLAR-1/SWIPS/swips-l2/2026/11/oe_swips-l2_solar1_s20261121T000000Z_e20261121T235959Z_p20261122T021639Z_pub.nc.gz",
+      "file": "solar1_l2/oe_swips-l2_solar1_s20261121T000000Z_e20261121T235959Z_p20261122T021639Z_pub.nc.gz",
+      "bytes": 210627,
+      "sha256": "a510e7a719be86f98019d4f79a9fcd907b336609b08100d82fa2b36b2352be87",
+      "retrieved_utc": "2026-12-09T07:42:32Z"
+    },
+    {
+      "url": "https://archive.data.noaa.gov/satellite-spaceweather/SWFO/SOLAR-1/SWIPS/swips-l2/2026/11/oe_swips-l2_solar1_s20261122T000000Z_e20261122T235959Z_p20261123T021711Z_pub.nc.gz",
+      "file": "solar1_l2/oe_swips-l2_solar1_s20261122T000000Z_e20261122T235959Z_p20261123T021711Z_pub.nc.gz",
+      "bytes": 228760,
+      "sha256": "e9e227274525fd71a90e7f2691cc6ad9727cc50c2479fad5a9ee3ea500181c0b",
+      "retrieved_utc": "2026-12-09T07:42:32Z"
+    },
+    {
+      "url": "https://archive.data.noaa.gov/satellite-spaceweather/SWFO/SOLAR-1/SWIPS/swips-l2/2026/11/oe_swips-l2_solar1_s20261123T000000Z_e20261123T235959Z_p20261124T021655Z_pub.nc.gz",
+      "file": "solar1_l2/oe_swips-l2_solar1_s20261123T000000Z_e20261123T235959Z_p20261124T021655Z_pub.nc.gz",
+      "bytes": 227344,
+      "sha256": "58b73d1814d0f8335111c54f5e66580f841c2438e914f9803efec7a83bab458d",
+      "retrieved_utc": "2026-12-09T07:42:32Z"
+    },
+    {
+      "url": "https://archive.data.noaa.gov/satellite-spaceweather/SWFO/SOLAR-1/SWIPS/swips-l2/2026/11/oe_swips-l2_solar1_s20261124T000000Z_e20261124T235959Z_p20261125T021751Z_pub.nc.gz",
+      "file": "solar1_l2/oe_swips-l2_solar1_s20261124T000000Z_e20261124T235959Z_p20261125T021751Z_pub.nc.gz",
+      "bytes": 217370,
+      "sha256": "e2e5ec2378f99535b29724b6b78493613261c922e51756eb93bee7c504660ac0",
+      "retrieved_utc": "2026-12-09T07:42:33Z"
+    },
+    {
+      "url": "https://archive.data.noaa.gov/satellite-spaceweather/SWFO/SOLAR-1/SWIPS/swips-l2/2026/11/oe_swips-l2_solar1_s20261125T000000Z_e20261125T235959Z_p20261126T021701Z_pub.nc.gz",
+      "file": "solar1_l2/oe_swips-l2_solar1_s20261125T000000Z_e20261125T235959Z_p20261126T021701Z_pub.nc.gz",
+      "bytes": 231219,
+      "sha256": "8e9ddfa09fc7b74a05c44381c6b124f094b5c3b5ec5d999885852effbfd40ed3",
+      "retrieved_utc": "2026-12-09T07:42:33Z"
+    },
+    {
+      "url": "https://archive.data.noaa.gov/satellite-spaceweather/SWFO/SOLAR-1/SWIPS/swips-l2/2026/11/oe_swips-l2_solar1_s20261126T000000Z_e20261126T235959Z_p20261127T021729Z_pub.nc.gz",
+      "file": "solar1_l2/oe_swips-l2_solar1_s20261126T000000Z_e20261126T235959Z_p20261127T021729Z_pub.nc.gz",
+      "bytes": 174449,
+      "sha256": "dc68160b25fd645565a01da78c28330a2f2a96d2ba1b4b37f6ec1bcd96842f4a",
+      "retrieved_utc": "2026-12-09T07:42:33Z"
+    },
+    {
+      "url": "https://archive.data.noaa.gov/satellite-spaceweather/SWFO/SOLAR-1/SWIPS/swips-l2/2026/11/oe_swips-l2_solar1_s20261127T000000Z_e20261127T235959Z_p20261128T021743Z_pub.nc.gz",
+      "file": "solar1_l2/oe_swips-l2_solar1_s20261127T000000Z_e20261127T235959Z_p20261128T021743Z_pub.nc.gz",
+      "bytes": 186353,
+      "sha256": "0d0f824a44f6968ab3ffb54eae3dfe9ff2df9f75ea7a842861bb5c24abb1eaf5",
+      "retrieved_utc": "2026-12-09T07:42:34Z"
+    },
+    {
+      "url": "https://archive.data.noaa.gov/satellite-spaceweather/SWFO/SOLAR-1/SWIPS/swips-l2/2026/11/oe_swips-l2_solar1_s20261128T000000Z_e20261128T235959Z_p20261129T021728Z_pub.nc.gz",
+      "file": "solar1_l2/oe_swips-l2_solar1_s20261128T000000Z_e20261128T235959Z_p20261129T021728Z_pub.nc.gz",
+      "bytes": 215315,
+      "sha256": "784f3fcf6a25fdb71bd78647437cdb94dc8f32e2e9c08b598a63d70901267065",
+      "retrieved_utc": "2026-12-09T07:42:34Z"
+    },
+    {
+      "url": "https://archive.data.noaa.gov/satellite-spaceweather/SWFO/SOLAR-1/SWIPS/swips-l2/2026/11/oe_swips-l2_solar1_s20261129T000000Z_e20261129T235959Z_p20261130T021737Z_pub.nc.gz",
+      "file": "solar1_l2/oe_swips-l2_solar1_s20261129T000000Z_e20261129T235959Z_p20261130T021737Z_pub.nc.gz",
+      "bytes": 232319,
+      "sha256": "b1049e6b9763bc6d3856e48a47220fdfcce6f45d3eadb4f8539e57e1839f6c73",
+      "retrieved_utc": "2026-12-09T07:42:34Z"
+    },
+    {
+      "url": "https://archive.data.noaa.gov/satellite-spaceweather/SWFO/SOLAR-1/SWIPS/swips-l2/2026/11/oe_swips-l2_solar1_s20261130T000000Z_e20261130T235959Z_p20261201T021659Z_pub.nc.gz",
+      "file": "solar1_l2/oe_swips-l2_solar1_s20261130T000000Z_e20261130T235959Z_p20261201T021659Z_pub.nc.gz",
+      "bytes": 206358,
+      "sha256": "03bf3328286bfe0f1532014fe4966524bd41f7a94aaf7b0ed9f9072a4ea896f0",
+      "retrieved_utc": "2026-12-09T07:42:34Z"
+    },
+    {
+      "url": "https://archive.data.noaa.gov/satellite-spaceweather/SWFO/SOLAR-1/SWIPS/swips-l2/2026/12/oe_swips-l2_solar1_s20261201T000000Z_e20261201T235959Z_p20261202T021654Z_pub.nc.gz",
+      "file": "solar1_l2/oe_swips-l2_solar1_s20261201T000000Z_e20261201T235959Z_p20261202T021654Z_pub.nc.gz",
+      "bytes": 194557,
+      "sha256": "c58cb9c1a2f554e895f6827fa47e4bc63c6b8883c278a81917d95669dff91eca",
+      "retrieved_utc": "2026-12-09T07:42:35Z"
+    },
+    {
+      "url": "https://archive.data.noaa.gov/satellite-spaceweather/SWFO/SOLAR-1/SWIPS/swips-l2/2026/12/oe_swips-l2_solar1_s20261202T000000Z_e20261202T235959Z_p20261203T021728Z_pub.nc.gz",
+      "file": "solar1_l2/oe_swips-l2_solar1_s20261202T000000Z_e20261202T235959Z_p20261203T021728Z_pub.nc.gz",
+      "bytes": 231748,
+      "sha256": "38edfc2c50cbd2c29b2d360330896e56968c2b2a64c14ba18ecdd5d1dc562a45",
+      "retrieved_utc": "2026-12-09T07:42:35Z"
+    },
+    {
+      "url": "https://archive.data.noaa.gov/satellite-spaceweather/SWFO/SOLAR-1/SWIPS/swips-l2/2026/12/oe_swips-l2_solar1_s20261203T000000Z_e20261203T235959Z_p20261204T021704Z_pub.nc.gz",
+      "file": "solar1_l2/oe_swips-l2_solar1_s20261203T000000Z_e20261203T235959Z_p20261204T021704Z_pub.nc.gz",
+      "bytes": 229615,
+      "sha256": "173a6e78ed6a2878af4ed4fe806e8a9fa2ebb75645146e0ece21bc0ab6025be7",
+      "retrieved_utc": "2026-12-09T07:42:35Z"
+    },
+    {
+      "url": "https://archive.data.noaa.gov/satellite-spaceweather/SWFO/SOLAR-1/SWIPS/swips-l2/2026/12/oe_swips-l2_solar1_s20261204T000000Z_e20261204T235959Z_p20261205T021655Z_pub.nc.gz",
+      "file": "solar1_l2/oe_swips-l2_solar1_s20261204T000000Z_e20261204T235959Z_p20261205T021655Z_pub.nc.gz",
+      "bytes": 211349,
+      "sha256": "dcdd110be116adf8048489810b98a22e7c672e778a10f60794023234c84e8b3d",
+      "retrieved_utc": "2026-12-09T07:42:36Z"
+    },
+    {
+      "url": "https://archive.data.noaa.gov/satellite-spaceweather/SWFO/SOLAR-1/SWIPS/swips-l2/2026/12/oe_swips-l2_solar1_s20261205T000000Z_e20261205T235959Z_p20261206T021703Z_pub.nc.gz",
+      "file": "solar1_l2/oe_swips-l2_solar1_s20261205T000000Z_e20261205T235959Z_p20261206T021703Z_pub.nc.gz",
+      "bytes": 124508,
+      "sha256": "a7155bf7ecf8d9074f826500374892095312699a52b1c473cc3ddcdd9ef0654d",
+      "retrieved_utc": "2026-12-09T07:42:36Z"
+    },
+    {
+      "url": "https://archive.data.noaa.gov/satellite-spaceweather/SWFO/SOLAR-1/SWIPS/swips-l2/2026/12/oe_swips-l2_solar1_s20261206T000000Z_e20261206T235959Z_p20261207T021706Z_pub.nc.gz",
+      "file": "solar1_l2/oe_swips-l2_solar1_s20261206T000000Z_e20261206T235959Z_p20261207T021706Z_pub.nc.gz",
+      "bytes": 177758,
+      "sha256": "b37fd98532b45a3e62e6d02aa38a11ed0ae668d0b7495871b2696530ef80351b",
+      "retrieved_utc": "2026-12-09T07:42:36Z"
+    },
+    {
+      "url": "https://archive.data.noaa.gov/satellite-spaceweather/SWFO/SOLAR-1/SWIPS/swips-l2/2026/12/oe_swips-l2_solar1_s20261207T000000Z_e20261207T235959Z_p20261208T021651Z_pub.nc.gz",
+      "file": "solar1_l2/oe_swips-l2_solar1_s20261207T000000Z_e20261207T235959Z_p20261208T021651Z_pub.nc.gz",
+      "bytes": 175677,
+      "sha256": "96b7a998058eb3d4139fd1f3e4568d1f3e691d8de19c8a8d62491a0bf2e17958",
+      "retrieved_utc": "2026-12-09T07:42:36Z"
+    },
+    {
+      "url": "https://archive.data.noaa.gov/satellite-spaceweather/SWFO/SOLAR-1/SWIPS/swips-l2/2026/12/oe_swips-l2_solar1_s20261208T000000Z_e20261208T235959Z_p20261209T021654Z_pub.nc.gz",
+      "file": "solar1_l2/oe_swips-l2_solar1_s20261208T000000Z_e20261208T235959Z_p20261209T021654Z_pub.nc.gz",
+      "bytes": 204489,
+      "sha256": "5e8230d6d328cc2c1dab0950d3617639cdc8701ea27f183ad450830ed8470106",
+      "retrieved_utc": "2026-12-09T07:42:37Z"
+    },
+    {
+      "url": "https://services.swpc.noaa.gov/json/rtsw/rtsw_wind_1m.json",
+      "file": "swpc/20261209T070124Z__rtsw_wind_1m.json",
+      "bytes": 2660068,
+      "sha256": "1debb3446c326d31950cb4395a9e423c7627bde81666fcb48b63d72e30531bf9",
+      "retrieved_utc": "2026-12-09T07:01:24Z",
+      "note": "rolling 24 h product; this snapshot cannot be refetched"
+    },
+    {
+      "url": "https://sohoftp.nascom.nasa.gov/sdb/goes/ace/daily/20261205_ace_swepam_1m.txt",
+      "file": "ace/20261205_ace_swepam_1m.txt",
+      "bytes": 106006,
+      "sha256": "83d160d6ad57a1fe48080a9f68a104add556fc94e2e4e25e97d1cf07b1804f01",
+      "retrieved_utc": "2026-12-09T07:44:57Z"
+    },
+    {
+      "url": "https://sohoftp.nascom.nasa.gov/sdb/goes/ace/daily/20261206_ace_swepam_1m.txt",
+      "file": "ace/20261206_ace_swepam_1m.txt",
+      "bytes": 106006,
+      "sha256": "e59c1e4093523c3f9a62579477497e1e07aa004af5620c8d6896b03b453c25e6",
+      "retrieved_utc": "2026-12-09T07:44:58Z"
+    },
+    {
+      "url": "https://sohoftp.nascom.nasa.gov/sdb/goes/ace/daily/20261207_ace_swepam_1m.txt",
+      "file": "ace/20261207_ace_swepam_1m.txt",
+      "bytes": 106006,
+      "sha256": "8527b21dce633a364520a9e4647288b9a0c5ba7bf6ead7231311253ab5d75097",
+      "retrieved_utc": "2026-12-09T07:44:58Z"
+    },
+    {
+      "url": "https://sohoftp.nascom.nasa.gov/sdb/goes/ace/daily/20261208_ace_swepam_1m.txt",
+      "file": "ace/20261208_ace_swepam_1m.txt",
+      "bytes": 106006,
+      "sha256": "a06fd84fbcc87c058d3d89cfe5980ff79881437f5dfd6008c6b4196b9186c06e",
+      "retrieved_utc": "2026-12-09T07:44:58Z"
+    },
+    {
+      "url": "https://sohoftp.nascom.nasa.gov/sdb/goes/ace/daily/20261209_ace_swepam_1m.txt",
+      "file": "ace/20261209_ace_swepam_1m.txt",
+      "bytes": 31546,
+      "sha256": "49c5fa43a7260ab8aa859908a0c43137cf3afd7bde3ebf87606ed5d16b8cbc9b",
+      "retrieved_utc": "2026-12-09T07:44:59Z"
+    }
+  ]
+}

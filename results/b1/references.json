@@ -1,0 +1,393 @@
+{
+  "aux_start": "2020-11-21T00:00:00+00:00",
+  "train": [
+    "2021-11-21T00:00:00+00:00",
+    "2026-11-21T00:00:00+00:00"
+  ],
+  "catalog_end": "2026-12-09T08:00:00+00:00",
+  "zones": {
+    "Vanuatu": {
+      "mc": 4.0,
+      "induced_flag": false,
+      "events_since_aux_start": 2596,
+      "train_events": 2187,
+      "train_mainshocks": 262,
+      "rate_full_per_day": 1.1976998904709748,
+      "rate_decl_per_day": 0.14348302300109528,
+      "b_value": 0.6706457418693107,
+      "dropped_duplicates": [
+        [
+          "us6000kxk0",
+          "us6000kvn9"
+        ],
+        [
+          "us7000n0s6",
+          "us7000n0s8"
+        ],
+        [
+          "us7000s8v7",
+          "us7000s8q0"
+        ]
+      ],
+      "etas": {
+        "mu_per_day": 0.5498715179906044,
+        "K": 0.013137662742375333,
+        "converged": true,
+        "alpha": 1.755828254054318,
+        "c_days": 0.020772749110604467,
+        "p": 1.176061661766792,
+        "tmax_days": 365.0,
+        "loglik": -533.2637717894527,
+        "n_fit": 2187,
+        "branching_ratio": "inf"
+      }
+    },
+    "Japan Izu/Bonin": {
+      "mc": 4.0,
+      "induced_flag": false,
+      "events_since_aux_start": 1875,
+      "train_events": 1630,
+      "train_mainshocks": 483,
+      "rate_full_per_day": 0.8926615553121577,
+      "rate_decl_per_day": 0.26451259583789705,
+      "b_value": 0.7703776314096216,
+      "dropped_duplicates": [
+        [
+          "us6000iqte",
+          "us6000iqrm"
+        ],
+        [
+          "us6000leb3",
+          "us6000lcp1"
+        ]
+      ],
+      "etas": {
+        "mu_per_day": 0.3188848832604589,
+        "K": 0.024644822890207505,
+        "converged": true,
+        "alpha": 1.4418456377380524,
+        "c_days": 0.009347271395965084,
+        "p": 1.0535645570023855,
+        "tmax_days": 365.0,
+        "loglik": -991.4845484818597,
+        "n_fit": 1630,
+        "branching_ratio": 1.3651585462232416
+      }
+    },
+    "NZ Hikurangi": {
+      "mc": 4.0,
+      "induced_flag": false,
+      "events_since_aux_start": 960,
+      "train_events": 565,
+      "train_mainshocks": 256,
+      "rate_full_per_day": 0.3094194961664841,
+      "rate_decl_per_day": 0.140197152245345,
+      "b_value": 0.7957722791481676,
+      "dropped_duplicates": [],
+      "etas": {
+        "mu_per_day": 0.17854467188666415,
+        "K": 0.01659254745159196,
+        "converged": true,
+        "alpha": 1.482529070457043,
+        "c_days": 0.014583453744640602,
+        "p": 1.0125346933230348,
+        "tmax_days": 365.0,
+        "loglik": -1116.2366288850847,
+        "n_fit": 565,
+        "branching_ratio": 0.8716620874006522
+      }
+    },
+    "Midland": {
+      "mc": 2.5,
+      "induced_flag": true,
+      "events_since_aux_start": 3837,
+      "train_events": 3219,
+      "train_mainshocks": 548,
+      "rate_full_per_day": 1.7628696604600218,
+      "rate_decl_per_day": 0.30010952902519167,
+      "b_value": 1.0917085676380678,
+      "dropped_duplicates": [
+        [
+          "tx2022hccz",
+          "tx2022hccx"
+        ],
+        [
+          "tx2022isec",
+          "tx2022ised"
+        ],
+        [
+          "us6000hlrd",
+          "tx2022jpix"
+        ],
+        [
+          "tx2022khfw",
+          "tx2022khfz"
+        ],
+        [
+          "tx2022mqlw",
+          "tx2022mqlx"
+        ],
+        [
+          "us6000i9ly",
+          "tx2022pobw"
+        ],
+        [
+          "us6000ivlt",
+          "tx2022uqvy"
+        ],
+        [
+          "tx2022xaxt",
+          "tx2022xaxs"
+        ],
+        [
+          "us7000j22h",
+          "tx2023agjq"
+        ],
+        [
+          "tx2023agjs",
+          "tx2023agjq"
+        ],
+        [
+          "us6000k390",
+          "tx2023gzqa"
+        ],
+        [
+          "tx2023izmw",
+          "us6000kax3"
+        ],
+        [
+          "tx2024klxcdq",
+          "us6000n1du"
+        ],
+        [
+          "tx2024kkqf",
+          "us6000n1du"
+        ],
+        [
+          "tx2024lbjn",
+          "tx2024lbjm"
+        ],
+        [
+          "tx2025gpwc",
+          "tx2025gpwd"
+        ],
+        [
+          "tx2025kprb",
+          "tx2025kprd"
+        ],
+        [
+          "tx2025lcdy",
+          "tx2025lcdx"
+        ],
+        [
+          "tx2026adhuqq",
+          "tx2026adhuqg"
+        ],
+        [
+          "tx2026blrkqz",
+          "tx2026blrhfm"
+        ],
+        [
+          "tx2026eyxlhm",
+          "tx2026eyxjzv"
+        ],
+        [
+          "tx2026kydzft",
+          "tx2026kydxhj"
+        ],
+        [
+          "tx2026kyeadx",
+          "tx2026kydxhj"
+        ]
+      ],
+      "etas": {
+        "mu_per_day": 0.3213977673157065,
+        "K": 0.03526341235001751,
+        "converged": true,
+        "alpha": 1.2134658993691037,
+        "c_days": 0.0020691608247352185,
+        "p": 0.8848702224461004,
+        "tmax_days": 365.0,
+        "loglik": -799.4999803177925,
+        "n_fit": 3219,
+        "branching_ratio": 0.8772677135443905
+      }
+    },
+    "California target": {
+      "mc": 2.5,
+      "induced_flag": false,
+      "events_since_aux_start": 5746,
+      "train_events": 4471,
+      "train_mainshocks": 1260,
+      "rate_full_per_day": 2.4485213581599123,
+      "rate_decl_per_day": 0.6900328587075575,
+      "b_value": 1.0297953533926123,
+      "dropped_duplicates": [
+        [
+          "us7000clvy",
+          "nn00787309"
+        ],
+        [
+          "nn00787355",
+          "nn00787357"
+        ],
+        [
+          "nn00790910",
+          "nn00789064"
+        ],
+        [
+          "nn00792248",
+          "nn00792238"
+        ],
+        [
+          "nn00801310",
+          "nn00801264"
+        ],
+        [
+          "nc71123479",
+          "nc73584961"
+        ],
+        [
+          "nc71123419",
+          "nc71123414"
+        ],
+        [
+          "nc71125774",
+          "nc73618286"
+        ],
+        [
+          "nc73644600",
+          "nc73644595"
+        ],
+        [
+          "nc71127029",
+          "nc73666231"
+        ],
+        [
+          "nc73666251",
+          "nc71126899"
+        ],
+        [
+          "nc73666271",
+          "nc73666266"
+        ],
+        [
+          "nc71127384",
+          "nc73705146"
+        ],
+        [
+          "nc71128289",
+          "nc73739561"
+        ],
+        [
+          "nn00849678",
+          "nc73796981"
+        ],
+        [
+          "nc73821126",
+          "nc71129519"
+        ],
+        [
+          "us6000jal4",
+          "nc71129529"
+        ],
+        [
+          "nc73834856",
+          "nc71129769"
+        ],
+        [
+          "nc73865495",
+          "nc73865505"
+        ],
+        [
+          "nc71130559",
+          "nc73895826"
+        ],
+        [
+          "nc71132694",
+          "nc73997396"
+        ],
+        [
+          "nc71132699",
+          "nc71132704"
+        ],
+        [
+          "nc75001978",
+          "nc75001988"
+        ],
+        [
+          "us7000p0lk",
+          "nc75096111"
+        ],
+        [
+          "us7000nwaj",
+          "nc75096286"
+        ],
+        [
+          "us7000nwaz",
+          "nc75096346"
+        ],
+        [
+          "nc75096666",
+          "nc75096661"
+        ],
+        [
+          "nc75096726",
+          "nc75003203"
+        ],
+        [
+          "nc75098146",
+          "nc75098141"
+        ],
+        [
+          "nn00896958",
+          "nn00895411"
+        ],
+        [
+          "nn00903516",
+          "nn00903513"
+        ],
+        [
+          "nc75260886",
+          "nc75260866"
+        ],
+        [
+          "nn00908129",
+          "nn00908096"
+        ],
+        [
+          "nc75004753",
+          "nc75304291"
+        ],
+        [
+          "nc75004943",
+          "nc75305811"
+        ],
+        [
+          "nn00918069",
+          "nn00918087"
+        ],
+        [
+          "nc75367097",
+          "nc75367092"
+        ],
+        [
+          "nn00923474",
+          "nn00923484"
+        ]
+      ],
+      "etas": {
+        "mu_per_day": 0.8076009381105477,
+        "K": 0.01751801899878969,
+        "converged": true,
+        "alpha": 1.512476641227096,
+        "c_days": 0.0025847427091990225,
+        "p": 0.9511967654457258,
+        "tmax_days": 365.0,
+        "loglik": 1431.5808673989304,
+        "n_fit": 4471,
+        "branching_ratio": 0.5808203295404474
+      }
+    }
+  }
+}
