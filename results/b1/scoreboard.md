@@ -4,18 +4,18 @@ Headline: information gain per earthquake over ETAS (nats). Positive = better th
 
 | Row | Period | Targets | IG/eq vs ETAS (nats) | t-test p | IG/eq vs Poisson | N | Hits | Misses | False alarms | tau | nu | Gain | Molchan p | Version |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| B1 unchanged model, prospective windows, G=0.848 | D (Jason's dataset) | M>=Mc (all) | -0.01497 | 0.1133 | -0.008024 | 75 | 29 | 46 | 95 | 0.3192 | 0.6133 | 1.211 | 0.1299 | fe51efd |
-| B1 unchanged model, prospective windows, G=0.848 | D (Jason's dataset) | M>=Mc declustered (GK74) | n/a | 0.2085 | -0.02224 | 23 | 9 | 14 | 107 | 0.319 | 0.6087 | 1.227 | 0.2948 | fe51efd |
-| B1 unchanged model, prospective windows, G=0.848 | D (Jason's dataset) | M>=5.0 | -0.03249 | 0.2246 | -0.03316 | 11 | 4 | 7 | 112 | 0.3159 | 0.6364 | 1.151 | 0.477 | fe51efd |
-| B1 unchanged model, prospective windows, G=0.848 | L (live ledger) | M>=Mc (all) | -0.02078 | 0.111 | -0.02138 | 29 | 6 | 23 | 16 | 0.08773 | 0.7931 | 2.358 | 0.03728 | fe51efd |
-| B1 unchanged model, prospective windows, G=0.848 | L (live ledger) | M>=Mc declustered (GK74) | n/a | 0.2963 | -0.02217 | 11 | 2 | 9 | 18 | 0.07236 | 0.8182 | 2.513 | 0.1867 | fe51efd |
-| B1 unchanged model, prospective windows, G=0.848 | L (live ledger) | M>=5.0 | 0.02095 | n/a | 0.0261 | 1 | 0 | 1 | 20 | 0.06669 | 1 | 0 | 1 | fe51efd |
-| B1 unchanged model, retrodictive windows, G=0.848 | D (Jason's dataset) | M>=Mc (all) | -0.01566 | 0.09968 | -0.008419 | 75 | 30 | 45 | 94 | 0.329 | 0.6 | 1.216 | 0.1188 | fe51efd |
-| B1 unchanged model, retrodictive windows, G=0.848 | D (Jason's dataset) | M>=Mc declustered (GK74) | n/a | 0.2369 | -0.02087 | 23 | 9 | 14 | 107 | 0.3293 | 0.6087 | 1.188 | 0.3332 | fe51efd |
-| B1 unchanged model, retrodictive windows, G=0.848 | D (Jason's dataset) | M>=5.0 | -0.04663 | 0.1029 | -0.04729 | 11 | 5 | 6 | 111 | 0.3257 | 0.5455 | 1.395 | 0.2702 | fe51efd |
-| B1 unchanged model, retrodictive windows, G=0.848 | L (live ledger) | M>=Mc (all) | -0.01852 | 0.1537 | -0.0193 | 29 | 6 | 23 | 16 | 0.1026 | 0.7931 | 2.017 | 0.0705 | fe51efd |
-| B1 unchanged model, retrodictive windows, G=0.848 | L (live ledger) | M>=Mc declustered (GK74) | n/a | 0.3234 | -0.0209 | 11 | 2 | 9 | 18 | 0.08414 | 0.8182 | 2.161 | 0.2354 | fe51efd |
-| B1 unchanged model, retrodictive windows, G=0.848 | L (live ledger) | M>=5.0 | 0.0242 | n/a | 0.03034 | 1 | 0 | 1 | 20 | 0.07704 | 1 | 0 | 1 | fe51efd |
+| B1 unchanged model, prospective windows, G=0.848 | D (Jason's dataset) | M>=Mc (all) | -0.01497 | 0.1133 | -0.008024 | 75 | 29 | 46 | 95 | 0.3192 | 0.6133 | 1.211 | 0.1299 | 7cbacb8 |
+| B1 unchanged model, prospective windows, G=0.848 | D (Jason's dataset) | M>=Mc declustered (GK74) | n/a | 0.2085 | -0.02224 | 23 | 9 | 14 | 107 | 0.319 | 0.6087 | 1.227 | 0.2948 | 7cbacb8 |
+| B1 unchanged model, prospective windows, G=0.848 | D (Jason's dataset) | M>=5.0 | -0.03249 | 0.2246 | -0.03316 | 11 | 4 | 7 | 112 | 0.3159 | 0.6364 | 1.151 | 0.477 | 7cbacb8 |
+| B1 unchanged model, prospective windows, G=0.848 | L (live ledger) | M>=Mc (all) | -0.02078 | 0.111 | -0.02138 | 29 | 6 | 23 | 16 | 0.08773 | 0.7931 | 2.358 | 0.03728 | 7cbacb8 |
+| B1 unchanged model, prospective windows, G=0.848 | L (live ledger) | M>=Mc declustered (GK74) | n/a | 0.2963 | -0.02217 | 11 | 2 | 9 | 18 | 0.07236 | 0.8182 | 2.513 | 0.1867 | 7cbacb8 |
+| B1 unchanged model, prospective windows, G=0.848 | L (live ledger) | M>=5.0 | 0.02095 | n/a | 0.0261 | 1 | 0 | 1 | 20 | 0.06669 | 1 | 0 | 1 | 7cbacb8 |
+| B1 unchanged model, retrodictive windows, G=0.848 | D (Jason's dataset) | M>=Mc (all) | -0.01566 | 0.09968 | -0.008419 | 75 | 30 | 45 | 94 | 0.329 | 0.6 | 1.216 | 0.1188 | 7cbacb8 |
+| B1 unchanged model, retrodictive windows, G=0.848 | D (Jason's dataset) | M>=Mc declustered (GK74) | n/a | 0.2369 | -0.02087 | 23 | 9 | 14 | 107 | 0.3293 | 0.6087 | 1.188 | 0.3332 | 7cbacb8 |
+| B1 unchanged model, retrodictive windows, G=0.848 | D (Jason's dataset) | M>=5.0 | -0.04663 | 0.1029 | -0.04729 | 11 | 5 | 6 | 111 | 0.3257 | 0.5455 | 1.395 | 0.2702 | 7cbacb8 |
+| B1 unchanged model, retrodictive windows, G=0.848 | L (live ledger) | M>=Mc (all) | -0.01852 | 0.1537 | -0.0193 | 29 | 6 | 23 | 16 | 0.1026 | 0.7931 | 2.017 | 0.0705 | 7cbacb8 |
+| B1 unchanged model, retrodictive windows, G=0.848 | L (live ledger) | M>=Mc declustered (GK74) | n/a | 0.3234 | -0.0209 | 11 | 2 | 9 | 18 | 0.08414 | 0.8182 | 2.161 | 0.2354 | 7cbacb8 |
+| B1 unchanged model, retrodictive windows, G=0.848 | L (live ledger) | M>=5.0 | 0.0242 | n/a | 0.03034 | 1 | 0 | 1 | 20 | 0.07704 | 1 | 0 | 1 | 7cbacb8 |
 
 **B1 unchanged model, prospective windows, G=0.848 (D (Jason's dataset), M>=Mc (all))**
 - Hits (29): us6000udx2, us6000ucky, us6000ucn8, us6000udeq, us6000ue0a, us6000ude3, us6000udjx, us6000udjz, us6000ue1a, us6000ucqt, tx2026xkgoex, tx2026xnbtiv, tx2026xncqsq, tx2026xpqmav, tx2026xpqqbu, tx2026xptflz, nc75469717, nc75471412, nc75471482, nc75469351, nn00927525, nc75470301, nc75470411, nc75472231, nn00927725, nn00927724, nc75472571, nc75473151, nc75473166

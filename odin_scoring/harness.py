@@ -187,7 +187,7 @@ def score_period(refs, period, windows, label, gains=None):
                                "place": ref.events[i].get("place"),
                                "status": ref.events[i]["status"],
                                "mainshock": bool(ref.main[i]),
-                               "in_alarm": bool(a),
+                               "hit": bool(a),
                                "alarm_readings": [
                                    {"issue": w.issue.isoformat(), "density": w.density,
                                     "lag_min": round(w.lag_minutes, 2)}

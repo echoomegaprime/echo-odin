@@ -1,7 +1,7 @@
 [
   {
     "label": "B1 unchanged model, prospective windows, G=0.848",
-    "version": "fe51efd",
+    "version": "7cbacb8",
     "period": "D (Jason's dataset)",
     "targets": "M>=Mc (all)",
     "n_events": 75,
@@ -98,7 +98,7 @@
   },
   {
     "label": "B1 unchanged model, prospective windows, G=0.848",
-    "version": "fe51efd",
+    "version": "7cbacb8",
     "period": "D (Jason's dataset)",
     "targets": "M>=Mc declustered (GK74)",
     "n_events": 23,
@@ -143,7 +143,7 @@
   },
   {
     "label": "B1 unchanged model, prospective windows, G=0.848",
-    "version": "fe51efd",
+    "version": "7cbacb8",
     "period": "D (Jason's dataset)",
     "targets": "M>=5.0",
     "n_events": 11,
@@ -176,7 +176,7 @@
   },
   {
     "label": "B1 unchanged model, prospective windows, G=0.848",
-    "version": "fe51efd",
+    "version": "7cbacb8",
     "period": "L (live ledger)",
     "targets": "M>=Mc (all)",
     "n_events": 29,
@@ -227,7 +227,7 @@
   },
   {
     "label": "B1 unchanged model, prospective windows, G=0.848",
-    "version": "fe51efd",
+    "version": "7cbacb8",
     "period": "L (live ledger)",
     "targets": "M>=Mc declustered (GK74)",
     "n_events": 11,
@@ -260,7 +260,7 @@
   },
   {
     "label": "B1 unchanged model, prospective windows, G=0.848",
-    "version": "fe51efd",
+    "version": "7cbacb8",
     "period": "L (live ledger)",
     "targets": "M>=5.0",
     "n_events": 1,
@@ -282,7 +282,7 @@
   },
   {
     "label": "B1 unchanged model, retrodictive windows, G=0.848",
-    "version": "fe51efd",
+    "version": "7cbacb8",
     "period": "D (Jason's dataset)",
     "targets": "M>=Mc (all)",
     "n_events": 75,
@@ -379,7 +379,7 @@
   },
   {
     "label": "B1 unchanged model, retrodictive windows, G=0.848",
-    "version": "fe51efd",
+    "version": "7cbacb8",
     "period": "D (Jason's dataset)",
     "targets": "M>=Mc declustered (GK74)",
     "n_events": 23,
@@ -424,7 +424,7 @@
   },
   {
     "label": "B1 unchanged model, retrodictive windows, G=0.848",
-    "version": "fe51efd",
+    "version": "7cbacb8",
     "period": "D (Jason's dataset)",
     "targets": "M>=5.0",
     "n_events": 11,
@@ -457,7 +457,7 @@
   },
   {
     "label": "B1 unchanged model, retrodictive windows, G=0.848",
-    "version": "fe51efd",
+    "version": "7cbacb8",
     "period": "L (live ledger)",
     "targets": "M>=Mc (all)",
     "n_events": 29,
@@ -508,7 +508,7 @@
   },
   {
     "label": "B1 unchanged model, retrodictive windows, G=0.848",
-    "version": "fe51efd",
+    "version": "7cbacb8",
     "period": "L (live ledger)",
     "targets": "M>=Mc declustered (GK74)",
     "n_events": 11,
@@ -541,7 +541,7 @@
   },
   {
     "label": "B1 unchanged model, retrodictive windows, G=0.848",
-    "version": "fe51efd",
+    "version": "7cbacb8",
     "period": "L (live ledger)",
     "targets": "M>=5.0",
     "n_events": 1,

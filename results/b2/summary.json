@@ -1,6 +1,6 @@
 {
-  "version": "fe51efd",
-  "generated_utc": "2026-12-09T07:48:43.680853+00:00",
+  "version": "7cbacb8",
+  "generated_utc": "2026-12-09T07:59:00.690182+00:00",
   "solar1_files": {
     "2026-11-20": "SWFO/SOLAR-1/SWIPS/swips-l2/2026/11/oe_swips-l2_solar1_s20261120T000000Z_e20261120T235959Z_p20261121T021703Z_pub.nc.gz",
     "2026-11-21": "SWFO/SOLAR-1/SWIPS/swips-l2/2026/11/oe_swips-l2_solar1_s20261121T000000Z_e20261121T235959Z_p20261122T021639Z_pub.nc.gz",
@@ -434,6 +434,7 @@
                 "place": "216 km W of Sola, Vanuatu",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -443,6 +444,7 @@
                 "place": "63 km NNW of Port-Vila, Vanuatu",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -452,6 +454,7 @@
                 "place": "174 km WNW of Port-Olry, Vanuatu",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -461,6 +464,7 @@
                 "place": "Vanuatu region",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -470,6 +474,7 @@
                 "place": "13 km NW of Port-Vila, Vanuatu",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -479,6 +484,7 @@
                 "place": "89 km SSE of Sola, Vanuatu",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -488,6 +494,7 @@
                 "place": "204 km E of Sola, Vanuatu",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -497,6 +504,7 @@
                 "place": "78 km SSW of Lakatoro, Vanuatu",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -506,6 +514,7 @@
                 "place": "173 km NW of Sola, Vanuatu",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               }
             ],
@@ -544,6 +553,7 @@
                 "place": "Vanuatu region",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -553,6 +563,7 @@
                 "place": "204 km E of Sola, Vanuatu",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -562,6 +573,7 @@
                 "place": "78 km SSW of Lakatoro, Vanuatu",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               }
             ],
@@ -595,6 +607,7 @@
                 "place": "89 km SSE of Sola, Vanuatu",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -604,6 +617,7 @@
                 "place": "78 km SSW of Lakatoro, Vanuatu",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -613,6 +627,7 @@
                 "place": "173 km NW of Sola, Vanuatu",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               }
             ],
@@ -660,6 +675,7 @@
                 "place": "105 km SSE of Tateyama, Japan",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -669,6 +685,7 @@
                 "place": "68 km SSE of Tateyama, Japan",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -678,6 +695,7 @@
                 "place": "Izu Islands, Japan region",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -687,6 +705,7 @@
                 "place": "Bonin Islands, Japan region",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -696,6 +715,7 @@
                 "place": "Izu Islands, Japan region",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               }
             ],
@@ -734,6 +754,7 @@
                 "place": "Izu Islands, Japan region",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -743,6 +764,7 @@
                 "place": "Bonin Islands, Japan region",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -752,6 +774,7 @@
                 "place": "Izu Islands, Japan region",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               }
             ],
@@ -783,6 +806,7 @@
                 "place": "105 km SSE of Tateyama, Japan",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -792,6 +816,7 @@
                 "place": "Bonin Islands, Japan region",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               }
             ],
@@ -853,6 +878,7 @@
                 "place": "175 km N of Hicks Bay, New Zealand",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -862,6 +888,7 @@
                 "place": "190 km N of Hicks Bay, New Zealand",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -871,6 +898,7 @@
                 "place": "183 km N of Hicks Bay, New Zealand",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -880,6 +908,7 @@
                 "place": "184 km N of Hicks Bay, New Zealand",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -889,6 +918,7 @@
                 "place": "167 km N of Hicks Bay, New Zealand",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -898,6 +928,7 @@
                 "place": "189 km N of Hicks Bay, New Zealand",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -907,6 +938,7 @@
                 "place": "169 km N of Hicks Bay, New Zealand",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -916,6 +948,7 @@
                 "place": "73 km SE of Hicks Bay, New Zealand",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -925,6 +958,7 @@
                 "place": "182 km N of Hicks Bay, New Zealand",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -934,6 +968,7 @@
                 "place": "south of the Kermadec Islands",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -943,6 +978,7 @@
                 "place": "178 km N of Hicks Bay, New Zealand",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -952,6 +988,7 @@
                 "place": "179 km N of Hicks Bay, New Zealand",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               }
             ],
@@ -990,6 +1027,7 @@
                 "place": "189 km N of Hicks Bay, New Zealand",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -999,6 +1037,7 @@
                 "place": "73 km SE of Hicks Bay, New Zealand",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1008,6 +1047,7 @@
                 "place": "south of the Kermadec Islands",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               }
             ],
@@ -1047,6 +1087,7 @@
                 "place": "175 km N of Hicks Bay, New Zealand",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1056,6 +1097,7 @@
                 "place": "183 km N of Hicks Bay, New Zealand",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1065,6 +1107,7 @@
                 "place": "184 km N of Hicks Bay, New Zealand",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1074,6 +1117,7 @@
                 "place": "189 km N of Hicks Bay, New Zealand",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1083,6 +1127,7 @@
                 "place": "169 km N of Hicks Bay, New Zealand",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1092,6 +1137,7 @@
                 "place": "182 km N of Hicks Bay, New Zealand",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               }
             ],
@@ -1171,6 +1217,7 @@
                 "place": "33 km SSE of Hope, New Mexico",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1180,6 +1227,7 @@
                 "place": "54 km NW of Toyah, Texas",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1189,6 +1237,7 @@
                 "place": "55 km S of Whites City, New Mexico",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1198,6 +1247,7 @@
                 "place": "20 km NNW of Midland, Texas",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1207,6 +1257,7 @@
                 "place": "25 km SW of Ackerly, Texas",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1216,6 +1267,7 @@
                 "place": "32 km SE of Malaga, New Mexico",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1225,6 +1277,7 @@
                 "place": "49 km NW of Toyah, Texas",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1234,6 +1287,7 @@
                 "place": "19 km NNW of Goldsmith, Texas",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1243,6 +1297,7 @@
                 "place": "33 km SE of Malaga, New Mexico",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1252,6 +1307,7 @@
                 "place": "15 km ENE of Hilltop, Texas",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1261,6 +1317,7 @@
                 "place": "36 km NW of Toyah, Texas",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1270,6 +1327,7 @@
                 "place": "36 km NW of Toyah, Texas",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1279,6 +1337,7 @@
                 "place": "20 km NNW of Goldsmith, Texas",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1288,6 +1347,7 @@
                 "place": "17 km SSE of Ackerly, Texas",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1297,6 +1357,7 @@
                 "place": "17 km SSE of Ackerly, Texas",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1306,6 +1367,7 @@
                 "place": "17 km SSE of Ackerly, Texas",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1315,6 +1377,7 @@
                 "place": "12 km SW of Jal, New Mexico",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1324,6 +1387,7 @@
                 "place": "13 km SSE of Pearsall, Texas",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1333,6 +1397,7 @@
                 "place": "22 km SW of Jal, New Mexico",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1342,6 +1407,7 @@
                 "place": "22 km SW of Jal, New Mexico",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1351,6 +1417,7 @@
                 "place": "22 km SW of Jal, New Mexico",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               }
             ],
@@ -1397,6 +1464,7 @@
                 "place": "33 km SSE of Hope, New Mexico",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1406,6 +1474,7 @@
                 "place": "20 km NNW of Midland, Texas",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1415,6 +1484,7 @@
                 "place": "19 km NNW of Goldsmith, Texas",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1424,6 +1494,7 @@
                 "place": "33 km SE of Malaga, New Mexico",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1433,6 +1504,7 @@
                 "place": "15 km ENE of Hilltop, Texas",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1442,6 +1514,7 @@
                 "place": "17 km SSE of Ackerly, Texas",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1451,6 +1524,7 @@
                 "place": "22 km SW of Jal, New Mexico",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               }
             ],
@@ -1559,6 +1633,7 @@
                 "place": "10 km NW of Pinnacles, CA",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1568,6 +1643,7 @@
                 "place": "11 km NW of Pinnacles, CA",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1577,6 +1653,7 @@
                 "place": "66 km W of Petrolia, CA",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1586,6 +1663,7 @@
                 "place": "10 km NW of Pinnacles, CA",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1595,6 +1673,7 @@
                 "place": "10 km NW of Pinnacles, CA",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1604,6 +1683,7 @@
                 "place": "8 km NW of Pinnacles, CA",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1613,6 +1693,7 @@
                 "place": "62 km W of Petrolia, CA",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1622,6 +1703,7 @@
                 "place": "8 km NW of Pinnacles, CA",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1631,6 +1713,7 @@
                 "place": "9 km NNE of Walker, CA",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1640,6 +1723,7 @@
                 "place": "4 km SW of Ferndale, CA",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1649,6 +1733,7 @@
                 "place": "55 km NE of Valmy, Nevada",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1658,6 +1743,7 @@
                 "place": "38 km WNW of Petrolia, CA",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1667,6 +1753,7 @@
                 "place": "21 km SE of Pinnacles, CA",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1676,6 +1763,7 @@
                 "place": "21 km SSW of Silver Peak, Nevada",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1685,6 +1773,7 @@
                 "place": "6 km NW of Pinnacles, CA",
                 "status": "automatic",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1694,6 +1783,7 @@
                 "place": "10 km SSW of San Lucas, CA",
                 "status": "automatic",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1703,6 +1793,7 @@
                 "place": "22 km SSE of Somes Bar, CA",
                 "status": "automatic",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1712,6 +1803,7 @@
                 "place": "26 km W of Petrolia, CA",
                 "status": "automatic",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1721,6 +1813,7 @@
                 "place": "81 km W of Petrolia, CA",
                 "status": "automatic",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1730,6 +1823,7 @@
                 "place": "18 km SE of Silver Springs, Nevada",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1739,6 +1833,7 @@
                 "place": "2 km ENE of The Geysers, CA",
                 "status": "automatic",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1748,6 +1843,7 @@
                 "place": "19 km SE of Silver Springs, Nevada",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1757,6 +1853,7 @@
                 "place": "18 km SE of Silver Springs, Nevada",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1766,6 +1863,7 @@
                 "place": "12 km WSW of Avenal, CA",
                 "status": "automatic",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1775,6 +1873,7 @@
                 "place": "43 km W of Petrolia, CA",
                 "status": "automatic",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1784,6 +1883,7 @@
                 "place": "47 km W of Petrolia, CA",
                 "status": "automatic",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1793,6 +1893,7 @@
                 "place": "22 km WSW of Patterson, CA",
                 "status": "automatic",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1802,6 +1903,7 @@
                 "place": "9 km NW of Pinnacles, CA",
                 "status": "automatic",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               }
             ],
@@ -1848,6 +1950,7 @@
                 "place": "9 km NNE of Walker, CA",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1857,6 +1960,7 @@
                 "place": "55 km NE of Valmy, Nevada",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1866,6 +1970,7 @@
                 "place": "21 km SSW of Silver Peak, Nevada",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1875,6 +1980,7 @@
                 "place": "10 km SSW of San Lucas, CA",
                 "status": "automatic",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1884,6 +1990,7 @@
                 "place": "22 km SSE of Somes Bar, CA",
                 "status": "automatic",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1893,6 +2000,7 @@
                 "place": "12 km WSW of Avenal, CA",
                 "status": "automatic",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -1902,6 +2010,7 @@
                 "place": "22 km WSW of Patterson, CA",
                 "status": "automatic",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               }
             ],
@@ -10170,6 +10279,7 @@
                 "place": "113 km WNW of Lata, Solomon Islands",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -10179,6 +10289,7 @@
                 "place": "48 km NNE of Port-Vila, Vanuatu",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -10188,6 +10299,7 @@
                 "place": "108 km SSE of Lata, Solomon Islands",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -10197,6 +10309,7 @@
                 "place": "180 km NW of Port-Olry, Vanuatu",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -10206,6 +10319,7 @@
                 "place": "174 km NNW of Sola, Vanuatu",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               }
             ],
@@ -10240,6 +10354,7 @@
                 "place": "174 km NNW of Sola, Vanuatu",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               }
             ],
@@ -10269,6 +10384,7 @@
                 "place": "113 km WNW of Lata, Solomon Islands",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               }
             ],
@@ -10454,6 +10570,7 @@
                 "place": "37 km WSW of Monument, New Mexico",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -10463,6 +10580,7 @@
                 "place": "13 km W of Stanton, Texas",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -10472,6 +10590,7 @@
                 "place": "37 km W of Mentone, Texas",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -10481,6 +10600,7 @@
                 "place": "57 km S of Whites City, New Mexico",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -10490,6 +10610,7 @@
                 "place": "54 km NW of Toyah, Texas",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -10499,6 +10620,7 @@
                 "place": "54 km NW of Toyah, Texas",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -10508,6 +10630,7 @@
                 "place": "60 km S of Whites City, New Mexico",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -10517,6 +10640,7 @@
                 "place": "54 km NW of Toyah, Texas",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -10526,6 +10650,7 @@
                 "place": "54 km NW of Toyah, Texas",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -10535,6 +10660,7 @@
                 "place": "54 km NW of Toyah, Texas",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -10544,6 +10670,7 @@
                 "place": "57 km S of Whites City, New Mexico",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -10553,6 +10680,7 @@
                 "place": "56 km S of Whites City, New Mexico",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -10562,6 +10690,7 @@
                 "place": "30 km SSE of Hope, New Mexico",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -10571,6 +10700,7 @@
                 "place": "58 km S of Whites City, New Mexico",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               }
             ],
@@ -10611,6 +10741,7 @@
                 "place": "37 km WSW of Monument, New Mexico",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -10620,6 +10751,7 @@
                 "place": "13 km W of Stanton, Texas",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -10629,6 +10761,7 @@
                 "place": "54 km NW of Toyah, Texas",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -10638,6 +10771,7 @@
                 "place": "30 km SSE of Hope, New Mexico",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               }
             ],
@@ -10710,6 +10844,7 @@
                 "place": "15 km N of Hamilton City, CA",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -10719,6 +10854,7 @@
                 "place": "3 km SE of Aromas, CA",
                 "status": "automatic",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -10728,6 +10864,7 @@
                 "place": "18 km SW of Toms Place, CA",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -10737,6 +10874,7 @@
                 "place": "76 km NE of Tonopah, Nevada",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -10746,6 +10884,7 @@
                 "place": "76 km NE of Tonopah, Nevada",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -10755,6 +10894,7 @@
                 "place": "2 km S of Pinnacles, CA",
                 "status": "automatic",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -10764,6 +10904,7 @@
                 "place": "22 km NNW of Mina, Nevada",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -10773,6 +10914,7 @@
                 "place": "18 km SE of Silver Springs, Nevada",
                 "status": "reviewed",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -10782,6 +10924,7 @@
                 "place": "2 km NNE of The Geysers, CA",
                 "status": "automatic",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -10791,6 +10934,7 @@
                 "place": "2 km ESE of The Geysers, CA",
                 "status": "automatic",
                 "mainshock": false,
+                "hit": false,
                 "alarm_readings": []
               }
             ],
@@ -10835,6 +10979,7 @@
                 "place": "15 km N of Hamilton City, CA",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -10844,6 +10989,7 @@
                 "place": "3 km SE of Aromas, CA",
                 "status": "automatic",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -10853,6 +10999,7 @@
                 "place": "18 km SW of Toms Place, CA",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -10862,6 +11009,7 @@
                 "place": "76 km NE of Tonopah, Nevada",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -10871,6 +11019,7 @@
                 "place": "22 km NNW of Mina, Nevada",
                 "status": "reviewed",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               },
               {
@@ -10880,6 +11029,7 @@
                 "place": "2 km NNE of The Geysers, CA",
                 "status": "automatic",
                 "mainshock": true,
+                "hit": false,
                 "alarm_readings": []
               }
             ],

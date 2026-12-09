@@ -2,12 +2,12 @@
 
 | Row | Period | Targets | IG/eq vs ETAS (nats) | t-test p | IG/eq vs Poisson | N | Hits | Misses | False alarms | tau | nu | Gain | Molchan p | Version |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| B2 cleaned inputs (SOLAR-1, Hampel, 15-min median) | D (Jason's dataset) | M>=Mc (all) | 0 | n/a | 0 | 75 | 0 | 75 | 0 | 0 | 1 | 0 | 1 | fe51efd |
-| B2 cleaned inputs (SOLAR-1, Hampel, 15-min median) | D (Jason's dataset) | M>=Mc declustered (GK74) | n/a | n/a | 0 | 23 | 0 | 23 | 0 | 0 | 1 | 0 | 1 | fe51efd |
-| B2 cleaned inputs (SOLAR-1, Hampel, 15-min median) | D (Jason's dataset) | M>=5.0 | 0 | n/a | 0 | 11 | 0 | 11 | 0 | 0 | 1 | 0 | 1 | fe51efd |
-| B2 cleaned inputs (SOLAR-1, Hampel, 15-min median) | L (live ledger) | M>=Mc (all) | 0 | n/a | 0 | 29 | 0 | 29 | 0 | 0 | 1 | 0 | 1 | fe51efd |
-| B2 cleaned inputs (SOLAR-1, Hampel, 15-min median) | L (live ledger) | M>=Mc declustered (GK74) | n/a | n/a | 0 | 11 | 0 | 11 | 0 | 0 | 1 | 0 | 1 | fe51efd |
-| B2 cleaned inputs (SOLAR-1, Hampel, 15-min median) | L (live ledger) | M>=5.0 | 0 | n/a | 0 | 1 | 0 | 1 | 0 | 0 | 1 | 0 | 1 | fe51efd |
+| B2 cleaned inputs (SOLAR-1, Hampel, 15-min median) | D (Jason's dataset) | M>=Mc (all) | 0 | n/a | 0 | 75 | 0 | 75 | 0 | 0 | 1 | 0 | 1 | 7cbacb8 |
+| B2 cleaned inputs (SOLAR-1, Hampel, 15-min median) | D (Jason's dataset) | M>=Mc declustered (GK74) | n/a | n/a | 0 | 23 | 0 | 23 | 0 | 0 | 1 | 0 | 1 | 7cbacb8 |
+| B2 cleaned inputs (SOLAR-1, Hampel, 15-min median) | D (Jason's dataset) | M>=5.0 | 0 | n/a | 0 | 11 | 0 | 11 | 0 | 0 | 1 | 0 | 1 | 7cbacb8 |
+| B2 cleaned inputs (SOLAR-1, Hampel, 15-min median) | L (live ledger) | M>=Mc (all) | 0 | n/a | 0 | 29 | 0 | 29 | 0 | 0 | 1 | 0 | 1 | 7cbacb8 |
+| B2 cleaned inputs (SOLAR-1, Hampel, 15-min median) | L (live ledger) | M>=Mc declustered (GK74) | n/a | n/a | 0 | 11 | 0 | 11 | 0 | 0 | 1 | 0 | 1 | 7cbacb8 |
+| B2 cleaned inputs (SOLAR-1, Hampel, 15-min median) | L (live ledger) | M>=5.0 | 0 | n/a | 0 | 1 | 0 | 1 | 0 | 0 | 1 | 0 | 1 | 7cbacb8 |
 
 **B2 cleaned inputs (SOLAR-1, Hampel, 15-min median) (D (Jason's dataset), M>=Mc (all))**
 - Hits (0): none
