@@ -155,7 +155,9 @@ dead — check the named feed.
 ## Service resilience settings
 
 Both `OdinApi` and `OdinMonitor` run on logon and are set to restart
-on failure (3 attempts, 1 minute apart). Each monitor tick also
+on failure. The monitor starts its ticks on fixed five-minute slots
+(:00, :05, :10 ...), not five minutes after the previous tick ends,
+and a tick that overruns skips to the next free slot. Each monitor tick also
 refreshes the God's Eye View data pack and scene in the GEV checkout
 and pushes the live annotation view when the GEV server is listening
 (port 4173); the monitor log shows one `gev bridge refresh` line per
@@ -183,8 +185,45 @@ and apply it with `Set-ScheduledTask -InputObject $t`.
 terminated). The public snapshot kept serving the last model state,
 2026-12-09T01:55:19Z, for about four and a half hours until both limits
 were set to `PT0S` and the tasks were started again. The staleness
-guard below makes this kind of stop visible on the page and in the
-fleet within 15 minutes.
+guard below shows this kind of stop on the page after 15 minutes, and
+alerts the fleet after two consecutive stale checks (about 20 minutes).
+
+**Self-healing registration.** `ops/quench/register_tasks.ps1` defines
+both tasks so a stop of any kind is repaired within one interval:
+
+- no time limit (`PT0S`);
+- 10 restart-on-failure attempts, one minute apart;
+- `IgnoreNew`, so an instance that is already running is never doubled;
+- a logon trigger, plus a time trigger that repeats every 5 minutes
+  indefinitely. While the task runs, the repeat does nothing; after
+  any stop it starts the task again, including stops that
+  restart-on-failure does not cover;
+- the tasks keep running on battery power.
+
+The tasks use the signed-in user's interactive token, so a boot trigger
+would not run them; the repeating trigger fills that role once the
+user signs in.
+
+By default the script only prints each definition and checks it
+against the Task Scheduler schema (nothing is registered).
+`-Apply -BackupDir <dir>` exports each existing task to the backup
+folder, then registers the new definition. A running instance is
+neither stopped nor started.
+
+```powershell
+pwsh -File ops/quench/register_tasks.ps1 -RuntimeDir <folder with the .pyw launchers>
+pwsh -File ops/quench/register_tasks.ps1 -RuntimeDir <folder> -Apply -BackupDir <backup folder>
+```
+
+Tests: `python -B -m unittest test_register_tasks` from `ops/quench/`
+(print-only; they never register).
+
+The live runtime as it ran on 2026-12-09 is recorded in this repository:
+
+- `odin_monitor.py`, `odin_api.py`, their modules and the two `.pyw`
+  launchers, at the repository root;
+- `ops/quench/tasks/*.xml`, the exported task definitions;
+- `ops/forge/`, the snapshot pull and its systemd user units.
 
 ## Public snapshot staleness guard
 
