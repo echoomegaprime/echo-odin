@@ -230,8 +230,23 @@ class TestUnchangedRules(unittest.TestCase):
         self.assertAlmostEqual(m.polar_absorption_share(9), 0.0)
 
     def test_flare_units(self):
-        self.assertAlmostEqual(m.flare_charge_units(1e-6), 1.0)
-        self.assertAlmostEqual(m.flare_charge_units(1.1e-5), 11.0)
+        # NOAA scale: C 1e-6, M 1e-5, X 1e-4 W/m2 (0.1-0.8 nm peak).
+        self.assertAlmostEqual(m.flare_charge_units(1e-5), 1.0)     # M1.0
+        self.assertAlmostEqual(m.flare_charge_units(9.8e-5), 9.8)   # M9.8
+        self.assertAlmostEqual(m.flare_charge_units(1.1e-4), 11.0)  # X1.1
+        self.assertAlmostEqual(m.flare_charge_units(1e-6), 0.1)     # C1.0
+
+    def test_flare_units_match_goes19_summaries(self):
+        # Dataset fluxes checked against the GOES-19 L2 flare summaries
+        # (docs/ERRATA_GOES_CLASS.md): 1.129e-05 is M1.1, not "X1.1";
+        # 2.60e-06 is C2.6, not "M2.6".
+        self.assertAlmostEqual(m.flare_charge_units(1.129e-05), 1.129)
+        self.assertAlmostEqual(m.flare_charge_units(2.60e-06), 0.26)
+
+    def test_flare_units_rescale_keeps_order(self):
+        # A pure rescale: relative loads and zone ranking are unchanged.
+        a, b = m.flare_charge_units(3.089e-06), m.flare_charge_units(8.907e-06)
+        self.assertAlmostEqual(b / a, 8.907e-06 / 3.089e-06)
 
 
 if __name__ == "__main__":
