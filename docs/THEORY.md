@@ -51,10 +51,16 @@ From the model's own layer notes:
 Jason's ground extension (2026-11-25): "ground affects absorption and
 effect." Two inputs, both required:
 
-**absorption = (telluric / 100.0) × (conductivity / 0.01)**
+**absorption = (telluric / 1.5) × (conductivity / 0.01)**
 
-The references are quiet-day typical values (100 mV/km telluric,
+The references are quiet-day typical values (1.5 mV/km telluric,
 0.01 S/m conductivity), so an absorption of 1.0 means typical ground.
+The telluric reference is the measured CONUS median of NOAA SWPC's
+Empirical EMTF 3D geoelectric field on quiet days (1.83 and 1.11 mV/km
+on 2026-12-08/09; quiet fields are 1–6 mV/km). Until 2026-12-09 it was
+100 mV/km, 30–100 times the measured value, which put every quiet-day
+reading in the "< 0.25, downgrade" band (finding F7 in
+`docs/ACCURACY_RESEARCH.md`, PR #14).
 Higher absorption = the ground absorbs more charge. If either input is
 missing, absorption is `None` and every ground effect below falls back
 to the plain model.

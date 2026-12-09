@@ -215,6 +215,34 @@ class TestDemoCase(unittest.TestCase):
         self.assertIn("40.2°S, 58.6°E", proc.stdout)
 
 
+class TestTelluricReference(unittest.TestCase):
+    """telluric_ref is a measured quiet-day value (finding F7, PR #14).
+
+    SWPC Empirical EMTF 3D geoelectric field, CONUS median on two quiet
+    reads (2026-12-08T20:27 1.83 mV/km, 2026-12-09T06:26 1.11 mV/km):
+    about 1.5 mV/km. The old 100 mV/km was 30-100x the measured
+    quiet range (1-6 mV/km).
+    """
+
+    def test_typical_ground_scores_one(self):
+        self.assertAlmostEqual(m.ground_absorption(1.5, 0.01), 1.0)
+
+    def test_measured_quiet_values(self):
+        # California target grid point 2.9 mV/km, Midland 0.93 mV/km.
+        self.assertAlmostEqual(m.ground_absorption(2.9, 0.01), 2.9 / 1.5)
+        self.assertAlmostEqual(m.ground_absorption(0.93, 0.01), 0.62)
+
+    def test_quiet_range_is_not_all_downgrade(self):
+        # With the old 100 mV/km every quiet reading (1-6 mV/km) fell in
+        # the < 0.25 downgrade band; now typical ground sits near 1.0.
+        for e in (1.0, 1.5, 3.0, 6.0):
+            self.assertGreaterEqual(m.ground_absorption(e, 0.01), 0.25)
+
+    def test_reference_still_overridable(self):
+        self.assertAlmostEqual(
+            m.ground_absorption(100.0, 0.01, telluric_ref=100.0), 1.0)
+
+
 class TestUnchangedRules(unittest.TestCase):
     def test_density_threshold(self):
         self.assertIsNone(m.calculate_charging_speed(9.99))
