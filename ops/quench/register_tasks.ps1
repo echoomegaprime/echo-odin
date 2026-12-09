@@ -1,13 +1,14 @@
 <#
 .SYNOPSIS
-Render, and with -Apply register, the self-healing OdinApi and OdinMonitor scheduled tasks.
+Render, and with -Apply register, the self-healing OdinApi, OdinMonitor and GodsEyeView scheduled tasks.
 
 .DESCRIPTION
-Both tasks are resident: one long-running pythonw process each. They used to
-be registered with a logon trigger only and no execution time limit element,
-so Task Scheduler applied its 72-hour default, stopped both on 2026-12-08
-after 72 hours, and nothing started them again until a manual start. This
-script defines the tasks so that cannot happen:
+All three tasks are resident: one long-running process each. They used to be
+registered with a logon trigger only, no execution time limit element and the
+default priority. Task Scheduler applied its 72-hour default limit and stopped
+them (GodsEyeView on 2026-12-06, OdinApi and OdinMonitor on 2026-12-08), and
+nothing started them again until a manual start. This script defines the
+tasks so that cannot happen:
 
   ExecutionTimeLimit PT0S    no time limit (the task may run indefinitely)
   RestartOnFailure           -RestartCount attempts, one minute apart
@@ -19,6 +20,14 @@ script defines the tasks so that cannot happen:
                              for any reason, including a stop that
                              RestartOnFailure does not cover.
   Battery settings           start and keep running on battery power
+  Priority 4                 normal CPU, I/O and memory priority. Task Scheduler's
+                             default (7) runs the process BelowNormal with low I/O
+                             and MEMORY_PRIORITY_LOW; on a loaded host that stretched
+                             the API's 2 ms /status to 2-80 s.
+
+Each task keeps its live action. The Odin tasks run pythonw on the .pyw
+launchers in -RuntimeDir; GodsEyeView runs gev-start.cmd from -GevDir under
+conhost --headless. Only settings and triggers change.
 
 A boot trigger is not used: the tasks run with the interactive user's token
 (LogonType InteractiveToken), so they can only run while that user is signed in.
@@ -30,16 +39,20 @@ registers the new definition with Register-ScheduledTask -Xml -Force. A
 running instance is not stopped or started.
 
 .EXAMPLE
-pwsh -File ops/quench/register_tasks.ps1 -RuntimeDir <dir holding the launchers>
+pwsh -File ops/quench/register_tasks.ps1 -RuntimeDir <dir holding the .pyw launchers> -GevDir <God's Eye View checkout>
 
 .EXAMPLE
-pwsh -File ops/quench/register_tasks.ps1 -RuntimeDir <dir> -Apply -BackupDir <backup dir>
+pwsh -File ops/quench/register_tasks.ps1 -RuntimeDir <dir> -GevDir <dir> -Apply -BackupDir <backup dir>
+
+.EXAMPLE
+pwsh -File ops/quench/register_tasks.ps1 -RuntimeDir <dir> -Task OdinApi,OdinMonitor
 #>
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)] [string] $RuntimeDir,
     [string] $PythonW,
-    [ValidateSet('OdinApi', 'OdinMonitor')] [string[]] $Task = @('OdinApi', 'OdinMonitor'),
+    [string] $GevDir,
+    [string[]] $Task = @('OdinApi', 'OdinMonitor', 'GodsEyeView'),
     [ValidateRange(1, 1440)] [int] $RepeatMinutes = 5,
     [ValidateRange(1, 999)] [int] $RestartCount = 10,
     [switch] $Apply,
@@ -52,10 +65,12 @@ $ErrorActionPreference = 'Stop'
 $Launchers = [ordered]@{
     OdinApi     = 'start-odin-api_hidden.pyw'
     OdinMonitor = 'run_odin_monitor_hidden.pyw'
+    GodsEyeView = 'gev-start.cmd'
 }
 $Descriptions = @{
     OdinApi     = 'Odin API (resident HTTP service). Self-healing registration from echo-odin ops/quench/register_tasks.ps1.'
     OdinMonitor = 'Odin monitor (resident 5-minute model tick). Self-healing registration from echo-odin ops/quench/register_tasks.ps1.'
+    GodsEyeView = "God's Eye View globe (resident Vite server). Self-healing registration from echo-odin ops/quench/register_tasks.ps1."
 }
 
 function Stop-WithUsage([string] $Message) {
@@ -63,6 +78,16 @@ function Stop-WithUsage([string] $Message) {
     exit 2
 }
 
+# Accept -Task OdinApi,OdinMonitor as one argument too (pwsh -File passes it as a single string).
+$Task = @($Task | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+foreach ($name in $Task) {
+    if (-not $Launchers.Contains($name)) {
+        Stop-WithUsage "unknown task '$name'; choose from $($Launchers.Keys -join ', ')."
+    }
+}
+if ($Task -contains 'GodsEyeView' -and -not $GevDir) {
+    Stop-WithUsage '-GevDir is required for GodsEyeView (the folder holding gev-start.cmd), or pass -Task OdinApi,OdinMonitor.'
+}
 if ($Apply -and -not $BackupDir) {
     Stop-WithUsage '-Apply needs -BackupDir: each existing task is exported there before it is replaced.'
 }
@@ -72,14 +97,39 @@ if (-not $PythonW) {
     $PythonW = $found.Source
 }
 $RuntimeDir = $RuntimeDir.TrimEnd('\')
+if ($GevDir) { $GevDir = $GevDir.TrimEnd('\') }
+$System32 = 'C:\Windows\System32'  # as the live GodsEyeView task spells it
 
 function ConvertTo-XmlText([string] $Value) { [System.Security.SecurityElement]::Escape($Value) }
 
+function Get-TaskAction([string] $Name) {
+    if ($Name -eq 'GodsEyeView') {
+        $script = $GevDir + '\' + $Launchers[$Name]
+        return @{
+            Command   = Join-Path $System32 'conhost.exe'
+            Arguments = '--headless "' + (Join-Path $System32 'cmd.exe') + '" /c ""' + $script + '""'
+            WorkDir   = $null
+            Launcher  = $script
+        }
+    }
+    $launcher = $RuntimeDir + '\' + $Launchers[$Name]
+    return @{
+        Command   = $PythonW
+        Arguments = '"' + $launcher + '"'
+        WorkDir   = $RuntimeDir
+        Launcher  = $launcher
+    }
+}
+
 function New-OdinTaskXml([string] $Name) {
     $user = ConvertTo-XmlText ([System.Security.Principal.WindowsIdentity]::GetCurrent().Name)
-    $command = ConvertTo-XmlText $PythonW
-    $arguments = ConvertTo-XmlText ('"' + $RuntimeDir + '\' + $Launchers[$Name] + '"')
-    $workdir = ConvertTo-XmlText $RuntimeDir
+    $act = Get-TaskAction $Name
+    $command = ConvertTo-XmlText $act.Command
+    $arguments = ConvertTo-XmlText $act.Arguments
+    $workdir = ''
+    if ($act.WorkDir) {
+        $workdir = "`n      <WorkingDirectory>" + (ConvertTo-XmlText $act.WorkDir) + '</WorkingDirectory>'
+    }
     $description = ConvertTo-XmlText $Descriptions[$Name]
     $start = (Get-Date).ToString('yyyy-MM-ddTHH:mm:ss')
     @"
@@ -102,6 +152,7 @@ function New-OdinTaskXml([string] $Name) {
     <StartWhenAvailable>true</StartWhenAvailable>
     <Enabled>true</Enabled>
     <ExecutionTimeLimit>PT0S</ExecutionTimeLimit>
+    <Priority>4</Priority>
     <RestartOnFailure>
       <Interval>PT1M</Interval>
       <Count>$RestartCount</Count>
@@ -124,8 +175,7 @@ function New-OdinTaskXml([string] $Name) {
   <Actions Context="Author">
     <Exec>
       <Command>$command</Command>
-      <Arguments>$arguments</Arguments>
-      <WorkingDirectory>$workdir</WorkingDirectory>
+      <Arguments>$arguments</Arguments>$workdir
     </Exec>
   </Actions>
 </Task>
@@ -158,10 +208,10 @@ if (-not $Apply) {
 }
 
 foreach ($name in $definitions.Keys) {
-    $launcher = Join-Path $RuntimeDir $Launchers[$name]
-    if (-not (Test-Path -LiteralPath $launcher)) { Stop-WithUsage "launcher not found: $launcher" }
+    $act = Get-TaskAction $name
+    if (-not (Test-Path -LiteralPath $act.Launcher)) { Stop-WithUsage "launcher not found: $($act.Launcher)" }
+    if (-not (Test-Path -LiteralPath $act.Command)) { Stop-WithUsage "program not found: $($act.Command)" }
 }
-if (-not (Test-Path -LiteralPath $PythonW)) { Stop-WithUsage "pythonw not found: $PythonW" }
 New-Item -ItemType Directory -Force -Path $BackupDir | Out-Null
 $stamp = (Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmssZ')
 foreach ($name in $definitions.Keys) {
@@ -173,7 +223,7 @@ foreach ($name in $definitions.Keys) {
     Register-ScheduledTask -TaskName $name -Xml $definitions[$name] -Force | Out-Null
     $live = Get-ScheduledTask -TaskName $name
     $triggers = ($live.Triggers | ForEach-Object { $_.CimClass.CimClassName }) -join ','
-    Write-Output ("registered {0}: limit={1} instances={2} restart={3}x{4} triggers={5}" -f $name,
-        $live.Settings.ExecutionTimeLimit, $live.Settings.MultipleInstances,
+    Write-Output ("registered {0}: limit={1} priority={2} instances={3} restart={4}x{5} triggers={6}" -f $name,
+        $live.Settings.ExecutionTimeLimit, $live.Settings.Priority, $live.Settings.MultipleInstances,
         $live.Settings.RestartCount, $live.Settings.RestartInterval, $triggers)
 }

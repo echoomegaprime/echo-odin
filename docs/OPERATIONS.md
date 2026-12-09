@@ -189,7 +189,8 @@ guard below shows this kind of stop on the page after 15 minutes, and
 alerts the fleet after two consecutive stale checks (about 20 minutes).
 
 **Self-healing registration.** `ops/quench/register_tasks.ps1` defines
-both tasks so a stop of any kind is repaired within one interval:
+the three resident tasks (`OdinApi`, `OdinMonitor` and `GodsEyeView`)
+so that a stop of any kind is repaired within one interval:
 
 - no time limit (`PT0S`);
 - 10 restart-on-failure attempts, one minute apart;
@@ -198,7 +199,17 @@ both tasks so a stop of any kind is repaired within one interval:
   indefinitely. While the task runs, the repeat does nothing; after
   any stop it starts the task again, including stops that
   restart-on-failure does not cover;
-- the tasks keep running on battery power.
+- the tasks keep running on battery power;
+- `Priority` 4: normal CPU, I/O and memory priority.
+
+Task Scheduler's default priority is 7: a `BelowNormal` process with
+low I/O priority and `MEMORY_PRIORITY_LOW`. On a loaded monitor host
+that made the API's 2 ms `/status` take 2 to 80 s, and the site's pull
+gives up at 25 s.
+
+Each task keeps its live action; only settings and triggers change.
+The test `test_actions_reproduce_the_live_tasks_exactly` checks this
+against the exported definitions.
 
 The tasks use the signed-in user's interactive token, so a boot trigger
 would not run them; the repeating trigger fills that role once the
@@ -211,8 +222,9 @@ folder, then registers the new definition. A running instance is
 neither stopped nor started.
 
 ```powershell
-pwsh -File ops/quench/register_tasks.ps1 -RuntimeDir <folder with the .pyw launchers>
-pwsh -File ops/quench/register_tasks.ps1 -RuntimeDir <folder> -Apply -BackupDir <backup folder>
+pwsh -File ops/quench/register_tasks.ps1 -RuntimeDir <folder with the .pyw launchers> -GevDir <God's Eye View checkout>
+pwsh -File ops/quench/register_tasks.ps1 -RuntimeDir <folder> -GevDir <folder> -Apply -BackupDir <backup folder>
+pwsh -File ops/quench/register_tasks.ps1 -RuntimeDir <folder> -Task OdinApi,OdinMonitor
 ```
 
 Tests: `python -B -m unittest test_register_tasks` from `ops/quench/`
@@ -222,7 +234,9 @@ The live runtime as it ran on 2026-12-09 is recorded in this repository:
 
 - `odin_monitor.py`, `odin_api.py`, their modules and the two `.pyw`
   launchers, at the repository root;
-- `ops/quench/tasks/*.xml`, the exported task definitions;
+- `ops/quench/tasks/*.xml`, the exported task definitions. They show
+  the live tasks (default priority 7, logon trigger only). The
+  deployable definitions are the ones `register_tasks.ps1` renders;
 - `ops/forge/`, the snapshot pull and its systemd user units.
 
 ## Public snapshot staleness guard
