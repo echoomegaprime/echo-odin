@@ -121,8 +121,10 @@ the field, the poles absorb less, and more reaches the ground direct;
 at Kp 9 the poles take ~0. The ground share is `1 − polar share`.
 
 **Flare charge** — `flare_charge_units(peak_flux)`: flare strength in
-M1.0 units, `peak_flux / 1e-6` with flux in W/m² (GOES 0.1–0.8 nm).
-M1.0 = 1.0, M9.8 = 9.8, X1.1 = 11.0.
+M1.0 units, `peak_flux / 1e-5` with flux in W/m² (GOES 0.1–0.8 nm,
+NOAA scale: C1.0 = 1e-6, M1.0 = 1e-5, X1.0 = 1e-4).
+M1.0 = 1.0, M9.8 = 9.8, X1.1 = 11.0, C1.0 = 0.1. Until 2026-12-09 the
+divisor was 1e-6, one class too high; see `docs/ERRATA_GOES_CLASS.md`.
 
 **Zone load** — `predict_zone_release(...)` combines the path:
 

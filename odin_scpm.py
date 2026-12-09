@@ -336,11 +336,15 @@ def polar_absorption_share(kp, base_share=0.9, kp_step=0.1):
     return max(0.0, min(1.0, share))
 
 
-def flare_charge_units(peak_flux, m1_flux=1e-6):
+def flare_charge_units(peak_flux, m1_flux=1e-5):
     """Charging strength of a flare in M1.0 units.
 
     peak_flux: W/m2 in the 0.1-0.8 nm band (GOES X-ray).
     M1.0 = 1.0, M9.8 = 9.8, X1.1 = 11.0. Bigger flare, more charge.
+    NOAA scale: C1.0 = 1e-6, M1.0 = 1e-5, X1.0 = 1e-4 W/m2, so
+    m1_flux is 1e-5 (it was 1e-6, which made every flare one class
+    too strong: a C2.6 read as "M2.6"). A pure rescale: relative
+    loads are unchanged. See docs/ERRATA_GOES_CLASS.md.
     peak_flux None or <= 0 = None.
     """
     if peak_flux is None or peak_flux <= 0:
