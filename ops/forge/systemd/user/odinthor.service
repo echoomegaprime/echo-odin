@@ -1,0 +1,16 @@
+[Unit]
+Description=OdinThor public site (Odin SCPM)
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/odinthor
+ExecStart=/usr/bin/python3 %h/odinthor/server.py
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+UnsetEnvironment=http_proxy https_proxy HTTP_PROXY HTTPS_PROXY all_proxy ALL_PROXY
+UMask=0077
+NoNewPrivileges=true
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

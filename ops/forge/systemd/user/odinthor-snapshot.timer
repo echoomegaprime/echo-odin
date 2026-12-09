@@ -1,0 +1,11 @@
+[Unit]
+Description=Refresh the OdinThor public snapshot every 5 minutes
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=5min
+AccuracySec=30s
+Unit=odinthor-snapshot.service
+
+[Install]
+WantedBy=timers.target
