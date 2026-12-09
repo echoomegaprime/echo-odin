@@ -1,7 +1,9 @@
 """Odin-SCPM solar flare monitor service.
 
 Resident watcher over the Odin Solar-Capacitor Projection Model.
-Every tick (default 300 s) it:
+Ticks start on fixed slots (default every 300 s, on the five-minute
+marks) rather than 300 s after the previous tick ends; a tick that
+overruns skips to the next free slot. Every tick it:
 
   - pulls the live feeds through odin_feeds.py (GOES X-ray flux and
     flare events, RTSW solar wind, planetary Kp, per-zone Open-Meteo
@@ -42,6 +44,7 @@ Usage:
 
 import argparse
 import json
+import math
 import os
 import shutil
 import socket
@@ -70,6 +73,40 @@ RECENT_ALERT_STRINGS = 10
 
 def _iso_now():
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def next_slot(now, interval, epoch=0.0):
+    """The first slot strictly after `now` on the fixed grid epoch + k * interval."""
+    return epoch + (math.floor((now - epoch) / interval) + 1) * interval
+
+
+def run_fixed_rate(tick, interval, clock=time.time, sleep=time.sleep, epoch=0.0,
+                   max_ticks=None, log=lambda line: print(line, flush=True)):
+    """Run `tick` now, then at the start of every `interval`-second slot.
+
+    Slots are fixed to the epoch (with 300 s and the Unix epoch they fall at
+    :00, :05, :10 ... past the hour), so the cadence never drifts by the time
+    the work takes. A tick that overruns one or more slots is not queued up:
+    the loop skips to the next free slot and logs how many it skipped. A tick
+    that raises is logged and the schedule carries on.
+    """
+    due = next_slot(clock(), interval, epoch)
+    done = 0
+    while True:
+        try:
+            tick()
+        except Exception as exc:  # a bad tick never kills the watch
+            log(f"[{_iso_now()}] tick failed: {exc}")
+        done += 1
+        if max_ticks is not None and done >= max_ticks:
+            return
+        now = clock()
+        slot = due if now <= due else next_slot(now, interval, epoch)
+        skipped = int(round((slot - due) / interval))
+        if skipped:
+            log(f"[{_iso_now()}] tick overran: skipped {skipped} slot(s)")
+        sleep(max(0.0, slot - clock()))
+        due = slot + interval
 
 
 def flux_to_class(flux):
@@ -392,14 +429,9 @@ class Monitor:
         return state
 
     def serve(self, interval_seconds):
-        print(f"Odin monitor resident - tick every {interval_seconds}s",
-              flush=True)
-        while True:
-            try:
-                self.tick()
-            except Exception as exc:  # a bad tick never kills the watch
-                print(f"[{_iso_now()}] tick failed: {exc}", flush=True)
-            time.sleep(interval_seconds)
+        print(f"Odin monitor resident - tick every {interval_seconds}s "
+              f"on fixed slots", flush=True)
+        run_fixed_rate(self.tick, interval_seconds)
 
 
 def main():
