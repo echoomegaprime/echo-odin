@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from datetime import datetime, timezone
 import json
 import logging
 import math
@@ -21,6 +22,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "public" / "connectors"))
 from http_transport import handle_mcp
+from staleness import assess
 
 LOG = logging.getLogger("odinthor.public")
 FEED = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson"
@@ -91,6 +93,21 @@ def feed_loop(cache):
         time.sleep(300)
 
 
+def snapshot_with_freshness(raw, now=None):
+    """Add the server's freshness verdict so every reader sees the same age and banner.
+
+    An unreadable snapshot is passed through unchanged; the page then reports that
+    the refresh is unavailable."""
+    try:
+        data = json.loads(raw)
+    except ValueError:
+        return raw
+    if not isinstance(data, dict):
+        return raw
+    data["freshness"] = assess(data, now or datetime.now(timezone.utc))
+    return json.dumps(data, ensure_ascii=False, indent=1).encode("utf-8")
+
+
 def cache_policy(path, live):
     """Live feeds are never cached; textures are stable; everything else revalidates."""
     if live:
@@ -156,10 +173,11 @@ class PublicHandler(BaseHTTPRequestHandler):
             return
         mime = {".geojson": "application/geo+json", ".mcpb": "application/octet-stream",
                 ".js": "text/javascript", ".mjs": "text/javascript"}.get(fname.suffix, mimetypes.guess_type(fname.name)[0] or "application/octet-stream")
+        payload = snapshot_with_freshness(fname.read_bytes()) if fname == self.server.snapshot else None
         with fname.open("rb") as stream:
             self.send_response(200)
             self.send_header("Content-Type", mime)
-            self.send_header("Content-Length", str(os.fstat(stream.fileno()).st_size))
+            self.send_header("Content-Length", str(len(payload) if payload is not None else os.fstat(stream.fileno()).st_size))
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Cache-Control", cache_policy(path, fname in (self.server.quakes, self.server.snapshot)))
             if path in ("/snapshot.json", "/earthquakes.geojson") or path.startswith("/globe/"):
@@ -171,7 +189,10 @@ class PublicHandler(BaseHTTPRequestHandler):
                 self.send_header("Content-Disposition", 'attachment; filename="' + fname.name + '"')
             self.end_headers()
             if self.command == "GET":
-                shutil.copyfileobj(stream, self.wfile)
+                if payload is not None:
+                    self.wfile.write(payload)
+                else:
+                    shutil.copyfileobj(stream, self.wfile)
 
     do_GET = do_HEAD = do_POST = do_OPTIONS = do_DELETE = dispatch
 

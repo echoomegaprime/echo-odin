@@ -160,3 +160,74 @@ refreshes the God's Eye View data pack and scene in the GEV checkout
 and pushes the live annotation view when the GEV server is listening
 (port 4173); the monitor log shows one `gev bridge refresh` line per
 tick, and a bridge failure never fails the tick.
+
+**Resident tasks need no execution time limit.** Task Scheduler stops
+any task 72 hours after it starts unless its `ExecutionTimeLimit` is
+`PT0S` (run indefinitely), and a task registered without the setting
+gets the 72-hour default. A stop at the limit is not a failure, so the
+restart-on-failure setting does not bring the service back, and a
+logon trigger only fires at the next logon. Check both tasks after any
+re-registration:
+
+```powershell
+foreach ($n in 'OdinApi','OdinMonitor') { "$n " + (Get-ScheduledTask $n).Settings.ExecutionTimeLimit }
+```
+
+Each line must end in `PT0S`. To fix one, back up its XML with
+`Export-ScheduledTask`, then set `$t.Settings.ExecutionTimeLimit = 'PT0S'`
+and apply it with `Set-ScheduledTask -InputObject $t`.
+
+*Incident, 2026-12-09.* Both tasks were re-registered on 2026-12-05 at
+20:10 CST without the setting and were stopped at the 72-hour limit on
+2026-12-08 at about 20:15 CST (`LastTaskResult` 0x41306, task
+terminated). The public snapshot kept serving the last model state,
+2026-12-09T01:55:19Z, for about four and a half hours until both limits
+were set to `PT0S` and the tasks were started again. The staleness
+guard below makes this kind of stop visible on the page and in the
+fleet within 15 minutes.
+
+## Public snapshot staleness guard
+
+The page promises a five-minute refresh. A public snapshot whose model
+time (`updated_utc`) is more than **15 minutes** old (three missed
+ticks), or that has no readable model time, is **stale**. One
+definition, `site_runtime/staleness.py`, serves both checks.
+
+**On the page.** `site_runtime/serve.py` adds a `freshness` block to
+every `/snapshot.json` response, computed on the site host's clock:
+
+```json
+"freshness": {"stale": true, "age_seconds": 15849, "age_text": "4 h 24 min",
+  "threshold_seconds": 900, "updated_utc": "2026-12-09T01:55:19Z",
+  "checked_utc": "2026-12-09T06:19:28Z",
+  "banner": "STALE: the model snapshot is 4 h 24 min old (last model update 2026-12-09T01:55:19Z). ..."}
+```
+
+The home page shows `banner` in a red `role="alert"` strip under the
+header. If the page cannot refresh, it recomputes the age in the
+browser from the last snapshot and keeps the strip up.
+
+**In the fleet.** `site_runtime/staleness_watch.py` reads the public
+`/snapshot.json` on a five-minute timer on a host other than the model
+producer. It sends an alert when the snapshot goes stale or becomes
+unreachable, repeats it every hour while the problem lasts, and sends
+one `RECOVERED` notice when the snapshot is fresh again. The state file
+it keeps (path given with `--state`, outside the checkout) records what
+it sent. If an alert is not delivered, the watcher tries again on the
+next run. Delivery is configured only through the environment:
+
+| Variable | Effect |
+|---|---|
+| `ODIN_ESH_CMD` | JSON argv of the ESH CLI. The alert goes to `lyra` with `msg send --ref odinthor-staleness`. |
+| `ODIN_FLEET_ALERT_CMD` | Optional JSON argv of any other alert command. The message is appended as its last argument. |
+
+Every alert also goes to stderr, so it reaches the host log even when
+no delivery command is set. The exit status is 0 when the snapshot is
+fresh, 3 when stale, and 1 on a configuration error. Check a host
+without sending anything:
+
+```text
+python -B site_runtime/staleness_watch.py --state <state-file> --dry-run
+```
+
+Tests: `python -B -m unittest test_staleness` from `site_runtime/`.
