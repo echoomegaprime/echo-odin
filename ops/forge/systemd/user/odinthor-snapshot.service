@@ -1,0 +1,12 @@
+[Unit]
+Description=OdinThor public snapshot pull (QUENCH API over Tailscale)
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/odinthor
+ExecStart=/usr/bin/python3 %h/odinthor/snapshot_pull.py
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+UnsetEnvironment=http_proxy https_proxy HTTP_PROXY HTTPS_PROXY all_proxy ALL_PROXY
+UMask=0077
+NoNewPrivileges=true

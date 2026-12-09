@@ -67,6 +67,9 @@
   .pill.hot{color:var(--amber);border-color:var(--amber)}
   .pill.charge{color:var(--cyan);border-color:var(--cyan)}
   .age{color:var(--muted);font-size:13px}
+  .stale-banner{margin:0;padding:12px 20px;background:#4a0f0b;border-bottom:2px solid var(--bad);
+    color:#fff;font-weight:600;text-align:center;font-size:15px;letter-spacing:.02em}
+  .stale-banner[hidden]{display:none}
   .score-big{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:44px;color:#fff}
   .score-big small{font-size:18px;color:var(--muted)}
   .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
@@ -106,6 +109,8 @@
     </nav>
   </div>
 </header>
+
+<p id="stale-banner" class="stale-banner" role="alert" hidden></p>
 
 <div class="hero-live">
   <iframe class="hero-globe" src="/globe/?embed=1" title="Live 3D globe: the Odin and Thor corridors, the Antarctic junction, the five watch zones and USGS earthquakes" allow="fullscreen" allowfullscreen loading="eager"></iframe>
@@ -298,6 +303,28 @@
     });
     lastSnapshot = s;
     ageLine(s);
+    // The server's verdict uses its own clock; older servers send none, so recompute.
+    showFreshness(s.freshness || localFreshness(s));
+  }
+  var STALE_AFTER_MS = 15 * 60 * 1000;
+  function ageText(ms){
+    var m = Math.floor(ms / 60000);
+    if (m < 60) return m + " min";
+    var h = Math.floor(m / 60);
+    if (h < 24) return h + " h " + (m % 60) + " min";
+    return Math.floor(h / 24) + " d " + (h % 24) + " h";
+  }
+  function localFreshness(s){
+    var t = s && s.updated_utc ? new Date(s.updated_utc).getTime() : NaN;
+    if (isNaN(t)) return {stale: true, banner: "STALE: the model snapshot has no readable update time. The readings below are not current."};
+    var age = Math.max(0, Date.now() - t);
+    return {stale: age > STALE_AFTER_MS, banner: "STALE: the model snapshot is " + ageText(age) +
+      " old (last model update " + s.updated_utc + "). The feed is interrupted; the readings below are not current."};
+  }
+  function showFreshness(f){
+    var b = document.getElementById('stale-banner');
+    if (f && f.stale) { b.textContent = f.banner; b.hidden = false; }
+    else { b.hidden = true; b.textContent = ""; }
   }
   function ageLine(s){
     var el = document.getElementById('snap-age');
@@ -309,7 +336,16 @@
   function load(){
     fetch('snapshot.json', {cache:'no-store'}).then(function(r){ if (!r.ok) throw Error('snapshot'); return r.json(); })
       .then(render)
-      .catch(function(){ if(lastSnapshot){ageLine(lastSnapshot);document.getElementById('snap-age').textContent+=' · refresh unavailable';}else{document.getElementById('snap-age').textContent='Snapshot unavailable.';} });
+      .catch(function(){
+        if (lastSnapshot) {
+          ageLine(lastSnapshot);
+          document.getElementById('snap-age').textContent += ' · refresh unavailable';
+          showFreshness(localFreshness(lastSnapshot));
+        } else {
+          document.getElementById('snap-age').textContent = 'Snapshot unavailable.';
+          showFreshness({stale: true, banner: "STALE: the model snapshot is unavailable. Live readings cannot be shown."});
+        }
+      });
   }
 
   load();

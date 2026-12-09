@@ -19,6 +19,7 @@ never invented; a dead feed degrades the picture, it never stops it.
 The engine changes NO model rules — it only calls the model.
 """
 
+import os
 import sys
 import time
 from datetime import datetime, timezone
@@ -29,6 +30,17 @@ except ImportError:  # shipped filename
     import odin_scpm_0_yrhk as model
 
 import odin_feeds as feeds
+try:  # the Schumann gauge is optional: the engine runs without it
+    import odin_schumann
+except Exception:
+    odin_schumann = None
+import odin_state
+import odin_usgs
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+LEDGER_PATH = os.path.join(_HERE, "odin-live-ledger.jsonl")
+_EMPTY_USGS = {"quakes_24h_m5plus": [], "quakes_7d_m5plus_count": 0,
+               "near_zone_24h": [], "_near_detail": [], "_m5_detail": []}
 
 
 # Watch zones: the three zones in the historical dataset, plus the two
@@ -135,6 +147,19 @@ def current_picture(zones=ZONES):
         forecasts[z["name"]] = {"hours_until_full": hours, "mode": mode,
                                 "saturation_now": sat.get("saturation_now")}
     picture["forecasts"] = forecasts
+    try:
+        picture["usgs"] = odin_usgs.live_usgs_picture(zones)
+    except Exception:
+        picture["usgs"] = dict(_EMPTY_USGS)
+    # Schumann gauge (Tomsk charts): Bob's rule, read beside the model and
+    # never fed into it. Reads the stored history; refreshes in background.
+    picture["schumann"] = None
+    if odin_schumann is not None:
+        try:
+            odin_schumann.ensure_fresh()
+            picture["schumann"] = odin_schumann.schumann_gauge(zones=zones)
+        except Exception:
+            picture["schumann"] = None
     return picture
 
 
@@ -156,6 +181,8 @@ def format_picture(picture):
         lines.append(
             f"  Poles absorb {picture['polar_share'] * 100:.0f}%"
             f" — ground takes {picture['ground_share'] * 100:.0f}%.")
+    if odin_schumann is not None and "schumann" in picture:
+        lines.append("  " + odin_schumann.format_gauge(picture.get("schumann")))
     lines.append("  Zones by load:")
     for p in picture["ranked_zones"]:
         sat = p.get("saturation")
@@ -185,6 +212,28 @@ def format_picture(picture):
     for name, fc in picture["forecasts"].items():
         lines.append("  " + model.format_forecast_warning(
             name, fc["hours_until_full"], fc["mode"]))
+    usgs = picture.get("usgs") or {}
+    lines.append("  USGS live:")
+    lines.append(
+        f"    M5+ worldwide: {len(usgs.get('quakes_24h_m5plus') or [])}"
+        f" in 24h; {usgs.get('quakes_7d_m5plus_count')} in 7d.")
+    for q in (usgs.get("quakes_24h_m5plus") or [])[:10]:
+        lines.append(
+            f"    M{q.get('mag')} {q.get('place')} — {q.get('time_utc')}"
+            f" — nearest zone {q.get('nearest_zone')},"
+            f" {q.get('distance_km')} km.")
+    near = usgs.get("near_zone_24h") or []
+    lines.append(
+        f"    Quakes within 500 km of a zone (24h, any size): {len(near)}.")
+    for q in near[:10]:
+        lines.append(
+            f"    M{q.get('mag')} {q.get('place')} — {q.get('time_utc')}"
+            f" — {q.get('distance_km')} km from {q.get('nearest_zone')}.")
+    for e in picture.get("ledger_new") or []:
+        lines.append(
+            f"    Ledger {e['outcome'].upper()}: M{e.get('mag')}"
+            f" {e.get('place')} vs {e.get('zone')} prediction"
+            f" ({e.get('window_rule') or 'no live window'}).")
     return "\n".join(lines)
 
 
@@ -210,6 +259,22 @@ class PredictionEngine:
                 st["charging_since"] = now
             if p.get("status") == "dissipating":
                 st["charging_since"] = None
+        try:
+            picture["ledger_new"] = odin_usgs.match_ledger(
+                picture, LEDGER_PATH)
+        except Exception:
+            picture["ledger_new"] = []
+        try:
+            alerts = odin_state.default_alerts(picture)
+            for e in picture["ledger_new"]:
+                if e.get("outcome") == "hit":
+                    alerts.append(
+                        f"Live ledger HIT: M{e.get('mag')} quake"
+                        f" {e.get('place')} fell inside the predicted"
+                        f" window for {e.get('zone')}.")
+            odin_state.write_state(picture, self.zones, alerts=alerts)
+        except Exception:
+            pass
         self.last_picture = picture
         return picture
 
@@ -231,4 +296,13 @@ if __name__ == "__main__":
         interval = int(sys.argv[2]) if len(sys.argv) > 2 else 300
         PredictionEngine().serve(interval)
     else:
-        print(format_picture(current_picture()))
+        pic = current_picture()
+        try:
+            pic["ledger_new"] = odin_usgs.match_ledger(pic, LEDGER_PATH)
+        except Exception:
+            pic["ledger_new"] = []
+        try:
+            odin_state.write_state(pic, ZONES)
+        except Exception:
+            pass
+        print(format_picture(pic))
