@@ -120,3 +120,10 @@ B4 (speed-based delay) and B5 (geomagnetic drivers) are designed in `docs/DESIGN
 - Rhoades, D. A., Schorlemmer, D., Gerstenberger, M. C., Christophersen, A., Zechar, J. D., & Imoto, M. (2011). Acta Geophysica 59(4), 728–747. doi:10.2478/s11600-011-0013-5
 - Pearson, R. K. (2002). IEEE TCST 10(1), 55–63. doi:10.1109/87.974338
 - Aki, K. (1965). Bull. Earthq. Res. Inst. 43, 237–239.
+
+## Amendment A1 (2026-12-09, before any information-gain value was read)
+
+- **What changed.** The ETAS kernel moves from the normalised form (p − 1) c^{p−1} (t + c)^{−p}, which needs p > 1, to Ogata's (1988) original form K (t + c)^{−p}. The new form is truncated at 365 days and has p bounded to [0.3, 3.0].
+- **Why.** The first real-data fit ended at the p > 1 boundary in all five zones. A 1/t-like kernel was standing in for a background that is not constant, such as the induced Midland seismicity and the offshore swarms. With the 365-day truncation the original form is integrable for any p > 0, so the fit no longer sits on a bound.
+- **What was seen before the change.** Only the regression output, the fitted parameters and hit counts. Hit counts do not depend on ETAS. That output was deleted unread, and the run was repeated after this amendment and its tests were committed.
+- **Branching ratio.** It is now reported over the 365-day kernel: K · β/(β − α) · ∫₀³⁶⁵ (s + c)^{−p} ds.

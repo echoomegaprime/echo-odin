@@ -65,68 +65,92 @@ class TestGardnerKnopoffDecluster(unittest.TestCase):
 
 
 class TestTemporalETAS(unittest.TestCase):
+    """Ogata (1988) kernel K exp(alpha (m - mc)) (t - t_i + c)^(-p), truncated."""
+
+    @staticmethod
+    def G(tau, c, p):
+        if abs(p - 1.0) < 1e-12:
+            return math.log((tau + c) / c)
+        return ((tau + c) ** (1 - p) - c ** (1 - p)) / (1 - p)
+
     def test_zero_productivity_is_poisson(self):
-        mdl = etas.TemporalETAS(mu=0.3, k0=0.0, alpha=1.0, c=0.01, p=1.2,
-                                mc=4.0)
+        mdl = etas.TemporalETAS(mu=0.3, k=0.0, alpha=1.0, c=0.01, p=1.2, mc=4.0)
         ht = np.array([1.0, 2.0])
         hm = np.array([6.0, 5.0])
         self.assertAlmostEqual(mdl.rate(5.0, ht, hm), 0.3)
         self.assertAlmostEqual(mdl.expected(5.0, 7.5, ht, hm), 0.75)
 
     def test_single_parent_closed_form(self):
-        mu, k0, a, c, p, mc = 0.1, 0.5, 1.2, 0.02, 1.3, 4.0
-        mdl = etas.TemporalETAS(mu, k0, a, c, p, mc)
+        mu, k, a, c, p, mc = 0.1, 0.05, 1.2, 0.02, 1.3, 4.0
+        mdl = etas.TemporalETAS(mu, k, a, c, p, mc)
         ht, hm = np.array([0.0]), np.array([5.0])
-        kappa = k0 * math.exp(a * (5.0 - mc))
-        H = lambda tau: 1.0 - (c / (tau + c)) ** (p - 1.0)
-        exp_ = mu * 1.0 + kappa * (H(2.0) - H(1.0))
+        kappa = k * math.exp(a * (5.0 - mc))
+        exp_ = mu * 1.0 + kappa * (self.G(2.0, c, p) - self.G(1.0, c, p))
         self.assertAlmostEqual(mdl.expected(1.0, 2.0, ht, hm), exp_, places=10)
-        rate = mu + kappa * (p - 1) * c ** (p - 1) * (1.5 + c) ** (-p)
-        self.assertAlmostEqual(mdl.rate(1.5, ht, hm), rate, places=10)
+        self.assertAlmostEqual(mdl.rate(1.5, ht, hm), mu + kappa * (1.5 + c) ** (-p), places=10)
+
+    def test_p_equal_one_and_below_one(self):
+        for p in (1.0, 0.9):
+            mdl = etas.TemporalETAS(0.1, 0.02, 1.0, 0.01, p, 4.0)
+            got = mdl.expected(1.0, 3.0, np.array([0.0]), np.array([4.0]))
+            want = 0.2 + 0.02 * (self.G(3.0, 0.01, p) - self.G(1.0, 0.01, p))
+            self.assertAlmostEqual(got, want, places=10)
 
     def test_history_after_bin_start_is_ignored(self):
-        mdl = etas.TemporalETAS(0.1, 0.5, 1.0, 0.01, 1.2, 4.0)
+        mdl = etas.TemporalETAS(0.1, 0.05, 1.0, 0.01, 1.2, 4.0)
         a = mdl.expected(1.0, 2.0, np.array([0.5]), np.array([5.0]))
         b = mdl.expected(1.0, 2.0, np.array([0.5, 1.5]), np.array([5.0, 6.0]))
         self.assertAlmostEqual(a, b)
 
     def test_truncation(self):
-        mdl = etas.TemporalETAS(0.1, 0.5, 1.0, 0.01, 1.2, 4.0, tmax_days=365.0)
+        mdl = etas.TemporalETAS(0.1, 0.05, 1.0, 0.01, 1.2, 4.0, tmax_days=365.0)
         old = mdl.expected(400.0, 401.0, np.array([0.0]), np.array([6.0]))
         self.assertAlmostEqual(old, 0.1)
+        self.assertAlmostEqual(mdl.rate(400.0, np.array([0.0]), np.array([6.0])), 0.1)
 
     def test_loglik_matches_brute_force(self):
-        mu, k0, a, c, p, mc = 0.2, 0.4, 1.0, 0.05, 1.25, 4.0
-        mdl = etas.TemporalETAS(mu, k0, a, c, p, mc)
+        mu, k, a, c, p, mc = 0.2, 0.04, 1.0, 0.05, 1.25, 4.0
+        mdl = etas.TemporalETAS(mu, k, a, c, p, mc)
         t = np.array([1.0, 1.3, 4.0])
         m = np.array([5.0, 4.2, 4.5])
         T0, T1 = 0.0, 6.0
         # Full integral of the intensity over [T0, T1], every event a parent.
         integral = mu * (T1 - T0)
         for ti, mi in zip(t, m):
-            kappa = k0 * math.exp(a * (mi - mc))
-            integral += kappa * (1 - (c / (T1 - ti + c)) ** (p - 1))
+            integral += k * math.exp(a * (mi - mc)) * self.G(T1 - ti, c, p)
         ll_true = sum(math.log(mdl.rate(t[i], t[:i], m[:i])) for i in range(3)) - integral
         self.assertAlmostEqual(mdl.loglik(t, m, T0, T1), ll_true, places=9)
 
     def test_branching_ratio(self):
-        b = 1.0
+        b, k, al, c, p = 1.0, 0.03, 1.0, 0.01, 1.2
         beta = b * math.log(10)
-        self.assertAlmostEqual(etas.branching_ratio(0.4, 1.0, b),
-                               0.4 * beta / (beta - 1.0))
-        self.assertTrue(math.isinf(etas.branching_ratio(0.4, 2.5, b)))
+        prod_inf = c ** (1 - p) / (p - 1)
+        self.assertAlmostEqual(etas.branching_ratio(k, al, b, c, p, None),
+                               k * beta / (beta - al) * prod_inf)
+        self.assertAlmostEqual(etas.branching_ratio(k, al, b, c, p, 365.0),
+                               k * beta / (beta - al) * self.G(365.0, c, p))
+        self.assertTrue(math.isinf(etas.branching_ratio(k, 2.5, b, c, p, 365.0)))
+        self.assertTrue(math.isinf(etas.branching_ratio(k, al, b, c, 0.9, None)))
 
     def test_fit_recovers_simulated_parameters(self):
         rng = np.random.default_rng(20261209)
-        true = dict(mu=0.5, k0=0.35, alpha=1.0, c=0.01, p=1.2)
-        t, m = etas.simulate(**true, mc=4.0, b=1.0, T=1500.0, rng=rng)
+        c, p = 0.01, 1.2
+        k = 0.35 * (p - 1) * c ** (p - 1)   # 0.35 direct aftershocks per mc event
+        true = dict(mu=0.5, k=k, alpha=1.0, c=c, p=p)
+        t, m = etas.simulate(**true, mc=4.0, b=1.0, T=1500.0, rng=rng, tmax_days=None)
         self.assertGreater(len(t), 1000)
         fit = etas.fit(t, m, mc=4.0, T0=0.0, T1=1500.0, tmax_days=None)
         self.assertLess(abs(fit.mu / true["mu"] - 1.0), 0.25)
         self.assertLess(abs(fit.p - true["p"]), 0.15)
-        n_true = etas.branching_ratio(true["k0"], true["alpha"], 1.0)
-        n_fit = etas.branching_ratio(fit.k0, fit.alpha, 1.0)
+        n_true = etas.branching_ratio(k, 1.0, 1.0, c, p, None)
+        n_fit = etas.branching_ratio(fit.k, fit.alpha, 1.0, fit.c, fit.p, None)
         self.assertLess(abs(n_fit - n_true), 0.12)
+
+    def test_simulation_respects_truncation(self):
+        rng = np.random.default_rng(3)
+        t, m = etas.simulate(mu=0.0, k=0.0, alpha=1.0, c=0.01, p=1.1, mc=4.0, b=1.0,
+                             T=10.0, rng=rng, tmax_days=365.0)
+        self.assertEqual(len(t), 0)
 
     def test_aki_b_value(self):
         rng = np.random.default_rng(7)
