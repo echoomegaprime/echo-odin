@@ -48,7 +48,7 @@ Sources are numbered `[R#]` and listed with a DOI or URL at the end. Numbers mar
 4. **Enough independent events must be tested.**
    - Suppose the alarm covers 5% of space-time and catches 20% of target events. Test it with a one-sided exact binomial test against the 5% alarm fraction (computed here):
      - An observed 20% catch first reaches p < 0.01 at **25** declustered target events (5 of 25 hits, p ≈ 0.007). At 16 events, a 20% catch is 3 hits, with p ≈ 0.043.
-     - 25 is the bare minimum. For an 80% chance of reaching p < 0.01 when the true catch rate is 20%, about **50** events are needed. Power stays at 0.8 or above from 50 events up.
+     - 25 is the bare minimum. For an 80% chance of reaching p < 0.01 when the true catch rate is 20%, about **50** events are needed. Power first passes 0.8 at 44 events but dips to 0.79 at 49; from 50 to 200 events (checked) it stays at 0.81 or above.
    - For California-target M5+ alone (48 in ten years, about 4.8 per year; section 5.1), that is about 5 years of live testing for 25 events and about 10 years for 50.
    - Using M5+ across the five zones (about 100 per year) or M4+ in California (about 36 per year), 25 events take about 3 or 8 months, and 50 events about 6 or 16 months. These rates come from the section 5.1 table, which is not declustered. Declustering lowers them, so the real times are longer.
 
@@ -129,7 +129,7 @@ The realistic and honest goal is to **demonstrate any statistically significant 
 | flare units | `flare_charge_units(peak_flux, m1_flux=1e-6)`, lines 339–348 | flux / 1e-6. The docstring says "M1.0 = 1.0, X1.1 = 11.0". |
 | zone load | `predict_zone_release`, lines 351–418 | charge · ground_share · (1+absorption). The saturation does not enter the load, lag or window. |
 | release direction (axes) | `evaluate_extended_grid_deviation` (Odin −120.5), `axis_verdicts` (Thor +29.5), lines 50–158 | Direct ≤ 1.2°, Grid ≤ 10°, Ghost beyond. |
-| scoring | `odin_score.py` lines 54–56 (`TOLERANCE_MIN=60`, `MIN_MAG=5.0`) | Hit = M5+ within lag ± 60 min of a crossing. The scorer's "flare-first" check (lines 184–188) only requires a prior density crossing. It never reads the dataset's flare column (section 3.1). |
+| scoring | `odin_score.py` lines 54–56 (`TOLERANCE_MIN=60`, `MIN_MAG=5.0`) | Hit = M5+ within lag ± 60 min of a crossing. The scorer applies "flare-first" to the charging event (docstring lines 8–11; check at lines 184–188): only a prior density crossing is required. It parses the flare column (line 144) and reports it, but the hit decision does not use it (section 3.1). |
 | unscored: temperature | none | No temperature input exists anywhere. |
 
 Three code facts that matter for accuracy:
@@ -162,12 +162,12 @@ Three code facts that matter for accuracy:
   - Rows without a flux value cannot be checked from the table alone. Some dataset rows (for example 12-01 05:23Z) have no GOES-19 counterpart, which may reflect a different primary satellite or time convention.
 - **Whether the flare-first gate is selective is not established (Unverified, computed here).**
   - On an active day it filters almost nothing. GOES-19 logged 13 flares of C1.0 or above on 2026-12-02 alone [R4], and under the dataset's scale every one of them counts as an "M-class" flare.
-  - The dataset's own quake windows point the other way. For 6 of the 10 scored quakes (21–27 Nov), the quake table records no prior "M+" flare within 7 days: `n/a (C5.4–C6.5 max 7d)` in `odin-data-2026-12-03.md` lines 185–190. Both current hits, the 26 Nov NZ M5.2 and M5.0 (lines 187–188), are among them.
+  - The dataset's own quake windows point the other way. For 6 of the 10 scored quakes (21–27 Nov), the quake table records no prior "M+" flare within 7 days (`odin-data-2026-12-03.md` lines 185–190). Those rows read "n/a" with a 7-day maximum between C5.4 and C6.5; line 185, for example, reads `n/a (C6.5 max 7d)`. The score report states the same count: "6 of 10 quakes had no M-class flare at all in the 7 days before them" (`score-report-2026-12-03.md` line 39). Both current hits, the 26 Nov NZ M5.2 and M5.0 (lines 187–188), are among the six.
   - The scale of that column is unconfirmed. It has no flux values. The dataset's flare list (its section 1) starts on 2026-11-27 and has no entry for the 11-28 "M3.9" that the quake table cites.
     - If the column uses the dataset's scale (one class high), those six windows had no NOAA C1+ flare. A gate that requires a prior flare would then remove all six, including both hits.
     - If it uses the NOAA scale, "C6.5" is a dataset "M6.5", and the gate passes all ten.
   - The rule is also ambiguous. The dataset states it as "a quake before its flare does not count" (line 208), which does not say what happens to a quake with no flare in the window.
-  - The scorer applies neither reading. Its "flare-first" check only requires a prior density crossing (`odin_score.py` lines 184–188) and never reads the flare column, so the published 2/10 was scored without a flare gate.
+  - The scorer applies neither reading. Its docstring applies flare-first "to the charging event" (`odin_score.py` lines 8–11), and its check only requires a prior density crossing (lines 184–188). It parses the flare column (line 144) and prints it as a "Flare leg, for the record" (lines 381–394), but the hit decision does not use it. So the published 2/10 was scored without a flare gate.
   - B3 fixes the column's scale and scores both readings.
 
 ### 3.2 Coronal mass ejections
