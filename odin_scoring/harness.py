@@ -184,8 +184,15 @@ def score_period(refs, period, windows, label, gains=None):
                    "events": [{"id": ref.events[i]["id"],
                                "time": ref.events[i]["time"].isoformat(),
                                "mag": ref.events[i]["mag"],
+                               "place": ref.events[i].get("place"),
                                "status": ref.events[i]["status"],
-                               "in_alarm": bool(a)} for i, a in zip(idx, inal)],
+                               "mainshock": bool(ref.main[i]),
+                               "in_alarm": bool(a),
+                               "alarm_readings": [
+                                   {"issue": w.issue.isoformat(), "density": w.density,
+                                    "lag_min": round(w.lag_minutes, 2)}
+                                   for w in zw if w.start <= ref.events[i]["time"] <= w.end][:5]}
+                              for i, a in zip(idx, inal)],
                    "false_alarm_episodes": _false_alarms(zw, times),
                    "refs": {}}
             for rname, key in PAIRS[tset]:
