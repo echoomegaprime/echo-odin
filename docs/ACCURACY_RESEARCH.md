@@ -36,7 +36,7 @@ Sources are numbered `[R#]` and listed with a DOI or URL at the end. Numbers mar
    - The ACE-density variant: 2 observed against about 5.5 expected.
    - The only live-ledger "hit" is an M1.6 at The Geysers. An M1.6+ event falls within 500 km of the California target in about 68% of all 2-hour windows (computed here). That hit rests on a single one-tick density reading of about 114 between ticks of 1.09 and 0.83.
 4. **Most of the model's physical mechanism conflicts with established physics** (section 6). Three examples:
-   - The 42-day "capacitor" would need ground about 10^15 times more insulating than real crust.
+   - The 42-day "capacitor" would need σ ≈ 2.4×10⁻¹⁷ S/m. That is about 4×10¹⁰ times more insulating than very dry crystalline rock (1e-6 S/m) and about 4×10¹⁴ times more than average crust (0.01 S/m) (section 4.5, computed here).
    - The lag is keyed to the wrong solar-wind variable.
    - The electromagnetic stresses involved are about 8 to 9 orders of magnitude below tidal stresses, and tidal stresses themselves only nudge earthquake rates by small amounts [R26–R28].
 
@@ -46,9 +46,11 @@ Sources are numbered `[R#]` and listed with a DOI or URL at the end. Numbers mar
 2. **The target must be fixed in advance.** That means a magnitude at or above catalogue completeness, a region, and a time window. Moving targets ("any magnitude, 500 km") guarantee hits.
 3. **The forecast must be probabilistic and prospective,** and it must beat ETAS, not just a random-days Poisson null, under CSEP-style scoring [R37–R39].
 4. **Enough independent events must be tested.**
-   - Suppose the alarm covers 5% of space-time and catches 20% of target events. Showing that this is better than chance at p < 0.01 then takes at least 16 declustered target events (binomial test, computed here).
-   - For California-target M5+ alone (about 4.8 per year), that is about 3–4 years of live testing.
-   - Using M5+ across the five zones, or M4+ in California, the same test runs in months.
+   - Suppose the alarm covers 5% of space-time and catches 20% of target events. Test it with a one-sided exact binomial test against the 5% alarm fraction (computed here):
+     - An observed 20% catch first reaches p < 0.01 at **25** declustered target events (5 of 25 hits, p ≈ 0.007). At 16 events, a 20% catch is 3 hits, with p ≈ 0.043.
+     - 25 is the bare minimum. For an 80% chance of reaching p < 0.01 when the true catch rate is 20%, about **50** events are needed. Power stays at 0.8 or above from 50 events up.
+   - For California-target M5+ alone (48 in ten years, about 4.8 per year; section 5.1), that is about 5 years of live testing for 25 events and about 10 years for 50.
+   - Using M5+ across the five zones (about 100 per year) or M4+ in California (about 36 per year), 25 events take about 3 or 8 months, and 50 events about 6 or 16 months. These rates come from the section 5.1 table, which is not declustered. Declustering lowers them, so the real times are longer.
 
 The realistic and honest goal is to **demonstrate any statistically significant information gain over ETAS** in a prospective, pre-registered test. That number, not a percentage, should go on the scoreboard.
 
@@ -56,7 +58,7 @@ The realistic and honest goal is to **demonstrate any statistically significant 
 
 1. **The 42-day charge "capacitor" is Debunked.**
    - Free charge in rock relaxes in τ = ε/σ: about 9 ns at 0.01 S/m, and under 0.1 ms even for very dry crust.
-   - Holding charge for 42 days needs σ ≈ 2×10⁻¹⁷ S/m, which is insulator territory.
+   - Holding charge for 42 days needs σ ≈ 2.4×10⁻¹⁷ S/m, which is insulator territory.
    - What can persist for weeks in the crust is pore pressure. That is a hydrological mechanism, not an electrical one [R24, R25].
 2. **lag = 1450/density is Debunked as physics.**
    - The solar-wind delay from L1 to Earth is set by speed: about 1.5 million km ÷ v, or 31–83 minutes for 800–300 km/s [R2].
@@ -117,7 +119,7 @@ The realistic and honest goal is to **demonstrate any statistically significant 
 | density threshold 10 | same function, line 45 (`if solar_density < 10`); `odin_score.py` line 56 (`MAX_LAG_MIN = 1450/10 = 145`) | Below 10 the zone is "dissipating" and its load is forced to 0.0. |
 | ground absorption (impedance) | `ground_absorption(telluric, conductivity, telluric_ref=100.0, conductivity_ref=0.01)`, lines 161–172 | (E/100 mV/km)·(σ/0.01 S/m). None when either input is missing. |
 | ground-adjusted lag | `ground_adjusted_lag`, lines 175–189 | lag/(1+absorption). |
-| ground verdict step | `verdict_codes`, lines 96–120; `ground_adjusted_verdict`, lines 192–208 | absorption ≥ 1.0 moves the verdict up one step; < 0.25 moves it down one step. |
+| ground verdict step | `verdict_codes`, lines 96–120; `ground_adjusted_verdict`, lines 192–208 | absorption ≥ 1.0 moves the verdict up one step; < 0.25 moves it down one step. **Direct clamp:** an upgrade that would give Direct is set back to Grid unless the geometric verdict is already Direct (lines 118–119). So ground can upgrade Ghost to Grid but never Grid to Direct: a zone at 5° with absorption 2.0 stays Grid. The `ground_adjusted_verdict` docstring (line 195) still says "Grid -> Direct"; the code does not do that. |
 | 42-day hold | `capacitor_hold_days(..., max_hold_days=42.0)`, lines 220–232 | min(42, 42·0.01/σ) days. None without conductivity. |
 | discharge window | `capacitor_discharge_window`, lines 235–244 | (lag, lag + hold·1440) minutes. |
 | 0.8 cliff | `wet_release_mode(saturation, release_threshold=0.8)`, lines 272–285 | "full" at or above 0.8, otherwise "leak". |
@@ -127,7 +129,7 @@ The realistic and honest goal is to **demonstrate any statistically significant 
 | flare units | `flare_charge_units(peak_flux, m1_flux=1e-6)`, lines 339–348 | flux / 1e-6. The docstring says "M1.0 = 1.0, X1.1 = 11.0". |
 | zone load | `predict_zone_release`, lines 351–418 | charge · ground_share · (1+absorption). The saturation does not enter the load, lag or window. |
 | release direction (axes) | `evaluate_extended_grid_deviation` (Odin −120.5), `axis_verdicts` (Thor +29.5), lines 50–158 | Direct ≤ 1.2°, Grid ≤ 10°, Ghost beyond. |
-| scoring | `odin_score.py` lines 54–56 (`TOLERANCE_MIN=60`, `MIN_MAG=5.0`) | Hit = M5+ within lag ± 60 min of a crossing, flare-first. |
+| scoring | `odin_score.py` lines 54–56 (`TOLERANCE_MIN=60`, `MIN_MAG=5.0`) | Hit = M5+ within lag ± 60 min of a crossing. The scorer's "flare-first" check (lines 184–188) only requires a prior density crossing. It never reads the dataset's flare column (section 3.1). |
 | unscored: temperature | none | No temperature input exists anywhere. |
 
 Three code facts that matter for accuracy:
@@ -158,7 +160,15 @@ Three code facts that matter for accuracy:
   - The live feed (`odin_feeds.py` line 183) uses the correct NOAA scale (`C: 1e-6, M: 1e-5`). The code docstring and the hand-logged dataset do not. Because load is linear in flux, relative loads are unaffected.
   - Every statement that says "M-class" or "X-class" in the dataset and in `THEORY.md` refers to NOAA C-class and M-class events.
   - Rows without a flux value cannot be checked from the table alone. Some dataset rows (for example 12-01 05:23Z) have no GOES-19 counterpart, which may reflect a different primary satellite or time convention.
-- **The flare-first gate is not selective (Established, computed here).** GOES-19 logged 13 flares of C1.0 or above on 2026-12-02 alone [R4]. Under the dataset's scale every one of them counts as an "M-class" flare. A flare-first condition is therefore satisfied almost continuously and filters nothing.
+- **Whether the flare-first gate is selective is not established (Unverified, computed here).**
+  - On an active day it filters almost nothing. GOES-19 logged 13 flares of C1.0 or above on 2026-12-02 alone [R4], and under the dataset's scale every one of them counts as an "M-class" flare.
+  - The dataset's own quake windows point the other way. For 6 of the 10 scored quakes (21–27 Nov), the quake table records no prior "M+" flare within 7 days: `n/a (C5.4–C6.5 max 7d)` in `odin-data-2026-12-03.md` lines 185–190. Both current hits, the 26 Nov NZ M5.2 and M5.0 (lines 187–188), are among them.
+  - The scale of that column is unconfirmed. It has no flux values. The dataset's flare list (its section 1) starts on 2026-11-27 and has no entry for the 11-28 "M3.9" that the quake table cites.
+    - If the column uses the dataset's scale (one class high), those six windows had no NOAA C1+ flare. A gate that requires a prior flare would then remove all six, including both hits.
+    - If it uses the NOAA scale, "C6.5" is a dataset "M6.5", and the gate passes all ten.
+  - The rule is also ambiguous. The dataset states it as "a quake before its flare does not count" (line 208), which does not say what happens to a quake with no flare in the window.
+  - The scorer applies neither reading. Its "flare-first" check only requires a prior density crossing (`odin_score.py` lines 184–188) and never reads the flare column, so the published 2/10 was scored without a flare gate.
+  - B3 fixes the column's scale and scores both readings.
 
 ### 3.2 Coronal mass ejections
 
@@ -272,9 +282,9 @@ Bob asked for real numbers here. They are:
 | 1e-2 S/m (100 Ω·m) | wet sediments, average crust | ~9 nanoseconds |
 | 1e-4 S/m (10 kΩ·m) | dry, resistive rock | ~0.9 microseconds |
 | 1e-6 S/m (1 MΩ·m) | very dry crystalline rock | ~90 microseconds |
-| **2×10⁻¹⁷ S/m** | **what a 42-day hold would require** | **42 days** |
+| **≈2.4×10⁻¹⁷ S/m** | **what a 42-day hold would require** | **42 days** |
 
-- **Verdict.** A 42-day hold needs ground about 10^15 times more insulating than the driest crust. There is no bulk ground capacitor that stores solar charge for weeks. **Grade: Debunked as a charge-storage mechanism.**
+- **Verdict.** A 42-day hold needs σ = ε/τ = (10 × 8.854×10⁻¹² F/m) ÷ (42 × 86,400 s) ≈ 2.4×10⁻¹⁷ S/m (computed here). That is about 4×10¹⁰ times more insulating than very dry crystalline rock (1e-6 S/m) and about 4×10¹⁴ times more than average crust (0.01 S/m). There is no bulk ground capacitor that stores solar charge for weeks. **Grade: Debunked as a charge-storage mechanism.**
 - **What can persist for weeks to months** is fluid pressure diffusing through rock (section 5.4). That is a mechanical and hydrological memory, testable with real rainfall data.
 - **Energy, for scale (computed here).**
   - Ohmic dissipation σE² at quiet levels (3 mV/km, 0.01 S/m) is about 1e-13 W/m³.
@@ -391,7 +401,7 @@ Even taken at face value, the strongest positive claim (Marchitelli) describes a
 | # | Finding | Grade | Sources | Knob | Proposed change (backtest first) | Backtest |
 |---|---|---|---|---|---|---|
 | F1 | Flare fluxes in the dataset and code are labelled one GOES class too high; the live feed is correct | Established | [R1, R4] | flare units `m1_flux=1e-6` | Set `m1_flux=1e-5` (NOAA M1.0) or rename the unit to "C1 units". Relabel the dataset classes. | B3 |
-| F2 | Flare radiation has no propagation delay and acts on the sunlit D-layer. C-class flares occur many times a day, so flare-first is non-selective. | Established | [R1, R4] | flare-first gate | Test the gate on and off. Drop it if it adds no information. | B3 |
+| F2 | Flare radiation has no propagation delay and acts on the sunlit D-layer. Whether flare-first is selective is open. On 12-02 it passes nearly every window. But the quake table shows no prior "M+" flare for 6 of the 10 November quakes, both hits included, and that column's scale is unconfirmed (section 3.1). | Physics Established; selectivity Unverified | [R1, R4]; dataset | flare-first gate | Fix the column's scale, then test the gate on and off under both readings of the rule. Drop it if it adds no information. | B3 |
 | F3 | L1-to-Earth delay is ~1.5e6 km ÷ v (31–83 min), not 1450/density | Established | [R2, R9] | lag = 1450/density | Replace with L1 propagation using the active spacecraft's speed. Any extra "ground lag" becomes a separate, fitted parameter. | B4 |
 | F4 | Geomagnetic driving is controlled by southward field and speed (Newell coupling), not density | Established | [R9, R10] | density threshold 10 | Replace the density trigger with a driver (Newell dΦ/dt, Kp, local dB/dt, SWPC E-field). Keep density ≥ 10 as one comparison arm. | B5 |
 | F5 | SWPC designates one active spacecraft. Single-minute spikes created most historical "hits". | Established | [R2]; internal backtest | density input | Use the active-spacecraft series only. Require a sustained exceedance (e.g. 15-min median). | B2 |
@@ -399,7 +409,7 @@ Even taken at face value, the strongest positive claim (Marchitelli) describes a
 | F7 | `telluric_ref` 100 mV/km is 30–100× the measured quiet value (1–6 mV/km) | Established | [R3]; computed here | ground absorption refs | Feed the SWPC 3D EMTF E-field at the zone grid point. Use J = σE with a measured climatology as the reference. | B6 |
 | F8 | Real MT impedance exists for CONUS only (California, Midland). The offshore zones have none from these products. | Established | [R3, R8, R17] | conductivity input | Use USMTArray/SWPC for the two CONUS zones. Mark the ground knob "not testable" for the three offshore zones. | B6 |
 | F9 | Induction samples 16–160 km. 0–3 cm soil moisture cannot affect it. | Established | [R16]; computed here | saturation (electrical path) | Remove soil moisture from every electrical pathway | B7 |
-| F10 | Free charge relaxes in ns–µs (τ = ε/σ). A 42-day hold needs σ ≈ 2e-17 S/m. | Debunked (as charge storage) | physics; [R16, R21] | 42-day hold | Retire the "stored charge" interpretation. A weeks-long memory, if kept, becomes a pore-pressure diffusion kernel with explicit D and r. | B7 |
+| F10 | Free charge relaxes in ns–µs (τ = ε/σ). A 42-day hold needs σ ≈ 2.4e-17 S/m. | Debunked (as charge storage) | physics; [R16, R21] | 42-day hold | Retire the "stored charge" interpretation. A weeks-long memory, if kept, becomes a pore-pressure diffusion kernel with explicit D and r. | B7 |
 | F11 | Rainfall triggering is real at specific sites, with lags of days to months through cumulative infiltration | Supported | [R24, R25, R36] | 0.8 cliff, leak | Replace the 0–3 cm cliff with cumulative precipitation convolved with a diffusion kernel. Test against ETAS. | B7 |
 | F12 | Saturation only labels the output; load, lag and window ignore it, and the scorer never uses it | Established (code fact) | `odin_scpm.py` 351–418 | saturation-gated release | Either make it a scored term (via F11) or stop presenting it as a release prediction | B7 |
 | F13 | At density < 10 the leak path is never reached and the model emits nothing | Established (code fact) | `odin_scpm.py` 369–387 | sub-threshold behaviour | Emit a probability every tick, including when dissipating | B8 |
@@ -481,7 +491,7 @@ The "~M3.0" is one of these. The Nevada event is the stronger candidate.
 - Getting closer than that would require:
   1. **A causal precursor.** It would have to be a measurable signal tied to the earthquake source, which no space-weather observable has been shown to be.
   2. **Target discipline.** A fixed Mc, a fixed region and a fixed window.
-  3. **Statistical power.** At least ~16 declustered target events for a modest effect (alarm fraction 5%, hit fraction 20%, p < 0.01; computed here). Large effects need fewer, small effects many more.
+  3. **Statistical power.** For a modest effect (alarm fraction 5%, hit fraction 20%, p < 0.01): at least 25 declustered target events before an observed 20% catch can be significant, and about 50 for an 80% chance of significance (exact binomial; computed here). Large effects need fewer, small effects many more.
   4. **Beating clustering.** Any signal must add information beyond what ETAS already explains.
 
 ---
@@ -540,8 +550,11 @@ Change: `m1_flux` 1e-6 → 1e-5 (or rename the unit), relabel dataset classes, a
 
 **B3:**
 
-- **Stage 1.** Show that relative loads are unchanged (pure rescale) and that every relabelled class matches NCEI [R4].
-- **Stage 2.** Score the live ledger with the gate on and off.
+- **Stage 1.** Show that relative loads are unchanged (pure rescale) and that every relabelled class matches NCEI [R4]. Also fix the scale of the quake table's flare column from NCEI GOES data for 2026-11-14 to 2026-11-29 (7 days before the earliest scored quake through the last).
+- **Stage 2.** Add a real flare gate to the scorer; today's "flare-first" check only tests for a prior density crossing (section 3.1).
+  - Score Jason's 10 quakes and the live ledger with the gate off and on.
+  - Score the gate under both readings of the dataset rule: strict (a prior flare must exist in the window) and lenient (only a flare after the quake disqualifies it).
+  - Report how many quakes and hits each reading removes. If the column is on the dataset's scale, the strict reading removes 6 of the 10 quakes, including both current hits.
 - **Success criterion.** Keep the gate only if gate-on beats gate-off with p < 0.05 on the information-gain test. Otherwise drop it.
 
 ### P4. Speed-based L1 delay
@@ -573,7 +586,7 @@ Change: feed the SWPC 3D EMTF E-field and USMTArray-derived conductivity, replac
 **B6:**
 
 - **Stage 1.** Not possible: the dataset has no ground readings. Record "untestable on Jason's dataset".
-- **Stage 2.** Prospectively archive the SWPC 3D grid value at each CONUS zone every 5 minutes, then score the ground-adjusted lag and verdict against the unadjusted ones.
+- **Stage 2.** Prospectively archive the SWPC 3D grid value at each CONUS zone every 5 minutes, then score the ground-adjusted lag and verdict against the unadjusted ones. Score the adjusted verdict the code emits (`verdict_codes`, including the Direct clamp in section 2), not a re-derived one-step rule.
 - **Success criterion.** Information gain over P4/P5 at p < 0.05. The offshore zones are excluded and reported as "no data".
 
 ### P7. Replace the capacitor and cliff with a hydrological term
