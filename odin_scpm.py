@@ -159,12 +159,16 @@ def axis_verdicts(longitude, absorption=None,
 # Theory in his words: ground affects absorption and effect.
 
 def ground_absorption(telluric_mV_per_km, conductivity_S_per_m,
-                      telluric_ref=100.0, conductivity_ref=0.01):
+                      telluric_ref=1.5, conductivity_ref=0.01):
     """Dimensionless absorption score from the two ground inputs.
 
     telluric_mV_per_km: earth-current strength at the nearest station.
     conductivity_S_per_m: ground conductivity under the target.
     Refs are quiet-day typical values; score 1.0 = typical ground.
+    telluric_ref 1.5 mV/km is the measured CONUS median of the SWPC
+    Empirical EMTF 3D geoelectric field on quiet days (1.83 and 1.11
+    mV/km, 2026-12-08/09); it was 100 mV/km, 30-100x the measured
+    quiet range of 1-6 mV/km (finding F7, docs/ACCURACY_RESEARCH.md).
     Higher score = ground absorbs more charge.
     """
     if telluric_mV_per_km is None or conductivity_S_per_m is None:
