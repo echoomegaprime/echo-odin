@@ -158,7 +158,7 @@ Three code facts that matter for accuracy:
   - The live feed (`odin_feeds.py` line 183) uses the correct NOAA scale (`C: 1e-6, M: 1e-5`). The code docstring and the hand-logged dataset do not. Because load is linear in flux, relative loads are unaffected.
   - Every statement that says "M-class" or "X-class" in the dataset and in `THEORY.md` refers to NOAA C-class and M-class events.
   - Rows without a flux value cannot be checked from the table alone. Some dataset rows (for example 12-01 05:23Z) have no GOES-19 counterpart, which may reflect a different primary satellite or time convention.
-- **The flare-first gate is not selective (Established, computed here).** GOES-19 logged 12 flares of C1.0 or above on 2026-12-02 alone [R4]. Under the dataset's scale every one of them counts as an "M-class" flare. A flare-first condition is therefore satisfied almost continuously and filters nothing.
+- **The flare-first gate is not selective (Established, computed here).** GOES-19 logged 13 flares of C1.0 or above on 2026-12-02 alone [R4]. Under the dataset's scale every one of them counts as an "M-class" flare. A flare-first condition is therefore satisfied almost continuously and filters nothing.
 
 ### 3.2 Coronal mass ejections
 
