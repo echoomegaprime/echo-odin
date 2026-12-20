@@ -1,0 +1,8 @@
+[Unit]
+Description=Refresh ODINTHOR solar observations
+[Timer]
+OnActiveSec=5s
+OnUnitActiveSec=120s
+AccuracySec=3s
+[Install]
+WantedBy=timers.target

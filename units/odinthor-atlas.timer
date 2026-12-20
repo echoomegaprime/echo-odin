@@ -1,0 +1,8 @@
+[Unit]
+Description=ODINTHOR observation refresh by source cadence
+[Timer]
+OnActiveSec=4s
+OnUnitActiveSec=60s
+AccuracySec=2s
+[Install]
+WantedBy=timers.target

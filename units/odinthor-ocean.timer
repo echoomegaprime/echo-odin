@@ -1,0 +1,8 @@
+[Unit]
+Description=odinthor-ocean
+[Timer]
+OnActiveSec=2s
+OnUnitInactiveSec=10min
+AccuracySec=1s
+[Install]
+WantedBy=timers.target

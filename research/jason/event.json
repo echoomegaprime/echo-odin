@@ -1,0 +1,67 @@
+{
+  "auto_imf": {
+    "entries": [
+      {
+        "status": "prediction",
+        "kind": "auto-imf",
+        "estimate": true,
+        "spike_time_utc": "2026-12-17T03:01:00Z",
+        "score": 5.66,
+        "density": 3.6,
+        "speed_km_s": 400.8,
+        "arrival_utc": "2026-12-17T04:03:22.514970Z",
+        "subsolar_lon": 119.2,
+        "flagged": [
+          {
+            "zone": "Mayon",
+            "lat": 13.25,
+            "lon": 123.5,
+            "lon_offset_deg": 4.3,
+            "closest_pole": "Devil's Sea",
+            "pole_bearing_deg": 45,
+            "saturation": 0.347,
+            "release_mode": "leak"
+          },
+          {
+            "zone": "Japan Izu/Bonin",
+            "lat": 30.5,
+            "lon": 140.5,
+            "lon_offset_deg": 21.3,
+            "closest_pole": "Devil's Sea",
+            "pole_bearing_deg": 197,
+            "saturation": null,
+            "release_mode": "unknown"
+          }
+        ],
+        "window_start_utc": "2026-12-17T04:03:22.514970Z",
+        "window_end_utc": "2026-12-18T04:03:22.514970Z",
+        "magnitude_floor": 5,
+        "logged_at_utc": "2026-12-17T03:50:00Z",
+        "outcome": null,
+        "prediction_hash": "d9bff5ddc1e49e06"
+      }
+    ]
+  },
+  "effects_ledger": [
+    {
+      "inputs": {
+        "flare_peak_flux": 9.70520432019839e-06,
+        "flare_peak_class": "C9.7",
+        "flare_begin_utc": "2026-12-12T00:08Z",
+        "flare_peak_utc": "2026-12-12T00:35Z",
+        "density_peak": null,
+        "density_duration_min": null,
+        "shock_velocity_kms": 1161,
+        "type_ii_present": true,
+        "radio_begin_utc": "2026-12-12T00:35Z",
+        "kp_peak": 2,
+        "saturation_note": null,
+        "xray_fluence_j_m2": null,
+        "density_exposure_p_min_cm3": null,
+        "solar_wind_speed_kms": 451.6,
+        "imf_bt_nt": null,
+        "imf_bz_nt": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,754 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>ODINTHOR · Watch desk</title>
+<style>*{box-sizing:border-box}body{color:#c5d6e6;background:#050e18;font:15px/1.5 system-ui;margin:0 auto;padding:22px;max-width:1200px}nav{display:flex;gap:18px;flex-wrap:wrap;align-items:center}a,summary{color:#79e4db;cursor:pointer}a{text-decoration:none}h1{font-size:clamp(26px,4vw,44px);margin:22px 0 0;color:white}h2{font-size:18px;margin:0 0 8px;color:white}main{align-items:start;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,410px),1fr));gap:14px;margin-top:18px}article{background:#0b1a2b;padding:18px;border-radius:14px;border:1px solid #203b52;min-width:0}small{color:#93b3cc}p{margin:7px 0}strong{color:#ffc578}input{background:#061321;border:1px solid #38617a;color:white;padding:10px;border-radius:6px;width:100%;margin:8px 0}.rows{max-height:340px;overflow:auto;overflow-wrap:anywhere}section,details{border-top:1px solid #234058;padding:10px 0}b{color:#effaff}summary{padding:4px}#time{margin-left:auto;font:13px monospace}</style>
+<div style="text-align:right"><span id=time></span></div>
+<style>#jump{box-sizing:border-box;position:fixed;inset:0 0 auto;z-index:2000;height:36px;background:#06111df7;border-bottom:1px solid #234154;display:flex;justify-content:center;align-items:center;gap:clamp(8px,2vw,26px);font:600 clamp(11px,2.8vw,13px) system-ui;color:white;white-space:nowrap}#jump b{letter-spacing:1px}#jump a{color:#9be2df;text-decoration:none;padding:7px 0}#jump a:hover,#jump a[aria-current]{color:#ffcf85;border-bottom:2px solid}</style>
+<nav id=jump aria-label="ODINTHOR"><b>ODIN<span style="color:#ffc578">THOR</span></b><a target="_top" href="/">Home</a><a target="_top" href="/globe/">Earth</a><a target="_top" href="/globe/solar/">Solar system</a><a target="_top" href="/globe/watch/">Watch</a></nav><script>(()=>{const j=document.querySelector('#jump');if(location.search.includes('embed=1')&&self!==top){j.remove();return}for(let a of j.querySelectorAll('a'))if(a.pathname===location.pathname)a.setAttribute('aria-current','page')})()</script><style>body{padding-top:50px!important}</style><h1>Hazard &amp; spacecraft watch</h1>
+<p>Check local emergency services and official alerts. This dashboard can be delayed or incomplete. Optional notices work only while this page is open.</p>
+<div style="padding:14px 0;border-top:1px solid #34516a"><b id=pulse>Checking feeds…</b><br><small>ODINTHOR verifies each signed receipt. A delayed feed, expiry or missing bulletin never means all clear. Updates appear while this page is open. Earthquakes are reported after detection.</small></div><style>
+#protect{scroll-margin-top:52px;background:linear-gradient(125deg,#102b38,#071623 75%);border:1px solid #336477;border-radius:16px;padding:14px 18px;margin:16px 0;overflow-wrap:anywhere}
+#protect summary{font-weight:650}#protect>summary{font-size:19px}
+#protect button,#protect .action{border:1px solid #457482;background:#102e3f;color:#affff0;padding:9px 13px;border-radius:8px;cursor:pointer;font:inherit;display:inline-block;margin:4px 5px 4px 0}
+#protect button:hover,#protect .action:hover{background:#1c4957}
+#protect .primary{background:#83ecda;color:#09212b;font-weight:700}
+#protect .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,305px),1fr));gap:12px}
+#protect .coords{display:flex;gap:9px;flex-wrap:wrap}#protect label{min-width:0;flex:1 1 100px}
+#protect input[type=checkbox]{width:auto;accent-color:#83ecda}
+#protect .place{border-left:3px solid #5594af;background:#06152288;padding:13px;margin:10px 0;border-radius:6px}
+#protect .urgent{border-left:3px solid #ffac69;padding:9px;background:#382522}
+#protect small{display:block;color:#aec7d8}#protect .tip{color:#ffd399}
+#protect :focus-visible{outline:3px solid #fff}
+</style>
+<details open id="protect"><summary>My safety desk · US locations</summary>
+<p>Keep official phone alerts enabled. This page can miss or delay notices. It checks saved points while open. Closed-tab alerts require separate enrollment below.</p>
+<div id="locations"></div>
+<details id="newPlace"><summary>＋ Watch a location</summary>
+<form id="placeForm">
+<div class="coords"><label>Place name<input id="placeName" maxlength="36" required autocomplete="off"></label>
+<label>Latitude<input id="north" type="number" min="-90" max="90" step="any" required></label>
+<label>Longitude<input id="east" type="number" min="-180" max="180" step="any" required></label></div>
+<button type="button" id="locate">Use current position</button><small id="accuracy"></small>
+<p><label><input type="checkbox" required> Send these coordinates to the US National Weather Service for point alerts every minute while this page is open. Save on this device until removed.</label></p>
+<button class="primary">Save location</button><span id="placeStatus" role="status"></span>
+</form></details>
+<div class="grid">
+<div>
+<details><summary>Browser notices &amp; spoken alerts</summary>
+<p>Current and new Severe or Extreme NWS notices at your points only. Browser suspension can interrupt delivery. Use Background weather alerts below for closed-tab delivery.</p>
+<button id="enableAlerts">Enable browser notices</button>
+<p><label><input type="checkbox" id="speak"> Speak event and place on this page</label></p>
+<small id="delivery" role="status"></small><small id="activity"></small>
+</details>
+<details id="network"><summary>Background alerts · solar and US weather</summary>
+<p>Optional Web Push for Severe and Extreme NWS notices. Supports compatible browsers even when this tab is closed. Delivery can be delayed or blocked by device settings. Keep official phone alerts on.</p>
+<label>Watch point<select id="pushPoint" style="width:100%;padding:10px;color:#def;background:#092238"></select></label>
+<p><label><input type="checkbox" id="pushConsent"> Save this point and my browser subscription on ODINTHOR for up to 30 days. Check the point with NWS and send notifications through my browser provider, including a setup message.</label></p>
+<p><label><input type="checkbox" id="solarConsent"> Also send solar alerts for all reported flare classes, NASA Earth arrival estimates and NOAA geomagnetic alerts. Messages may be frequent. Estimates can change.</label></p>
+<button id="joinPush">Enable background alerts</button><button id="stopPush">Stop &amp; erase</button>
+<small id="pushState" role="status"></small>
+<p>Open the setup notification within ten minutes to confirm. Stop before removing this place or clearing browser storage. No SMS or phone calls.</p>
+</details>
+<details id="circle"><summary>Private check-in group</summary>
+<p>Use a separate code for each trusted group. Anyone with the code can read and post. Names are self-reported. Status updates expire after 24 hours. This page checks for updates while open. No location is included.</p>
+<button id="makeRoom">Create group</button><button id="copyRoom">Copy invite code</button>
+<label>Private invite code<input type="password" autocomplete="off" id="roomCode" maxlength="43"></label>
+<button id="enterRoom">Join group</button><button id="exitRoom">Erase my update &amp; leave</button>
+<label>Your display name<input id="member" maxlength="28" autocomplete="off"></label>
+<button id="well">Share “I’m safe”</button><button id="contact">Share “Check on me”</button><button id="received">Share “Message received”</button>
+<small id="roomState" role="status"></small><div id="members"></div>
+</details>
+<details><summary>Family check-in &amp; offline plan</summary>
+<label>Meeting place or family plan<input id="meeting" maxlength="180" autocomplete="off"></label>
+<button id="savePlan">Save plan locally</button><button id="clearPlan">Erase plan</button>
+<small id="planState" role="status"></small>
+<p>Choose a contact and confirm delivery in your messaging app. These drafts omit your location and plan.</p>
+<a class="action" id="safe">I’m safe</a><a class="action" id="help">Request a check-in</a>
+<p id="offlineState"></p>
+</details></div>
+<div>
+<details><summary>Evacuation, shelters &amp; road closures</summary>
+<button id="findShelters">Check FEMA open shelters</button><div id="shelters" role="status"></div>
+<small>US directory only. Distances are straight lines. Confirm availability and safe routes with local authorities.</small>
+<p><a href="https://www.fema.gov/mobile-app">FEMA app · emergency shelters and alerts ↗</a></p>
+<p><a href="https://www.redcross.org/get-help/disaster-relief-and-recovery-services/find-an-open-shelter.html">Red Cross open shelters ↗</a></p>
+<p><a href="https://drivetexas.org/">DriveTexas conditions ↗</a> · <a href="https://www.fhwa.dot.gov/trafficinfo/">US state traffic resources ↗</a></p>
+<p><a href="https://www.tsunami.gov/">NOAA tsunami bulletins ↗</a> · <a href="https://www.weather.gov/safety/tsunami">Tsunami preparedness ↗</a></p>
+<small>Follow local evacuation orders. Road links are external. Check current closures before travel.</small>
+</details>
+<details><summary>Earthquakes &amp; overlapping hazards</summary>
+<p>Below each place, check detected USGS earthquakes within 300 km and concurrent NWS hazard types. Distance alone cannot establish shaking or tsunami danger. Overlap does not establish causation.</p>
+<a href="https://www.usgs.gov/programs/earthquake-hazards/be-shakealertr-safe" id="officialEEW">Set up official phone alerts in California, Oregon or Washington ↗</a>
+<p>ODIN THOR does not deliver ShakeAlert warnings. The USGS reports here describe earthquakes already detected. Research forecasts cannot trigger notifications.</p>
+</details>
+<details><summary>Feed timing &amp; research audit</summary><div id="timings"></div>
+<a href="#challenger">Bell comparison ↓</a> · <a href="#experiment">Signed forward trial ↓</a> · <a href="#lab">Model comparisons ↓</a>
+</details></div></div></details>
+<details id="worldDesk" style="background:#0b1e2c;border:1px solid #335365;border-radius:12px;padding:14px">
+<summary>Global disasters · GDACS orange and red reports</summary>
+<p>International impact reports issued or revised within seven days. These can include past events. Check your local emergency authority for current instructions.</p>
+<a href="https://www.gdacs.org/">GDACS map ↗</a>
+<input type="search" id="worldQuery" placeholder="Filter by country or hazard" aria-label="Filter global reports">
+<div id="globalData" class="rows"></div>
+</details>
+<script>
+(()=>{
+const desk=document.getElementById('worldDesk'),out=document.getElementById('globalData'),field=document.getElementById('worldQuery')
+let data=[],checked=0,pending=false
+function draw(){
+ out.replaceChildren()
+ if(!navigator.onLine||Date.now()-checked>600000){out.textContent=pending?'Checking GDACS…':'Unavailable · open GDACS for current reports';return}
+ const rows=data.filter(v=>Date.now()-v.t<604800000&&v.name.toLowerCase().includes(field.value.trim().toLowerCase()))
+ const status=document.createElement('small')
+ status.textContent=rows.length+' matching reports · checked '+new Date(checked).toLocaleTimeString()
+ out.append(status)
+ for(const v of rows){
+ const e=document.createElement('section'),a=document.createElement('a')
+ a.href=v.url;a.textContent=v.level+' · '+v.name+' ↗'
+ e.append(a,document.createElement('br'),new Date(v.t).toISOString().slice(0,16).replace('T',' ')+' UTC · updated')
+ out.append(e)
+ }
+}
+async function load(){
+ if(!desk.open||pending||Date.now()-checked<300000)return
+ pending=true;draw()
+ try{
+ const r=await fetch('https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?alertlevel=Orange%3BRed',{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(18000)})
+ if(!r.ok)throw Error()
+ const d=await r.json(),m=new Map()
+ for(const f of d.features){
+ const p=f.properties,t=Date.parse(p.datemodified.replace(/Z$/,'')+'Z'),key=p.eventtype+'-'+p.eventid
+ if(!Number.isFinite(t)||t>Date.now()+90000||!['Red','Orange'].includes(p.alertlevel)||!p.url?.report?.startsWith('https://www.gdacs.org/')||m.get(key)?.t>=t)continue
+ m.set(key,{name:p.name+' · '+p.country,t,level:p.alertlevel,url:p.url.report})
+ }
+ data=[...m.values()].sort((a,b)=>b.t-a.t);checked=Date.now()
+ }catch{checked=0}finally{pending=false;draw()}
+}
+desk.ontoggle=load;field.oninput=draw;setInterval(()=>{if(desk.open){draw();load()}},60000);addEventListener('offline',()=>{checked=0;draw()});addEventListener('online',load)
+})()
+</script>
+<style>#challenger{scroll-margin-top:48px}#challenger summary{cursor:pointer;color:#9feadf;font-weight:bold}#pairedResults table{border-collapse:collapse;font:13px/1.5 system-ui;font-variant-numeric:tabular-nums;width:100%}#pairedResults :is(td,th){padding:8px;text-align:right;border-bottom:1px solid #264554}#pairedResults :is(td,th):first-child{text-align:left;white-space:nowrap;color:#a9f0e7}#pairedResults th{color:#adc6db}</style>
+<details id="challenger" open style="background:#0a1b29;border:1px solid #335365;border-radius:12px;padding:14px;margin:12px 0">
+<summary>Jason Bell · Paired earthquake forecast trial</summary>
+<p>Five zones per hour. Lower Brier scores mean smaller probability errors. Compare combined against original on the same hours. A qualifying public auto-IMF flag doubles the odds in this experiment. This tests one rule, not Jason’s full model. No alerts are issued.</p>
+<div id="pairedResults">Checking trial…</div>
+<a href="/globe/data/challenger.json">Trial data</a> · <a href="https://themostunlikely.github.io/gods-eye-view/data/odin.json">Jason’s source</a>
+</details>
+<script>
+(()=>{
+ const dst=document.querySelector('#pairedResults')
+ const add=(p,k,t)=>{const e=document.createElement(k);e.textContent=t;p.append(e);return e}
+ const num=x=>Number.isFinite(x)?x.toFixed(8):'—'
+ async function refresh(){
+  try{
+   const r=await fetch('/globe/data/challenger.json',{cache:'no-store',signal:AbortSignal.timeout(15000)})
+   if(!r.ok)throw Error()
+   const d=await r.json(),box=document.createElement('div')
+   add(box,'strong',(Date.now()-Date.parse(d.updated_utc)>720000?'Delayed · ':'')+d.updated_utc+' · '+d.pending+' pending')
+   for(const x of d.rows.slice(0,2))add(box,'p',x.result+' · '+x.limits)
+   const wrap=add(box,'div','');wrap.style.overflowX='auto'
+   const table=add(wrap,'table',''),head=table.createTHead().insertRow()
+   for(const h of ['Model','Zone-hours','Brier','Hits','Misses','False flags','Mean lead (min)','Mean probability','Observed rate'])add(head,'th',h)
+   const body=table.createTBody()
+   for(const [k,n] of Object.entries({baseline:'Clustering',original:'ODIN',experimental:'Clustering + Bell',combined:'ODIN + Bell'})){
+    const v=d.models[k],row=body.insertRow()
+    for(const value of [n,v.n,num(v.brier),v.hits,v.misses,v.false,v.mean_lead_minutes?.toFixed(1)??'—',num(v.calibration?.predicted),num(v.calibration?.observed)])add(row,'td',value)
+   }
+   if(d.latest)add(box,'p','Latest frozen hour starts '+d.latest.start+' · '+d.latest.flags.length+' flagged zones. Grades follow after 25 hours. The clustering baseline issues no flags.')
+   dst.replaceChildren(box)
+  }catch{dst.textContent='Trial update unavailable. No score inferred.'}
+ }
+ refresh();setInterval(refresh,300000)
+})()
+</script>
+<details id="experiment" open style="background:#0a1b29;border:1px solid #335365;border-radius:12px;padding:14px;margin:12px 0">
+<summary style="font-size:18px;font-weight:650">Earthquake research · forward test</summary>
+<small>Experimental · no public alerts or all-clear messages. Follow local authorities for safety decisions.</small>
+<p id=trialState>Checking signed forecasts…</p><div id=trialResults></div>
+<details><summary>Latest zone signals and test rules</summary><div id=trialZones></div>
+<p>ODIN-hour-v1 checks five fixed 300 km circles for USGS M5.0+ earthquakes during each UTC hour. A zone-hour counts once even with multiple events. We record a positive signal when current ODIN saturation reaches 0.80. Saturation is not earthquake probability.</p>
+<p>Each hourly forecast is frozen 5–30 minutes before the hour. Missing forecasts stay unscored. The scorer first queries the USGS catalog 24 hours after the window ends. Later catalog revisions can change event details. An unavailable result remains pending.</p>
+<p>We compare five years of local hourly occurrence rates with a clustering baseline conditioned on a local M5+ event during hours −24 to −1. Separate trials double the baseline odds for ODIN saturation ≥0.80, GOES X-ray flux ≥10⁻⁶ W/m², absolute lunar tidal proxy ≥0.75, or the Sun within 3.44° of the horizon. These experimental thresholds and multipliers are uncalibrated. Solar altitude and the lunar proxy use the window midpoint at the zone center.</p>
+<p>Lower average squared error (Brier score) is better. Small differences and rare events can be misleading. False alarms are positive windows without a qualifying event. Lead time runs from issuance to each matched earthquake.</p>
+<a id=trialProof>Signed forecast</a> · <a href="/globe/data/forecast-index.json">Record index</a> · <a href="https://earthquake.usgs.gov/fdsnws/event/1/">USGS catalog</a></details></details>
+<script>
+(()=>{
+const get=id=>document.getElementById(id),base='/globe/data/',date=t=>new Date(t*1000).toISOString().slice(0,16).replace('T',' '),hex=x=>Uint8Array.from(x.match(/../g),c=>parseInt(c,16))
+async function read(f){let r=await fetch(base+f+'.json',{cache:'no-store',signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error();return r.json()}
+async function show(){
+ let s=get('trialState'),res=get('trialResults'),zones=get('trialZones'),proof=get('trialProof')
+ try{
+ let env=await read('trial-signed'),d=JSON.parse(env.message),id='forecast-'+d.latest.start+'-issue',r=await read(id)
+ let key=await crypto.subtle.importKey('raw',hex('fd4b4054cb7f67e97819c0f4f1d40d440179c75a4ed0d7b18201d86d282d58d1'),'Ed25519',false,['verify'])
+ if(!await crypto.subtle.verify('Ed25519',key,hex(env.signature),new TextEncoder().encode(env.message)))throw Error()
+ if(!await crypto.subtle.verify('Ed25519',key,hex(r.signature),new TextEncoder().encode(r.message)))throw Error()
+ let f=JSON.parse(r.message),now=Date.now()/1000
+ if(f.kind!=='issue'||f.start!==d.latest.start||now-d.checked>300||d.checked>now+30)throw Error()
+ proof.href=base+id+'.json'
+ s.textContent=d.issued+' zone-hours issued · '+d.pending+' pending · '+d.scored+' scored · '+d.gaps+' skipped hours'
+ res.replaceChildren();zones.replaceChildren()
+ function line(n,t){let p=document.createElement('p');p.textContent=t;n.append(p)}
+ line(res,(now>=f.start+3600?'Expired · ':'')+'Latest signed window · '+date(f.start)+' – '+date(f.start+3600).slice(11)+' UTC · '+f.rows.filter(x=>x.flag).length+' of 5 positive signals')
+ if(d.audit){
+ line(res,'Latest snapshot age at issue '+d.sourceAge+'s · '+d.overdue+' zone-hours overdue · '+d.late+' scored late')
+ line(res,'USGS recheck 7 days after close · '+d.audit.rechecked+' zone-hours reviewed · '+d.audit.revised+' outcomes changed · '+d.audit.outstanding+' due. Original scores stay fixed.')
+ }
+ if(d.scored){
+ const sensitivity=d.hits+d.misses,alerts=d.hits+d.false
+ line(res,'Miss rate · '+(sensitivity?(100*d.misses/sensitivity).toFixed(1)+'% of '+sensitivity+' positive zone-hours':'no positive outcomes yet'))
+ line(res,'False alarm ratio · '+(alerts?(100*d.false/alerts).toFixed(1)+'% of '+alerts+' flagged zone-hours':'no flags yet'))
+ }
+ if(d.byZone){
+ const details=document.createElement('details'),title=document.createElement('summary')
+ title.textContent='Zone audit · signed outcomes'
+ details.append(title);res.append(details)
+ for(const z of d.byZone)line(details,z.name+' · '+z.n+' scored · '+z.hit+' hits · '+z.miss+' misses · '+z.false+' false alarms · '+z.quiet+' quiet')
+ }
+ if(!d.scored)line(res,'No accuracy estimate yet. First review due '+date(d.first+90000)+' UTC.')
+ else{
+ line(res,d.hits+' hits · '+d.misses+' misses · '+d.false+' false alarms · '+d.quiet+' correct negatives')
+ line(res,'Event coverage '+d.matched+' of '+d.events+' · false alarms per signal '+d.false+' of '+(d.hits+d.false)+' · mean lead '+(d.meanLeadMinutes==null?'unavailable':d.meanLeadMinutes.toFixed(1)+' min'))
+ line(res,'Brier scores · '+Object.entries(d.brier).map(([k,v])=>k+' '+v.toPrecision(5)).join(' · '))}
+ line(zones,'Issued '+date(f.issued)+' UTC · snapshot '+date(Date.parse(f.source)/1000)+' UTC')
+ for(let z of f.rows)line(zones,z.zone+' · saturation '+(100*z.sat).toFixed(1)+'% · '+(z.flag?'positive signal':'below threshold'))
+ }catch{s.textContent='Forecast record unavailable, stale or unverified. No conclusion.';res.replaceChildren();zones.replaceChildren();proof.removeAttribute('href')}
+}
+show();setInterval(show,60000)
+})()
+</script>
+<p><a href="#lab">Research lab · model tests, radar, buoys and aftershock outlooks ↓</a></p><main>
+<article><details open style="border:0;padding:0"><summary style="font-size:18px;font-weight:bold">US · National Weather Service</summary><a href="https://www.weather.gov/">Official warnings ↗</a><input id=filter placeholder="Filter by area or event" aria-label="Filter weather alerts"><label style="display:block;margin:8px 0"><input type="checkbox" id="keepArea" style="width:auto"> Remember this filter on this device</label>
+<small id="filterNote">Text matches only. Check official alerts for your exact location.</small><div id=nws></div></details></article>
+<article><details open style="border:0;padding:0"><summary style="font-size:18px;font-weight:bold">Tsunami bulletins</summary><a href="https://www.tsunami.gov/">Check current status at NOAA ↗</a><p>Last issued bulletin per center. Historical messages do not describe current danger.</p><div id=PHEB></div><div id=PAAQ></div></details></article>
+<article><details open style="border:0;padding:0"><summary style="font-size:18px;font-weight:bold">Hurricanes &amp; typhoons</summary><a href="https://www.nhc.noaa.gov/">NHC ↗</a> · <a href="https://www.metoc.navy.mil/jtwc/jtwc.html">JTWC ↗</a><div id=at></div><div id=ep></div><div id=cp></div><div id=JTWC></div></details></article>
+<article><details open style="border:0;padding:0"><summary style="font-size:18px;font-weight:bold">USGS · Recorded earthquakes</summary><a href="/globe/">View corridors and events ↗</a><p>Past 24 hours · M2.5+ · detections after onset</p><div id=usgs></div></details></article>
+<article><details open style="border:0;padding:0"><summary style="font-size:18px;font-weight:bold">Earth orbit · CelesTrak</summary><small>SGP4 calculation · TEME XYZ in km · elements within 48 hours · no direct telemetry</small><input id=search placeholder="Search name or NORAD number" aria-label="Search satellite"><div id=sat></div></details></article>
+<article><details open style="border:0;padding:0"><summary style="font-size:18px;font-weight:bold">Solar wind monitors · NOAA</summary><small>Hourly ephemeris · GSE XYZ in km · instruments shown when available</small><div id=l1></div></details></article>
+<article><details open style="border:0;padding:0"><summary style="font-size:18px;font-weight:bold">Beyond Earth · JPL Horizons</summary><a href="/globe/solar/?object=-143205">Find Tesla Roadster ↗</a><p>Calculated heliocentric positions, including inactive objects. No onboard signal implied.</p><div id=jpl></div></details></article>
+</main><style>
+#lab{scroll-margin-top:48px;margin:12px 0;border:1px solid #345265;background:#081826;border-radius:14px;padding:14px}
+#lab>summary{font-size:18px;font-weight:650}#lab .labGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:12px}
+#lab details{background:#0d2131;border:1px solid #264557;border-radius:10px;padding:12px;min-width:0}
+#lab img{width:100%;height:190px;object-fit:contain;background:#020710;display:block;border-radius:7px;margin:10px 0}
+#lab table{width:100%;font-size:13px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#lab td,#lab th{padding:5px 2px;border-bottom:1px solid #234152;text-align:right;overflow-wrap:anywhere}#lab :is(th,td):first-child{text-align:left}
+#lab summary{font-weight:600}#lab small{display:block;margin:8px 0}#lab select{background:#061321;color:#9ce8de;border-radius:6px;padding:5px}
+#lab .old{color:#ffca81}#lab button{background:transparent;border:none;color:#8de2cd}
+</style>
+<details id=lab open><summary>Research lab · observations &amp; model tests</summary>
+<small>Separate from official alerts. An unavailable feed carries no safety conclusion. All times UTC.</small>
+<div class=labGrid>
+<details open><summary>Aftershock model · historical replay</summary><div id=rep></div></details>
+<details open><summary>Live model comparison</summary><div id=race></div></details>
+<details><summary>USGS aftershock outlooks</summary><div id=agency></div></details>
+<details><summary>Calibration &amp; cost of decisions</summary><div id=cal></div></details>
+<details><summary>False-alarm clustering</summary><div id=bursts></div></details>
+<details><summary>Cross-hazard correlations</summary><div id=cross></div></details>
+<details><summary>Ground motion · GNSS &amp; satellite radar</summary><div id=land></div></details>
+<details><summary>Deep-ocean pressure · NOAA DART</summary><div id=dart></div></details>
+<details><summary>Weather · satellite, pressure &amp; sea temperature</summary><div id=air></div></details>
+</div></details>
+<script>
+(()=>{
+const base='/globe/data/',id=x=>document.getElementById(x),now=()=>Date.now()/1000,date=t=>new Date(t*1000).toISOString().slice(0,16).replace('T',' '),pct=p=>(100*p).toFixed(4)+'%',fmt=x=>Number(x).toPrecision(5)
+function el(p,k,t){let x=document.createElement(k);x.textContent=t;p.append(x);return x}
+function link(p,u,t){let x=el(p,'a',t);x.href=u;x.target='_blank';x.rel='noopener';return x}
+function tab(p,h,rows){let t=el(p,'table','');for(let a of [h,...rows]){let r=el(t,'tr','');for(let v of a)el(r,a===h?'th':'td',v)}}
+function box(k){let b=id(k);b.replaceChildren();return b}
+function age(p,t,limit){let stale=now()-t>limit||now()<t,tag=el(p,'small',(stale?'Delayed · ':'')+date(t)+' UTC');if(stale)tag.className='old'}
+function picture(p,v,alt,limit){if(!v){el(p,'small',alt+' unavailable');return}age(p,v.at,limit);let a=link(p,v.url,alt+' ↗'),im=el(a,'img','');im.alt=alt;im.loading='lazy';im.src=base+v.file+'?v='+v.at;im.onerror=()=>im.replaceWith('Image unavailable')}
+function replay(d){
+ let b=box('rep')
+ el(b,'p',d.count.toLocaleString()+' USGS M5+ events worldwide · 2000–2025')
+ el(b,'small','Retrospective catalog includes later revisions. Positive zone-hours can include multiple events. Fitted 2000–2015. Tested 2016–2025 in five 300 km zones. Positive skill means lower Brier error than the fixed local rate.')
+ tab(b,['Zone','M5+ hours','Skill'],d.rows.map(r=>[r.name,r.events,pct(1-r.decay/r.base)]))
+ el(b,'p','Overall relative skill '+pct(d.skill)+' · 95% interval '+d.interval.map(pct).join(' to '))
+ el(b,'small','5,000 whole-year resamples. The interval includes zero. Improved forecasting has not been established.')
+ let sel=el(b,'select','');sel.setAttribute('aria-label','Historical replay year')
+ for(let i=2025;i>=2016;i--)sel.add(new Option(i,i))
+ let p=el(b,'small','');sel.onchange=()=>p.textContent='Event hours · '+d.rows.map(r=>r.name+' '+r.years.find(y=>y.year==sel.value).n).join(' · ');sel.onchange()
+ el(b,'small','Retrospective only. Modified Omori decay uses time since the most recent local M5+ event in the prior week, excluding the last hour. Revised catalog data may differ from reports available at the time.')
+ link(b,base+'replay.json','Replay data ↗')
+}
+function models(d){
+ if(now()-d.at>600)throw Error()
+ let b=box('race'),c=box('cal'),f=box('bursts'),x=box('cross'),m=d.contest,t=d.trial
+ age(b,d.at,600)
+ if(d.start){
+ el(b,'p',(now()>=d.start+3600?'Expired · ':'')+'Decay trial · '+date(d.start)+' UTC · 1 hour')
+ tab(b,['Zone','Model estimate','Last M5+ used'],d.signals.map(r=>[r.zone,pct(r.p),r.last?date(r.last):'None in window']))
+ link(b,base+'decay-'+d.start+'.json','Signed entry ↗')}
+ el(b,'small','Uncalibrated hourly estimates. Scores compare identical completed zone-hours. No model is automatically promoted.')
+ if(m.n){el(b,'p',m.n+' paired zone-hours · '+m.events+' positive');tab(b,['Model','Brier','vs cluster'],Object.entries(m.models).map(([k,v])=>[k,fmt(v.brier),m.models.cluster.brier?pct(1-v.brier/m.models.cluster.brier):'—']))}
+ else el(b,'small','Waiting for paired USGS outcomes.')
+ el(b,'small','The comparison uses signed observations retrieved within five minutes of the 24-hour scoring deadline. Late hours excluded here · '+d.late+'. The original forward test keeps its own rules.')
+ if(m.n)tab(b,['Prior activity','Hours','M5+ hours','Decay Brier'],[['Recent M5+',d.active],['No recent M5+',d.quiet]].map(([k,r])=>[k,r.n||0,r.events||0,r.n?fmt(r.models.decay.brier):'—']))
+ el(b,'small','Prior activity is a seven-day proximity indicator, excluding the last hour. It does not prove an aftershock relationship.')
+ el(c,'small','Forecasts grouped by probability. Compare mean forecast with observed frequency. Cost ratios are hypothetical fractions of a missed event’s loss. Positive values mean lower average cost than always or never acting, whichever costs less.')
+ el(f,'small','Consecutive false-positive hours per zone. A missing hour breaks the sequence.')
+ if(!t.n){for(let p of [c,f])el(p,'p','Pending completed forecast windows.')}
+ else{
+ let select=el(c,'select','');select.setAttribute('aria-label','Model');let models={...t.models,decay:m.models?.decay}
+ for(let k of Object.keys(models))if(models[k])select.add(new Option(k,k))
+ let v=el(c,'div','');select.onchange=()=>{v.replaceChildren();let r=models[select.value];el(v,'small','ROC AUC · '+(r.auc==null?'requires both outcomes':fmt(r.auc))+' · descriptive only');tab(v,['Hours','Forecast','Observed'],r.bins.map(([n,p,y])=>[n,pct(p),pct(y)]));tab(v,['Cost / loss','Saving per window'],r.cost.map((a,i)=>[['0.1%','1%','5%'][i],fmt(a)]))};select.onchange()
+ tab(f,['Zone','False alarms','Longest run'],t.clusters.map(([k,n,r])=>[k,n,r+' h']))
+ if(t.shared?.length)tab(f,['Same hour','Other zone','Count'],t.shared)
+ else el(f,'small','No simultaneous cross-zone false alarms recorded.')}
+ tab(x,['Hourly counts','Paired','Pearson r'],d.pairs.map(([a,b,n,r])=>[a+' / '+b,n,r??'Pending']))
+ el(x,'small','Global M5+ events, active US weather warnings and US tsunami center warning, watch or advisory bulletins. Rolling 90 days. Requires 720 paired hourly samples and variation in both feeds. Associations do not establish causation.')
+}
+function ground(d){
+ let b=box('land');el(b,'small','Retrieved '+date(d.at)+' UTC · neither product enters the hourly forecast.');el(b,'small','Nevada Geodetic Laboratory · seven-day endpoint change in millimeters, North America frame. Station motion includes noise and seasonal effects. It does not measure fault stress directly.')
+ for(let [k,v] of Object.entries(d.data)){if(k==='radar')continue
+ if(!v){el(b,'small',k+' unavailable');continue}
+ link(b,v.url,k+' ↗');age(b,v.at,7*86400);el(b,'p','East '+v.mm[0]+' · North '+v.mm[1]+' · Up '+v.mm[2]+' mm')}
+ el(b,'small','California · NASA OPERA Sentinel-1 displacement browse image. Acquisition pair starts '+(d.data.radar?.start||'unknown')+'. Image colors are not numerical station measurements.')
+ picture(b,d.data.radar,'OPERA radar displacement',14*86400)
+}
+function ocean(d){
+ let b=box('dart'),a=box('air');el(b,'small','Pressure-derived water column height. Tides affect these readings. A change is not a tsunami warning.')
+ for(let [k,v] of Object.entries(d.data)){
+ if(k==='cloud')continue
+ let p=/^(464|514)/.test(k)?b:a
+ if(!v){el(p,'small',k+' unavailable');continue}
+ link(p,v.url,'NOAA '+k+' ↗');age(p,v.at,p===b?4*3600:5400)
+ let h=v.history.map(q=>q[1])
+ el(p,'p',p===b?v.value[0]+' m · '+(v.value[1]===1?'standard':'higher cadence'):v.value[0]+' hPa · sea '+v.value[1]+' °C')
+ if(h.length>1)el(p,'small','Last 6 h range · '+Math.min(...h)+' – '+Math.max(...h)+(p===b?' m':' hPa'))}
+ picture(a,d.data.cloud,'GOES West · Pacific Southwest infrared · file update',1800)
+}
+async function refresh(file,render,ids){
+ try{let r=await fetch(base+file+'.json',{cache:'no-store',signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error();let d=await r.json()
+ if(file==='lab-summary'){
+ let bytes=x=>Uint8Array.from(x.match(/../g),s=>parseInt(s,16))
+ let key=await crypto.subtle.importKey('raw',bytes('fd4b4054cb7f67e97819c0f4f1d40d440179c75a4ed0d7b18201d86d282d58d1'),'Ed25519',false,['verify'])
+ if(!await crypto.subtle.verify('Ed25519',key,bytes(d.signature),new TextEncoder().encode(d.message)))throw Error()
+ d=JSON.parse(d.message)
+ }
+ render(d)}
+ catch{for(let k of ids)box(k).textContent='Data unavailable. Retrying automatically.'}}
+function agency(d){
+ let p=box('agency');age(p,d.at,1800)
+ el(p,'small','Active one-day USGS forecast windows among the five latest mainshocks with forecasts. These are agency estimates for each sequence, independent of the ODIN test.')
+ let rows=d.rows.filter(v=>v.expires>now()&&v.end>now()&&v.start<=now())
+ if(now()-d.at>1800||!rows.length){el(p,'p','No current forecast verified in this sample.');return}
+ for(let v of rows){
+ link(p,'https://earthquake.usgs.gov/earthquakes/eventpage/'+v.id+'/oaf/overview',v.title+' ↗')
+ el(p,'p','Chance of at least one M5+ aftershock · '+(v.prob*100).toPrecision(3)+'% for the full window')
+ el(p,'small',date(v.start)+' – '+date(v.end)+' UTC · '+v.model)}
+}
+function tick(){refresh('after',agency,['agency']);refresh('lab-summary',models,['race','cal','cross','bursts']);refresh('buoys',ocean,['air','dart']);refresh('land',ground,['land'])}
+refresh('replay',replay,['rep']);tick();setInterval(tick,120000)
+})()
+</script>
+
+<script>
+const by=id=>document.getElementById(id),now=()=>Date.now()/1000,fmt=n=>new Date(n*1000).toISOString().slice(0,19).replace('T',' ')+' UTC',cache={},names={at:'Atlantic',ep:'Eastern Pacific',cp:'Central Pacific',JTWC:'Joint Typhoon Warning Center',PHEB:'Pacific center',PAAQ:'National center'}
+function add(parent,tag,text){let n=document.createElement(tag);n.textContent=text;parent.append(n);return n}
+function limitFor(k){return ({nws:120,usgs:105,PHEB:110,PAAQ:110,at:180,ep:180,cp:180,JTWC:180,sat:300,l1:360,jpl:14400})[k]}
+function render(k){
+ let root=by(k),old=root.querySelector('.rows')?.scrollTop||0,opened=new Set([...root.querySelectorAll('details[open]')].map(el=>el.dataset.id));root.replaceChildren()
+ if(names[k])add(root,'b',names[k]+' · ')
+ let rec=cache[k],limit=limitFor(k)
+ if(!rec||!Number.isFinite(rec.at)||now()-rec.at>limit||rec.at>now()+120){add(root,'strong','Unavailable or stale · check source');return}
+ let d=rec.data;add(root,'small','Checked '+fmt(rec.at)+(rec.alternate?' · backup source':'')+(rec.issued?' · published '+fmt(rec.issued):''))
+ let box=add(root,'div','');box.className='rows'
+ if(k==='nws'){
+ let rows=d.filter(a=>a[3]>now()&&(a[0]+' '+a[1]).toLowerCase().includes(by('filter').value.trim().toLowerCase()))
+ const rank={Extreme:0,Severe:1,Moderate:2,Minor:3}
+ rows.sort((a,b)=>(rank[a[2]]??4)-(rank[b[2]]??4)||a[3]-b[3])
+ add(box,'p',rows.length+' matching notices · highest severity first'+(by('filter').value.trim()?' · filter active':''))
+ if(by('filter').value.trim()){
+ let clear=add(box,'button','Show all US notices')
+ clear.onclick=()=>{by('filter').value='';by('keepArea').checked=false;saveFilter();render('nws')}
+ if(!rows.length)add(box,'strong',' No text matches. This does not establish safety.')
+ }
+ for(let [event,area,sev,end,sent,id,instr] of rows){let el=add(box,'details','');el.dataset.id=id;el.open=opened.has(id);add(el,'summary',event+' · '+area);add(el,'small',sev+' · sent '+sent+' · valid until '+fmt(end));add(el,'p',instr||'See original notice');if(id.startsWith('https://api.weather.gov/alerts/'))add(el,'a','Source record ↗').href=id}
+ }else if(k==='sat'){
+ let q=by('search').value.toLowerCase(),rows=d.rows.filter(r=>(r[0]+' '+r[1]).toLowerCase().includes(q))
+ add(box,'p',d.source+' catalog · '+rows.length+' matches · first 100 · position '+fmt(d.epoch))
+ for(let [name,id,epoch,x,y,z,v] of rows.slice(0,100)){let el=add(box,'section',name+' · '+id);add(el,'p',[x,y,z].join(' / ')+' km · '+v+' km/s');add(el,'small','Elements '+epoch+' UTC')}
+ }else if(k==='l1'){
+ for(let [name,o] of Object.entries(d)){let el=add(box,'section',name),e=o.ephemerides_1h,w=o.wind_1m,m=o.mag_1m
+ if(e&&[e.x_gse,e.y_gse,e.z_gse].every(Number.isFinite)&&Date.now()-Date.parse(e.time_tag+'Z')<5400000)add(el,'p',[e.x_gse,e.y_gse,e.z_gse].join(' / ')+' · '+e.time_tag+' UTC')
+ for(let [r,v,u] of [[w,w?.proton_speed,' km/s'],[m,m?.bz_gsm,' nT Bz']])if(Number.isFinite(v)&&Date.now()-Date.parse(r.time_tag+'Z')<900000)add(el,'small',v+u+' · '+r.time_tag.slice(11,16)+' UTC  ')}
+ }else if(k==='jpl'){
+ for(let [name,id,rows] of d){let row=rows.filter(r=>r[0]<=now()/86400+2440587.5).at(-1);if(!row||now()-(row[0]-2440587.5)*86400>360)continue;let el=add(box,'section','');add(el,'a',id===-143205?'Tesla Roadster':name).href='/globe/solar/?object='+id;add(el,'p',row.slice(1).map(x=>x.toFixed(5)).join(' / ')+' AU · '+fmt((row[0]-2440587.5)*86400))}
+ }else if(k==='usgs'){for(let f of d.sort((a,b)=>b.properties.time-a.properties.time)){let r=f.properties;if(now()-r.time/1000<86400)add(box,'section','M'+r.mag+' · '+r.place+' · '+fmt(r.time/1000))}}
+ else for(let [title,date,area,end,kind,url,instruction] of d){
+ let el=add(box,'section',''),expired=end&&(end<=now()||kind==='Cancel')
+ if(expired){add(el,'strong','Historical · '+(kind==='Cancel'?'cancelled':'message expired'));el.style.opacity='.75'}
+ add(el,'p',title+' '+area)
+ add(el,'small','Issued '+date+(end?' · expires '+fmt(end):''))
+ if(end&&!expired&&instruction)add(el,'p',instruction)
+ if(url?.startsWith('https://www.tsunami.gov/'))add(el,'a',' · NOAA record ↗').href=url
+ }
+ box.scrollTop=old
+}
+const feeds=[...Object.keys(names),'nws','usgs'],busy={},last={},errors={},bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
+let beat=0
+async function pull(k){
+ if(busy[k])return
+ busy[k]=true
+ try{
+ const signed=feeds.includes(k)
+ let r=await fetch('/globe/data/'+k+(signed?'.signed':'.json'),{cache:'no-store',signal:AbortSignal.timeout(12000)})
+ if(!r.ok)throw Error('Feed unavailable')
+ let v=await r.json()
+ if(signed){
+ let key=await crypto.subtle.importKey('raw',bytes('JYylAxUMPVGJesm3wnX/26TEdUl/lVDNUW0R6Kqn9nI='),'Ed25519',false,['verify'])
+ let b=bytes(v.message)
+ if(!await crypto.subtle.verify('Ed25519',key,bytes(v.signature),b))throw Error('Bad signature')
+ v=JSON.parse(new TextDecoder().decode(b))
+ if(v.feed!==k||v.at<(last[k]||0)||v.at>now()+90)throw Error('Unexpected receipt')
+ last[k]=v.at
+ if(!v.ok)throw Error('Source unavailable')
+ }
+ cache[k]=v;delete errors[k]
+ }catch(e){cache[k]=null;errors[k]=true}
+ finally{busy[k]=false;render(k)}
+}
+function tick(){for(let k of [...feeds,'sat','usgs','l1','jpl'])pull(k)}
+let es=new EventSource('/watch-stream')
+es.onmessage=e=>{beat=now();for(let k of JSON.parse(e.data))if(feeds.includes(k))pull(k)}
+es.onerror=()=>beat=0
+function status(){
+ by('time').textContent=fmt(now())
+ let bad=feeds.filter(k=>!cache[k]||now()-cache[k].at>limitFor(k)).length
+ by('pulse').textContent=(!navigator.onLine?'Offline · last received data only':now()-beat<23?'Stream connected':'Stream delayed · polling')+'  /  '+(8-bad)+' of 8 feeds verified within deadline'
+ by('pulse').style.color=bad||!navigator.onLine||now()-beat>=23?'#ffc578':'#79e4db'
+ for(let k of feeds){let r=cache[k];if(!r)continue
+ if(now()-r.at>limitFor(k)&&!r.stale){r.stale=true;render(k)}
+ if(k==='nws'&&r.data.some(a=>a[3]<=now())){r.data=r.data.filter(a=>a[3]>now());render(k)}
+ if((k==='PAAQ'||k==='PHEB')&&r.data.some(a=>a[3]<=now()&&!a.expired)){r.data.forEach(a=>a.expired=a[3]<=now());render(k)}
+ }
+}
+const pref='odin.nws.filter',filterInput=by('filter'),remember=by('keepArea')
+ try{filterInput.value=localStorage.getItem(pref)||'';remember.checked=!!filterInput.value}catch{}
+ function saveFilter(){
+ try{if(remember.checked)localStorage.setItem(pref,filterInput.value);else localStorage.removeItem(pref)}
+ catch{remember.checked=false;by('filterNote').textContent='Storage unavailable. Check your browser settings.'}
+ }
+ remember.onchange=saveFilter
+ filterInput.oninput=()=>{saveFilter();render('nws')};by('search').oninput=()=>render('sat')
+addEventListener('offline',()=>{beat=0;status()})
+addEventListener('online',()=>{tick();status()})
+tick();status();setInterval(status,1000);setInterval(()=>{if(now()-beat>22)tick();else for(let k of ['sat','l1','jpl',...feeds.filter(k=>!cache[k]||now()-cache[k].at>70)])pull(k)},30000)
+document.onvisibilitychange=()=>{if(!document.hidden){status();tick()}}
+</script><script>(()=>{
+'use strict'
+const $=id=>document.getElementById(id),prefix='odin.safe.',read=k=>{try{return localStorage.getItem(prefix+k)||''}catch{return ''}}
+function write(k,v){try{if(v)localStorage.setItem(prefix+k,v);else localStorage.removeItem(prefix+k);return true}catch{return false}}
+const places=new Map(),clock=t=>new Date(t).toLocaleTimeString(),rank={Extreme:0,Severe:1,Moderate:2,Minor:3},fresh=r=>r&&navigator.onLine&&Date.now()-r.at<110000&&r.at<=Date.now()+5000
+const form=$('placeForm')
+function hint(){options();$('newPlace').open=!places.size}
+function persist(){return write('places',places.size?JSON.stringify([...places.values()].map(v=>v.point)):'')}
+$('locate').onclick=()=>{
+ $('accuracy').textContent='Checking position…'
+ if(!navigator.geolocation){$('accuracy').textContent='Enter coordinates manually.';return}
+ navigator.geolocation.getCurrentPosition(({coords:c})=>{
+ $('north').value=c.latitude.toFixed(4);$('east').value=c.longitude.toFixed(4)
+ $('accuracy').textContent='Reported accuracy ±'+Math.round(c.accuracy)+' m. Check the point before saving.'
+ },()=>{$('accuracy').textContent='Position unavailable. Enter coordinates manually.'},{timeout:12000})
+}
+function sms(id,s){$(id).href='sms:?body='+encodeURIComponent(s)}
+sms('safe','I’m safe. Please reply with your status.');sms('help','Please check in with me as soon as possible.')
+$('meeting').value=read('plan')
+function plan(s){$('planState').textContent=write('plan',s)?(s?'Saved on this device':'Plan erased'):'Storage unavailable'}
+$('savePlan').onclick=()=>plan($('meeting').value.trim())
+$('clearPlan').onclick=()=>{$('meeting').value='';plan('')}
+let sw=null,notify=false
+async function prepare(){
+ try{
+ if(!('serviceWorker' in navigator))throw Error()
+ await navigator.serviceWorker.register('./offline.js',{scope:'./'})
+ sw=await navigator.serviceWorker.ready
+ if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener("controllerchange",resolve,{once:true}))
+ $('offlineState').textContent='Offline page ready. Only the page and local plan are saved for offline use. Open this Watch page once online on each device.'
+ }catch{$('offlineState').textContent='Offline access unavailable.'}
+}
+prepare()
+const speech='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window
+$('speak').disabled=!speech
+$('speak').onchange=()=>{if(!$('speak').checked)speechSynthesis.cancel();else current()}
+$('enableAlerts').onclick=async()=>{
+ try{
+ notify=!notify&&(await Notification.requestPermission())==='granted'
+ if(notify)current()
+ $('enableAlerts').textContent=notify?'Disable browser notices':'Enable browser notices'
+ $('delivery').textContent=notify?'Enabled for this page session.':'Browser notices off.'
+ }catch{$('delivery').textContent='Browser notices unavailable.'}
+}
+function current(){for(const v of places.values())if(fresh(v))for(const a of v.rows)if(rank[a.severity]<2)tell(v,a)}
+const delivered=new Map()
+async function tell(v,a){
+ const msg=a.event+' · '+v.point.name,k=v.key+'|'+a.id
+ if(delivered.has(k)||!(notify||$('speak').checked)||!fresh(v)||a.end<=Date.now())return
+ delivered.set(k,a.end)
+ try{
+ if($('speak').checked&&speech)speechSynthesis.speak(new SpeechSynthesisUtterance('National Weather Service. '+msg+'. Check official instructions.'))
+ if(notify){
+ const opts={body:'Open Watch for official instructions.',tag:a.id,timestamp:a.sent}
+ let accepted=false
+ if(sw)try{await sw.showNotification(msg,opts);accepted=true}catch{}
+ if(!accepted){
+ if(Notification.permission!=='granted')throw Error()
+ const n=new Notification(msg,opts)
+ n.onclick=()=>{window.focus();v.body.scrollIntoView();n.close()}
+ n.onerror=()=>{$('activity').textContent='Browser notice failed. Check official sources.'}
+ n.onshow=()=>{$('activity').textContent='Browser displayed a notice at '+clock(Date.now())+'. Receipt unconfirmed.'}
+ }
+
+ }
+ $('activity').textContent='Requested at '+clock(Date.now())+' · delivery unconfirmed'
+ }catch{delivered.delete(k);$('activity').textContent='Notification failed. Check official sources.'}
+}
+function parse(d){
+ const time=Date.now(),updated=Date.parse(d.updated)
+ if(!Array.isArray(d.features)||d.pagination?.next||!Number.isFinite(updated)||updated>time+90000||time-updated>1800000)throw Error()
+ const rows=new Map(),gone=new Set()
+ for(const f of d.features){
+ const p=f.properties
+ if(p.status!=='Actual'||(p.scope&&p.scope!=='Public')||/test|exercise/i.test(p.event))continue
+ if(['Cancel','Update'].includes(p.messageType))for(const r of p.references||[])gone.add(r.identifier)
+ if(!['Alert','Update'].includes(p.messageType))continue
+ const end=Math.min(Date.parse(p.expires),Date.parse(p.ends||p.expires)),start=Date.parse(p.effective),sent=Date.parse(p.sent)
+ if(!p.id||!p.event||![end,start,sent].every(Number.isFinite)||sent>time+90000)throw Error()
+ if(start<=time&&time<end)rows.set(p.id,{...p,start,end,sent,url:f.id})
+ }
+ return [...rows.values()].filter(a=>!gone.has(a.id)).sort((a,b)=>(rank[a.severity]??4)-(rank[b.severity]??4)||a.end-b.end)
+}
+function distance(p,[lon,lat]){
+ const r=Math.PI/180
+ return 12742*Math.asin(Math.min(1,Math.sqrt(Math.sin((lat-p.lat)*r/2)**2+Math.cos(p.lat*r)*Math.cos(lat*r)*Math.sin((lon-p.lon)*r/2)**2)))
+}
+function nearby(v){
+ const u=cache.usgs
+ if(!navigator.onLine||!u||now()-u.at>limitFor('usgs'))return 'USGS observations unavailable'
+ if(!u.data.every(f=>f.geometry?.coordinates?.length>=2&&f.geometry.coordinates.slice(0,2).every(Number.isFinite)))return 'USGS location data unavailable'
+ const q=u.data.map(f=>[distance(v.point,f.geometry.coordinates),f.properties]).filter(([km,r])=>km<=300&&now()*1000-r.time<86400000&&r.mag>=2.5).sort((a,b)=>b[1].time-a[1].time)
+ return 'USGS M2.5+ · 300 km · past day · '+q.length+' reported'+(q.length?' · latest M'+q[0][1].mag+' at '+Math.round(q[0][0])+' km · '+clock(q[0][1].time):'')
+}
+function draw(v){
+ v.quakes.textContent=nearby(v)
+ const ok=fresh(v),active=ok?v.rows.filter(a=>a.end>Date.now()):[]
+ const state=ok?v.at+'|'+active.length:v.error||'Checking NWS…'
+ if(v.state===state)return
+ v.state=state
+ const open=new Set([...v.body.querySelectorAll('details[open]')].map(d=>d.dataset.id))
+ v.body.replaceChildren()
+ if(!ok){add(v.body,'strong',v.error||(!navigator.onLine?'Offline · check official sources':'NWS check pending or delayed'));return}
+ add(v.body,'small','NWS checked '+clock(v.at)+' · request '+v.ms+' ms · '+active.length+' active')
+ if(!active.length)add(v.body,'p','No active notices returned for this point. Conditions may change.')
+ if(new Set(active.map(a=>a.event)).size>1)add(v.body,'strong','Multiple notice types overlap here. Review each instruction.')
+ for(const a of active){
+ const urgent=rank[a.severity]<2,el=add(v.body,'details','')
+ el.dataset.id=a.id;el.open=open.has(a.id)||urgent&&!v.seen.has(a.id);v.seen.add(a.id)
+ if(urgent)el.className='urgent'
+ add(el,'summary',a.event+' · '+a.severity)
+ add(el,'small',a.senderName+' · issued '+new Date(a.sent).toLocaleString()+' · expires '+new Date(a.end).toLocaleString())
+ add(el,'p',a.headline||a.areaDesc)
+ add(el,'small','First displayed '+clock(v.arrivals.get(a.id)||v.at)+' · '+Math.max(0,Math.round(((v.arrivals.get(a.id)||v.at)-a.sent)/1000))+'s after issue on this page')
+ if(!v.arrivals.has(a.id))v.arrivals.set(a.id,v.at)
+ add(el,'p',a.instruction||a.description||'Consult the official notice.')
+ if(/^https:\/\/api\.weather\.gov\/alerts\//.test(a.url))add(el,'a','NWS record ↗').href=a.url
+ const ack=add(el,'button',v.acks.has(a.id)?'Acknowledged on this device':'Acknowledge')
+ ack.disabled=v.acks.has(a.id)
+ ack.onclick=()=>{v.acks.add(a.id);ack.textContent='Acknowledged on this device';ack.disabled=true}
+ if(urgent)tell(v,a)
+ }
+}
+async function check(v){
+ if(v.busy||!navigator.onLine||!places.has(v.key))return
+ v.busy=true
+ try{
+ const start=performance.now(),r=await fetch('https://api.weather.gov/alerts/active?point='+v.key,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(13000)})
+ if(!r.ok)throw Error()
+ const rows=parse(await r.json())
+ if(places.get(v.key)!==v)return
+ v.rows=rows;v.at=Date.now();v.ms=Math.round(performance.now()-start);v.error=''
+ }catch{v.at=0;v.error='NWS point check unavailable or stale. Check weather.gov.'}
+ finally{v.busy=false;if(places.get(v.key)===v)draw(v)}
+}
+function create(p){
+ if(!p.name||typeof p.name!=='string'||![p.lat,p.lon].every(Number.isFinite)||Math.abs(p.lat)>90||Math.abs(p.lon)>180)return false
+ const key=p.lat.toFixed(4)+','+p.lon.toFixed(4)
+ if(places.size>=5||places.has(key))return false
+ const el=add($('locations'),'div','');el.className='place'
+ add(el,'b',p.name);add(el,'small',key)
+ const v={point:p,key,body:add(el,'div',''),quakes:add(el,'small',''),acks:new Set(),arrivals:new Map(),seen:new Set(),at:0}
+ places.set(key,v)
+ const link=add(el,'a','Local forecast ↗ ')
+ link.href='https://forecast.weather.gov/MapClick.php?lat='+p.lat+'&lon='+p.lon
+ add(el,'button','Remove').onclick=()=>{
+ if(read('point')===key&&read('device')){$('network').open=true;statusPush('Stop background alerts before removing this point.');return}
+  places.delete(key);el.remove();hint();$('shelters').replaceChildren()
+ if(!persist())$('placeStatus').textContent='Could not erase saved location. Clear site storage.'
+ }
+ draw(v);check(v);return true
+}
+try{for(const p of JSON.parse(read('places')||'[]'))create(p)}catch{$('placeStatus').textContent='Saved places unreadable.'}
+hint()
+form.onsubmit=e=>{
+ e.preventDefault()
+ const ok=create({name:$('placeName').value.trim(),lat:Number($('north').value),lon:Number($('east').value)})
+ $('placeStatus').textContent=!ok?'Use a named, unique point. Maximum five.':persist()?'Saved.':'Session only. Storage unavailable.'
+ if(ok){form.reset();$('accuracy').textContent=''}
+}
+let shelterTime=0
+$('findShelters').onclick=async()=>{
+ const box=$('shelters')
+ box.textContent='Checking FEMA…'
+ $('findShelters').disabled=true
+ try{
+ let d,source
+ for(const name of ['OpenShelters','FEMA_NSS'])try{
+ const r=await fetch('https://gis.fema.gov/arcgis/rest/services/NSS/'+name+'/FeatureServer/0/query?where=1%3D1&outFields=shelter_name,address,city,state,shelter_status,latitude,longitude&returnGeometry=false&f=json',{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:AbortSignal.timeout(7000)})
+ if(!r.ok)throw Error()
+ d=await r.json()
+ if(!Array.isArray(d.features)||d.exceededTransferLimit||!navigator.onLine)throw Error()
+ source=name;break
+ }catch{}
+ if(!source)throw Error()
+ const rows=d.features.map(f=>f.attributes).filter(a=>String(a.shelter_status).toLowerCase()==='open'&&a.shelter_name)
+ shelterTime=Date.now()
+ box.textContent='FEMA checked '+clock(shelterTime)+' · '+source+' · '+rows.length+' open listings returned. Verify locally.'
+ if(rows.length){
+ for(const point of places.size?[...places.values()].map(v=>v.point):[null]){
+ if(point)add(box,'b',' · '+point.name)
+ const sorted=rows.map(a=>[point&&[a.longitude,a.latitude].every(Number.isFinite)?distance(point,[a.longitude,a.latitude]):Infinity,a]).sort((a,b)=>a[0]-b[0])
+ for(const [km,a] of sorted.slice(0,5))add(box,'p',[a.shelter_name,a.address,a.city,a.state,Number.isFinite(km)?Math.round(km)+' km':''].filter(Boolean).join(' · '))
+ }
+ }
+ }catch{box.textContent='FEMA listings unavailable. Check local sources.'}
+ finally{$('findShelters').disabled=false}
+}
+const api=async data=>{
+ const res=await fetch('/watch-device',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(12000)})
+ if(!res.ok)throw new DOMException('Request refused','HTTP'+res.status)
+ return res.json()
+}
+const rand=n=>crypto.getRandomValues(new Uint8Array(n)),encode=a=>btoa(String.fromCharCode(...a)),code=()=>encode(rand(32)).replaceAll('+','-').replaceAll('/','_').slice(0,43)
+const unpack=s=>Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')),x=>x.charCodeAt(0))
+const statusPush=s=>$('pushState').textContent=s
+function options(){
+ const sel=$('pushPoint'),previous=read('point')||sel.value
+ sel.replaceChildren()
+ for(const v of places.values())sel.add(new Option(v.point.name,v.key))
+ if(places.has(previous))sel.value=previous
+}
+async function inspectPush(){
+ const token=read('device')
+ if(!token){statusPush('Background alerts off.');return}
+ try{
+ const d=await api({op:'status',token})
+ if(token!==read('device'))return
+ const label=places.get(read('point'))?.point.name||'previously saved point'
+ if(d.status==='off'){write('device','');write('point','');statusPush('Subscription expired or removed.');return}
+ if(d.status==='confirmed'&&(!d.checked||Math.abs(Date.now()/1000-d.checked)>180))d.status='delayed'
+ statusPush(label+(d.solar?' · solar on':' · weather only')+' · '+d.status+' · expires '+new Date(d.expires*1000).toLocaleString()+(d.checked>0?' · checked '+clock(d.checked*1000):''))
+ }catch{statusPush('Cannot verify enrollment. Check official sources.')}
+}
+$('joinPush').onclick=async()=>{
+ const point=$('pushPoint').value
+ if(!point||!$('pushConsent').checked)return statusPush('Select a saved location and review consent.')
+ if(read('device'))return statusPush('Stop the existing enrollment first.')
+ if(!sw||!sw.pushManager||!window.Notification)return statusPush('Push unavailable here. Try a supported browser or installed web app.')
+ $('joinPush').disabled=true
+ try{
+ const token=code()
+ if(await Notification.requestPermission()!=='granted')throw Error()
+ const {key}=await api({op:'key'})
+ const sub=await sw.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:unpack(key)})
+ if(!write('device',token)||!write('point',point))throw Error()
+ await api({op:'join',token,point,solar:$('solarConsent').checked,sub:sub.toJSON()})
+ $('pushConsent').checked=false
+ statusPush('Queued. Open the setup notification to confirm.')
+ }catch(e){statusPush('Setup incomplete · '+e.name+'. Stop and retry in a supported browser outside private mode.')}
+ finally{$('joinPush').disabled=false}
+}
+$('stopPush').onclick=async()=>{
+ try{
+ const token=read('device')
+ if(token)await api({op:'stop',token})
+ write('device','');write('point','')
+ if(sw?.pushManager)await (await sw.pushManager.getSubscription())?.unsubscribe()
+ statusPush('Background alerts off.')
+ }catch{statusPush('Could not confirm removal. Retry when online.')}
+}
+async function verifyDevice(challenge){
+ if(!read('device'))return
+ try{await api({op:'confirm',token:read('device'),challenge});await inspectPush()}
+ catch{statusPush('Confirmation failed or expired. Stop and retry.')}
+}
+if(location.hash.startsWith('#verify=')){
+ const key=location.hash.slice(8)
+ history.replaceState(null,'',location.pathname+'#protect')
+ $('network').open=true
+ verifyDevice(key)
+}
+navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.challenge){$('network').open=true;verifyDevice(e.data.challenge)}})
+$('network').ontoggle=()=>{if($('network').open){options();inspectPush()}}
+setInterval(()=>{if($('network').open&&!document.hidden)inspectPush()},20000)
+const stateRoom=s=>$('roomState').textContent=s,encoder=new TextEncoder()
+let pendingRoom=false
+async function group(op,msg){
+ if(pendingRoom)return
+ const secret=read('circle'),seat=read('seat')
+ if(!secret||!seat)return stateRoom('Create a group or join with a code first.')
+ pendingRoom=true
+ try{
+ const bytes=unpack(secret),key=await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['encrypt','decrypt'])
+ const token=encode(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).replaceAll('+','-').replaceAll('/','_').slice(0,43)
+ const req={op,seat,token}
+ if(op==='share'){
+ const name=$('member').value.trim()
+ if(!name)return stateRoom('Enter your display name.')
+ const iv=rand(12),payload=encoder.encode(JSON.stringify({name,msg,at:Date.now()}))
+ req.data=encode([...iv,...new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,payload))])
+ }
+ const {rows}=await api(req)
+ const list=$('members');list.replaceChildren()
+ if(op==='leave'){write('circle','');write('seat','');$('roomCode').value='';$('member').value='';return stateRoom('Left group. Your update was removed.')}
+ for(const raw of rows)try{
+ const b=unpack(raw)
+ const d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))))
+ if(!Number.isFinite(d.at)||d.at>Date.now()+60000||Date.now()-d.at>86400000)continue
+ add(list,'p',d.name+' · '+d.msg+' · '+new Date(d.at).toLocaleString())
+ }catch{}
+ stateRoom('Group open · '+list.childElementCount+' updates · checked '+clock(Date.now()))
+ }catch{$('members').replaceChildren();stateRoom('Group unavailable. Check your connection and retry.')}
+ finally{pendingRoom=false}
+}
+function enter(secret){
+ if(read('circle'))return stateRoom('Leave your current group before switching.')
+ if(!/^[A-Za-z0-9_-]{43}$/.test(secret)||!/[AEIMQUYcgkosw048]$/.test(secret))return stateRoom('Check the invite code.')
+ if(!write('seat',code())||!write('circle',secret))return stateRoom('Local storage unavailable.')
+ $('roomCode').value='';group('read')
+}
+$('makeRoom').onclick=()=>enter(code())
+$('enterRoom').onclick=()=>enter($('roomCode').value.trim())
+$('copyRoom').onclick=async()=>{
+ if(!read('circle'))return stateRoom('Join a group first.')
+ try{await navigator.clipboard.writeText(read('circle'));stateRoom('Invite copied. Share privately.')}
+ catch{stateRoom('Clipboard blocked. Enable clipboard access.')}
+}
+$('exitRoom').onclick=()=>group('leave')
+for(const [id,msg] of [['well','I’m safe'],['contact','Check on me'],['received','Message received']])$(id).onclick=()=>group('share',msg)
+$('circle').ontoggle=()=>{if($('circle').open)group('read')}
+setInterval(()=>{if($('circle').open&&!document.hidden&&read('circle'))group('read')},30000)
+function refresh(){for(const v of places.values())check(v)}
+setInterval(refresh,60000)
+addEventListener('online',refresh)
+function update(){
+ if(!navigator.onLine)$('pulse').textContent='Offline · monitoring unavailable'
+ if(shelterTime&&(!navigator.onLine||Date.now()-shelterTime>600000)){shelterTime=0;$('shelters').textContent='Check FEMA again for current listings.'}
+ for(const v of places.values()){if(!navigator.onLine){v.at=0;v.error='Offline · alerts unavailable'}draw(v)}
+ for(const [k,t] of delivered)if(t<=Date.now())delivered.delete(k)
+ $('timings').textContent=feeds.map(k=>{
+ const r=cache[k]
+ return k.toUpperCase()+' · '+(!navigator.onLine||!r||now()-r.at>limitFor(k)?'unavailable':Math.max(0,Math.round(now()-r.at))+'s since check · fetch '+r.latencyMs+' ms')
+ }).join('\n')
+}
+$('timings').style.whiteSpace='pre-line'
+addEventListener('offline',update);setInterval(update,2000);update()
+})()
+</script></html>

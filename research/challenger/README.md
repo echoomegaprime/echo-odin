@@ -1,0 +1,13 @@
+# ODIN-Bell-paired-v1
+
+Jason Bell is the Coding Innovator and Designer of the public ODIN inputs. Echo integrated this independent comparison. It is research only. It cannot send alerts or alter the original trial.
+
+Run `python3 -B research/challenger/run.py public/globe/data/challenger.json` from the release every five minutes following the signed forecast publisher. The report path is supplied by the caller. The job locks ~/odinthor/challenger and freezes one JSON snapshot per accepted hour there. Retain this directory across releases. Disable the separate scheduled call to roll back. The original public trial remains independent. The paired snapshot hash is published with its latest forecasts. These local snapshots are unsigned. Signed issue and outcome envelopes are verified using the original trial's pinned key.
+
+## Frozen rules
+
+- Only the next UTC hour can enter, 5–30 minutes before it starts. Require an already published, signed ODIN-hour-v1 issue and a public gods-eye-view/data/odin.json feed updated within one hour. Retry until the cutoff. No backfill. Skips start with the first enrolled hour and can bias comparisons.
+- Use five original zones. A public auto-IMF prediction logged by capture, explicitly M5, must cover the entire hour. Match a flagged center within 300 km. Absence of a matching flag on an available feed is no uplift. There is no verification of upstream publication completeness.
+- Baseline uses signed cluster probabilities and never flags. Original uses signed ODIN probabilities and flags. Experimental doubles baseline odds once on a public flag. Combined doubles original odds once on that flag, taking the union of binary flags. Odds doubling is an evaluation convention. Jason's public feed does not supply calibrated probabilities. The public density lag 1450/Np, optional ground absorption and approximate 1,500,000 km transit are diagnostic only.
+- At least 25 hours after start require the signed outcome. M5+ USGS in a 300 km zone within the target hour is a positive. Each zone-hour counts once. Missing outcomes stay pending. Compute mean squared probability error (lower Brier is better), mean probability versus observed frequency, hit, miss, false flag and quiet counts. Mean lead is time from paired freeze to first event in each hit zone-hour. Correlated hours and rare events limit inference. No claims of improved skill from ties or ungraded observations.
+- Run `python3 -B research/challenger/check.py` on FORGE after a freeze. Uses the published December 17 IMF entry, signed forecasts and real training catalog to test matching and scoring arithmetic. This check is not a historical performance estimate.

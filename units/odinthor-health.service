@@ -1,0 +1,9 @@
+[Unit]
+Description=ODINTHOR public response timing and signed feed checks
+[Service]
+Type=oneshot
+WorkingDirectory=/home/forge/odinthor/releases/watch-20261219
+ExecStart=/usr/bin/python3 -B energy/health.py
+TimeoutStartSec=110
+NoNewPrivileges=yes
+UnsetEnvironment=http_proxy https_proxy HTTP_PROXY HTTPS_PROXY all_proxy ALL_PROXY

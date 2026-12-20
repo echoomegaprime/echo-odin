@@ -1,0 +1,43 @@
+<details id="worldDesk" style="background:#0b1e2c;border:1px solid #335365;border-radius:12px;padding:14px">
+<summary>Global disasters · GDACS orange and red reports</summary>
+<p>International impact reports issued or revised within seven days. These can include past events. Check your local emergency authority for current instructions.</p>
+<a href="https://www.gdacs.org/">GDACS map ↗</a>
+<input type="search" id="worldQuery" placeholder="Filter by country or hazard" aria-label="Filter global reports">
+<div id="globalData" class="rows"></div>
+</details>
+<script>
+(()=>{
+const desk=document.getElementById('worldDesk'),out=document.getElementById('globalData'),field=document.getElementById('worldQuery')
+let data=[],checked=0,pending=false
+function draw(){
+ out.replaceChildren()
+ if(!navigator.onLine||Date.now()-checked>600000){out.textContent=pending?'Checking GDACS…':'Unavailable · open GDACS for current reports';return}
+ const rows=data.filter(v=>Date.now()-v.t<604800000&&v.name.toLowerCase().includes(field.value.trim().toLowerCase()))
+ const status=document.createElement('small')
+ status.textContent=rows.length+' matching reports · checked '+new Date(checked).toLocaleTimeString()
+ out.append(status)
+ for(const v of rows){
+ const e=document.createElement('section'),a=document.createElement('a')
+ a.href=v.url;a.textContent=v.level+' · '+v.name+' ↗'
+ e.append(a,document.createElement('br'),new Date(v.t).toISOString().slice(0,16).replace('T',' ')+' UTC · updated')
+ out.append(e)
+ }
+}
+async function load(){
+ if(!desk.open||pending||Date.now()-checked<300000)return
+ pending=true;draw()
+ try{
+ const r=await fetch('https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?alertlevel=Orange%3BRed',{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(18000)})
+ if(!r.ok)throw Error()
+ const d=await r.json(),m=new Map()
+ for(const f of d.features){
+ const p=f.properties,t=Date.parse(p.datemodified.replace(/Z$/,'')+'Z'),key=p.eventtype+'-'+p.eventid
+ if(!Number.isFinite(t)||t>Date.now()+90000||!['Red','Orange'].includes(p.alertlevel)||!p.url?.report?.startsWith('https://www.gdacs.org/')||m.get(key)?.t>=t)continue
+ m.set(key,{name:p.name+' · '+p.country,t,level:p.alertlevel,url:p.url.report})
+ }
+ data=[...m.values()].sort((a,b)=>b.t-a.t);checked=Date.now()
+ }catch{checked=0}finally{pending=false;draw()}
+}
+desk.ontoggle=load;field.oninput=draw;setInterval(()=>{if(desk.open){draw();load()}},60000);addEventListener('offline',()=>{checked=0;draw()});addEventListener('online',load)
+})()
+</script>

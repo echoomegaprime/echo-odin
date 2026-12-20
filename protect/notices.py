@@ -1,0 +1,21 @@
+from playwright.sync_api import sync_playwright
+import sys
+with sync_playwright() as a:
+ b=a.chromium.launch(channel='chromium',args=['--disable-webgl'])
+ c=b.new_context(permissions=['notifications']);p=c.new_page();p.set_default_timeout(25000)
+ p.on("console",lambda m:print(m.text[:180]) if m.type=="warning" else None)
+ p.on('pageerror',lambda e:print('ERROR',str(e)[:140]))
+ p.goto(sys.argv[1]+'/globe/watch/',wait_until='domcontentloaded')
+ p.wait_for_function("document.querySelector('#offlineState').textContent.includes('ready')")
+ p.click('summary:text("Browser notices")');p.click('#enableAlerts')
+ for s,v in [('placeName','Arkansas'),('north',sys.argv[2]),('east',sys.argv[3])]:p.fill('#'+s,v)
+ p.check('#placeForm input[type=checkbox]');p.click('#placeForm .primary')
+ p.wait_for_selector('#locations .urgent')
+ print(p.locator('#locations').inner_text()[:240])
+ print(p.locator('#delivery').text_content(),p.locator('#activity').text_content(),p.evaluate('typeof Notification'))
+ p.wait_for_function("document.querySelector('#activity').textContent.match(/Requested|displayed/)")
+ print(p.locator('#activity').inner_text())
+ p.click('#locations .urgent button')
+ assert 'Acknowledged' in p.locator('#locations').inner_text()
+ p.locator('#locations .place > button').click()
+ print('PASS')

@@ -1,0 +1,9 @@
+[Unit]
+Description=ODINTHOR paired forecast comparison
+[Service]
+Type=oneshot
+WorkingDirectory=/home/forge/odinthor/releases/watch-20261219
+ExecStart=/usr/bin/python3 -B research/challenger/run.py public/globe/data/challenger.json
+TimeoutStartSec=110
+NoNewPrivileges=yes
+UnsetEnvironment=http_proxy https_proxy HTTP_PROXY HTTPS_PROXY all_proxy ALL_PROXY

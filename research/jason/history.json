@@ -1,0 +1,54 @@
+{
+  "rows": [
+    {
+      "test": "L1 arrival · Dec 17, 2026",
+      "result": "At 400.8 km/s, 1.5 million km gives 62.38 min vs 62.38 min logged. NOAA propagated 49.97 min at 389.4 km/s.",
+      "limits": "Different inputs. Both are estimates. No independent ground arrival timestamp."
+    },
+    {
+      "test": "Transit · NOAA SWPC",
+      "result": "9978 valid minutes, median absolute difference 14.4 min vs NOAA propagation.",
+      "limits": "2026-12-13 to 2026-12-20. Constant distance comparison between models, not measured skill."
+    },
+    {
+      "test": "Density lag · 1450/Np",
+      "result": "9978 positive samples verified, median 819.2 min.",
+      "limits": "2026-12-13 to 2026-12-20. Record only. Separate from transit, no physical response inferred."
+    },
+    {
+      "test": "GOES peak class",
+      "result": "10/26 matched NOAA rounding to nearest vs 26/26 truncating. Dec 12 C9.7 reproduced.",
+      "limits": "Dec 13–20, 2026 completed flares. Truncation selected after inspection. Use NOAA labels first."
+    },
+    {
+      "test": "USGS M5+ · 2000–2025",
+      "result": "46460 events. 27 Direct, 1013 Grid, 45420 Ghost.",
+      "limits": "Fixed longitude bands around −120.5°. Descriptive counts only, no forecast or exposure correction."
+    },
+    {
+      "test": "Dec 17–18 IMF flag · USGS M5+",
+      "result": "4 worldwide in the 24 h window. Nearest distances to Mayon 2376 km, Japan Izu/Bonin 3660 km.",
+      "limits": "No predefined radius supplied. No hit or miss assigned. Independent of the frozen score."
+    },
+    {
+      "test": "J = σE · NOAA/USGS EMTF",
+      "result": "10704 modeled cells across 3 Dec 20 frames. Median |J| 21.61 nA/m².",
+      "limits": "Assumed uniform 50 Ω·m, not direct ground current. All quality flags included {\"3\":489,\"5\":10215}."
+    },
+    {
+      "test": "Ground adjustments",
+      "result": "10704 lag and verdict checks. Median absorption 0.022, 2497 verdict changes.",
+      "limits": "Same-minute density and modeled field used only to check arithmetic. No causal timing or weather validation."
+    }
+  ],
+  "inputsSha256": "5177efbcae2720cc25cef7720f184380862de7bb09a49c4de0159895f039e412",
+  "captured": "2026-12-20T17:27:27.904546+00:00",
+  "sources": {
+    "wind": "https://services.swpc.noaa.gov/products/geospace/propagated-solar-wind.json",
+    "flares": "https://services.swpc.noaa.gov/json/goes/primary/xray-flares-7-day.json",
+    "events": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&starttime=2026-12-17T04%3A03%3A22.514970Z&endtime=2026-12-18T04%3A03%3A22.514970Z&minmagnitude=5&eventtype=earthquake",
+    "field10": "https://services.swpc.noaa.gov/json/lists/rgeojson/InterMagEarthScope/20261220T171130-14-Efield-empirical-EMTF-2024.07-0.5x0.5.json",
+    "field70": "https://services.swpc.noaa.gov/json/lists/rgeojson/InterMagEarthScope/20261220T161130-14-Efield-empirical-EMTF-2024.07-0.5x0.5.json",
+    "field130": "https://services.swpc.noaa.gov/json/lists/rgeojson/InterMagEarthScope/20261220T151130-14-Efield-empirical-EMTF-2024.07-0.5x0.5.json"
+  }
+}

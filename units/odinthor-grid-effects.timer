@@ -1,0 +1,8 @@
+[Unit]
+Description=Refresh ODINTHOR effects observations
+[Timer]
+OnActiveSec=5s
+OnUnitActiveSec=900s
+AccuracySec=3s
+[Install]
+WantedBy=timers.target

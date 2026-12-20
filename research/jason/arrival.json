@@ -1,0 +1,29 @@
+{
+  "rows": [
+    {
+      "test": "17 Dec 2026 · auto-IMF timing",
+      "result": "1,500,000 km ÷ 400.8 km/s = 62.38 min. Expected 04:03:22 UTC. Logged 13.38 min before that.",
+      "limits": "Reproduces one estimate. Source log time does not establish prior public issuance or an observed impact."
+    },
+    {
+      "test": "USGS H · GUA",
+      "result": "Peak absolute change 0.399 nT/min vs prior median 0.766. 7/7 controls equaled or exceeded it.",
+      "limits": "03:53–04:13 UTC vs same window on preceding 7 days. Ground field variation alone cannot confirm arrival or causation."
+    },
+    {
+      "test": "USGS H · HON",
+      "result": "Peak absolute change 0.231 nT/min vs prior median 0.352. 5/6 controls equaled or exceeded it.",
+      "limits": "03:53–04:13 UTC vs same window on preceding 7 days. Ground field variation alone cannot confirm arrival or causation."
+    },
+    {
+      "test": "USGS H · BOU",
+      "result": "Peak absolute change 0.648 nT/min vs prior median 0.565. 2/7 controls equaled or exceeded it.",
+      "limits": "03:53–04:13 UTC vs same window on preceding 7 days. Ground field variation alone cannot confirm arrival or causation."
+    },
+    {
+      "test": "USGS M5+ · 24 h from estimated arrival",
+      "result": "4 worldwide. Nearest epicenters to flagged points: Mayon 2,376 km, Japan Izu/Bonin 3,660 km.",
+      "limits": "One candidate. No predefined hit radius in this record. No hit, miss or forecast skill assigned."
+    }
+  ]
+}

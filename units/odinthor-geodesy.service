@@ -1,0 +1,9 @@
+[Unit]
+Description=OdinThor public odinthor-geodesy
+[Service]
+Type=oneshot
+WorkingDirectory=/home/forge/odinthor/releases/watch-20261219/research
+ExecStart=/usr/bin/python3 -B /home/forge/odinthor/releases/watch-20261219/research/observe.py slow
+TimeoutStartSec=260
+NoNewPrivileges=yes
+UnsetEnvironment=http_proxy https_proxy HTTP_PROXY HTTPS_PROXY all_proxy ALL_PROXY

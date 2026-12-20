@@ -1,0 +1,116 @@
+<style>
+#lab{scroll-margin-top:48px;margin:12px 0;border:1px solid #345265;background:#081826;border-radius:14px;padding:14px}
+#lab>summary{font-size:18px;font-weight:650}#lab .labGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:12px}
+#lab details{background:#0d2131;border:1px solid #264557;border-radius:10px;padding:12px;min-width:0}
+#lab img{width:100%;height:190px;object-fit:contain;background:#020710;display:block;border-radius:7px;margin:10px 0}
+#lab table{width:100%;font-size:13px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#lab td,#lab th{padding:5px 2px;border-bottom:1px solid #234152;text-align:right;overflow-wrap:anywhere}#lab :is(th,td):first-child{text-align:left}
+#lab summary{font-weight:600}#lab small{display:block;margin:8px 0}#lab select{background:#061321;color:#9ce8de;border-radius:6px;padding:5px}
+#lab .old{color:#ffca81}#lab button{background:transparent;border:none;color:#8de2cd}
+</style>
+<details id=lab open><summary>Research lab · observations &amp; model tests</summary>
+<small>Separate from official alerts. An unavailable feed carries no safety conclusion. All times UTC.</small>
+<div class=labGrid>
+<details open><summary>Aftershock model · historical replay</summary><div id=rep></div></details>
+<details open><summary>Live model comparison</summary><div id=race></div></details>
+<details><summary>USGS aftershock outlooks</summary><div id=agency></div></details>
+<details><summary>Calibration &amp; cost of decisions</summary><div id=cal></div></details>
+<details><summary>False-alarm clustering</summary><div id=bursts></div></details>
+<details><summary>Cross-hazard correlations</summary><div id=cross></div></details>
+<details><summary>Ground motion · GNSS &amp; satellite radar</summary><div id=land></div></details>
+<details><summary>Deep-ocean pressure · NOAA DART</summary><div id=dart></div></details>
+<details><summary>Weather · satellite, pressure &amp; sea temperature</summary><div id=air></div></details>
+</div></details>
+<script>
+(()=>{
+const base='/globe/data/',id=x=>document.getElementById(x),now=()=>Date.now()/1000,date=t=>new Date(t*1000).toISOString().slice(0,16).replace('T',' '),pct=p=>(100*p).toFixed(4)+'%',fmt=x=>Number(x).toPrecision(5)
+function el(p,k,t){let x=document.createElement(k);x.textContent=t;p.append(x);return x}
+function link(p,u,t){let x=el(p,'a',t);x.href=u;x.target='_blank';x.rel='noopener';return x}
+function tab(p,h,rows){let t=el(p,'table','');for(let a of [h,...rows]){let r=el(t,'tr','');for(let v of a)el(r,a===h?'th':'td',v)}}
+function box(k){let b=id(k);b.replaceChildren();return b}
+function age(p,t,limit){let stale=now()-t>limit||now()<t,tag=el(p,'small',(stale?'Delayed · ':'')+date(t)+' UTC');if(stale)tag.className='old'}
+function picture(p,v,alt,limit){if(!v){el(p,'small',alt+' unavailable');return}age(p,v.at,limit);let a=link(p,v.url,alt+' ↗'),im=el(a,'img','');im.alt=alt;im.loading='lazy';im.src=base+v.file+'?v='+v.at;im.onerror=()=>im.replaceWith('Image unavailable')}
+function replay(d){
+ let b=box('rep')
+ el(b,'p',d.count.toLocaleString()+' USGS M5+ events worldwide · 2000–2025')
+ el(b,'small','Retrospective catalog includes later revisions. Positive zone-hours can include multiple events. Fitted 2000–2015. Tested 2016–2025 in five 300 km zones. Positive skill means lower Brier error than the fixed local rate.')
+ tab(b,['Zone','M5+ hours','Skill'],d.rows.map(r=>[r.name,r.events,pct(1-r.decay/r.base)]))
+ el(b,'p','Overall relative skill '+pct(d.skill)+' · 95% interval '+d.interval.map(pct).join(' to '))
+ el(b,'small','5,000 whole-year resamples. The interval includes zero. Improved forecasting has not been established.')
+ let sel=el(b,'select','');sel.setAttribute('aria-label','Historical replay year')
+ for(let i=2025;i>=2016;i--)sel.add(new Option(i,i))
+ let p=el(b,'small','');sel.onchange=()=>p.textContent='Event hours · '+d.rows.map(r=>r.name+' '+r.years.find(y=>y.year==sel.value).n).join(' · ');sel.onchange()
+ el(b,'small','Retrospective only. Modified Omori decay uses time since the most recent local M5+ event in the prior week, excluding the last hour. Revised catalog data may differ from reports available at the time.')
+ link(b,base+'replay.json','Replay data ↗')
+}
+function models(d){
+ if(now()-d.at>600)throw Error()
+ let b=box('race'),c=box('cal'),f=box('bursts'),x=box('cross'),m=d.contest,t=d.trial
+ age(b,d.at,600)
+ if(d.start){
+ el(b,'p',(now()>=d.start+3600?'Expired · ':'')+'Decay trial · '+date(d.start)+' UTC · 1 hour')
+ tab(b,['Zone','Model estimate','Last M5+ used'],d.signals.map(r=>[r.zone,pct(r.p),r.last?date(r.last):'None in window']))
+ link(b,base+'decay-'+d.start+'.json','Signed entry ↗')}
+ el(b,'small','Uncalibrated hourly estimates. Scores compare identical completed zone-hours. No model is automatically promoted.')
+ if(m.n){el(b,'p',m.n+' paired zone-hours · '+m.events+' positive');tab(b,['Model','Brier','vs cluster'],Object.entries(m.models).map(([k,v])=>[k,fmt(v.brier),m.models.cluster.brier?pct(1-v.brier/m.models.cluster.brier):'—']))}
+ else el(b,'small','Waiting for paired USGS outcomes.')
+ el(b,'small','The comparison uses signed observations retrieved within five minutes of the 24-hour scoring deadline. Late hours excluded here · '+d.late+'. The original forward test keeps its own rules.')
+ if(m.n)tab(b,['Prior activity','Hours','M5+ hours','Decay Brier'],[['Recent M5+',d.active],['No recent M5+',d.quiet]].map(([k,r])=>[k,r.n||0,r.events||0,r.n?fmt(r.models.decay.brier):'—']))
+ el(b,'small','Prior activity is a seven-day proximity indicator, excluding the last hour. It does not prove an aftershock relationship.')
+ el(c,'small','Forecasts grouped by probability. Compare mean forecast with observed frequency. Cost ratios are hypothetical fractions of a missed event’s loss. Positive values mean lower average cost than always or never acting, whichever costs less.')
+ el(f,'small','Consecutive false-positive hours per zone. A missing hour breaks the sequence.')
+ if(!t.n){for(let p of [c,f])el(p,'p','Pending completed forecast windows.')}
+ else{
+ let select=el(c,'select','');select.setAttribute('aria-label','Model');let models={...t.models,decay:m.models?.decay}
+ for(let k of Object.keys(models))if(models[k])select.add(new Option(k,k))
+ let v=el(c,'div','');select.onchange=()=>{v.replaceChildren();let r=models[select.value];el(v,'small','ROC AUC · '+(r.auc==null?'requires both outcomes':fmt(r.auc))+' · descriptive only');tab(v,['Hours','Forecast','Observed'],r.bins.map(([n,p,y])=>[n,pct(p),pct(y)]));tab(v,['Cost / loss','Saving per window'],r.cost.map((a,i)=>[['0.1%','1%','5%'][i],fmt(a)]))};select.onchange()
+ tab(f,['Zone','False alarms','Longest run'],t.clusters.map(([k,n,r])=>[k,n,r+' h']))
+ if(t.shared?.length)tab(f,['Same hour','Other zone','Count'],t.shared)
+ else el(f,'small','No simultaneous cross-zone false alarms recorded.')}
+ tab(x,['Hourly counts','Paired','Pearson r'],d.pairs.map(([a,b,n,r])=>[a+' / '+b,n,r??'Pending']))
+ el(x,'small','Global M5+ events, active US weather warnings and US tsunami center warning, watch or advisory bulletins. Rolling 90 days. Requires 720 paired hourly samples and variation in both feeds. Associations do not establish causation.')
+}
+function ground(d){
+ let b=box('land');el(b,'small','Retrieved '+date(d.at)+' UTC · neither product enters the hourly forecast.');el(b,'small','Nevada Geodetic Laboratory · seven-day endpoint change in millimeters, North America frame. Station motion includes noise and seasonal effects. It does not measure fault stress directly.')
+ for(let [k,v] of Object.entries(d.data)){if(k==='radar')continue
+ if(!v){el(b,'small',k+' unavailable');continue}
+ link(b,v.url,k+' ↗');age(b,v.at,7*86400);el(b,'p','East '+v.mm[0]+' · North '+v.mm[1]+' · Up '+v.mm[2]+' mm')}
+ el(b,'small','California · NASA OPERA Sentinel-1 displacement browse image. Acquisition pair starts '+(d.data.radar?.start||'unknown')+'. Image colors are not numerical station measurements.')
+ picture(b,d.data.radar,'OPERA radar displacement',14*86400)
+}
+function ocean(d){
+ let b=box('dart'),a=box('air');el(b,'small','Pressure-derived water column height. Tides affect these readings. A change is not a tsunami warning.')
+ for(let [k,v] of Object.entries(d.data)){
+ if(k==='cloud')continue
+ let p=/^(464|514)/.test(k)?b:a
+ if(!v){el(p,'small',k+' unavailable');continue}
+ link(p,v.url,'NOAA '+k+' ↗');age(p,v.at,p===b?4*3600:5400)
+ let h=v.history.map(q=>q[1])
+ el(p,'p',p===b?v.value[0]+' m · '+(v.value[1]===1?'standard':'higher cadence'):v.value[0]+' hPa · sea '+v.value[1]+' °C')
+ if(h.length>1)el(p,'small','Last 6 h range · '+Math.min(...h)+' – '+Math.max(...h)+(p===b?' m':' hPa'))}
+ picture(a,d.data.cloud,'GOES West · Pacific Southwest infrared · file update',1800)
+}
+async function refresh(file,render,ids){
+ try{let r=await fetch(base+file+'.json',{cache:'no-store',signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error();let d=await r.json()
+ if(file==='lab-summary'){
+ let bytes=x=>Uint8Array.from(x.match(/../g),s=>parseInt(s,16))
+ let key=await crypto.subtle.importKey('raw',bytes('fd4b4054cb7f67e97819c0f4f1d40d440179c75a4ed0d7b18201d86d282d58d1'),'Ed25519',false,['verify'])
+ if(!await crypto.subtle.verify('Ed25519',key,bytes(d.signature),new TextEncoder().encode(d.message)))throw Error()
+ d=JSON.parse(d.message)
+ }
+ render(d)}
+ catch{for(let k of ids)box(k).textContent='Data unavailable. Retrying automatically.'}}
+function agency(d){
+ let p=box('agency');age(p,d.at,1800)
+ el(p,'small','Active one-day USGS forecast windows among the five latest mainshocks with forecasts. These are agency estimates for each sequence, independent of the ODIN test.')
+ let rows=d.rows.filter(v=>v.expires>now()&&v.end>now()&&v.start<=now())
+ if(now()-d.at>1800||!rows.length){el(p,'p','No current forecast verified in this sample.');return}
+ for(let v of rows){
+ link(p,'https://earthquake.usgs.gov/earthquakes/eventpage/'+v.id+'/oaf/overview',v.title+' ↗')
+ el(p,'p','Chance of at least one M5+ aftershock · '+(v.prob*100).toPrecision(3)+'% for the full window')
+ el(p,'small',date(v.start)+' – '+date(v.end)+' UTC · '+v.model)}
+}
+function tick(){refresh('after',agency,['agency']);refresh('lab-summary',models,['race','cal','cross','bursts']);refresh('buoys',ocean,['air','dart']);refresh('land',ground,['land'])}
+refresh('replay',replay,['rep']);tick();setInterval(tick,120000)
+})()
+</script>

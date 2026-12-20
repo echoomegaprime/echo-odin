@@ -1,0 +1,8 @@
+[Unit]
+Description=Check opted-in ODINTHOR devices
+[Timer]
+OnActiveSec=5s
+OnUnitActiveSec=60s
+AccuracySec=5s
+[Install]
+WantedBy=timers.target
