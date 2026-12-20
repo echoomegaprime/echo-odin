@@ -26,6 +26,10 @@ export function tracker({add,section,body,json,stamp,flare}){
    for(let e of d.arrivals){
     let item=section(out,(Date.parse(e.time_utc)<=Date.now()?'Past estimate · ':'Estimate · ')+e.time_utc)
     add(item,'p','Run '+e.id+' · issued '+e.issued_utc)
+    for(let x of e.inputs||[])add(item,'p','Source CME · '+x.start_utc+' · '+(x.speed??'—')+' km/s at input')
+    if(e.minor||e.glancing)add(item,'small',e.minor?'Model suggests minor impact':'Model suggests a glancing blow')
+    const near=d.alerts.filter(a=>Math.abs(Date.parse(e.time_utc)-Date.parse(a.time_utc))<10800000)
+    if(Date.parse(e.time_utc)<Date.now()&&fresh('alerts'))add(item,'small',near.length+' NOAA geomagnetic bulletins in retrieved records within ±3 h. Timing alone cannot verify arrival.')
     if(e.link?.startsWith('https://ccmc.gsfc.nasa.gov/DONKI/')){let a=add(item,'a','NASA model run ↗');a.href=e.link;a.target='_blank';a.rel='noopener'}
    }
    add(out,'small','Multiple runs can describe the same shock. No flare association assumed.')

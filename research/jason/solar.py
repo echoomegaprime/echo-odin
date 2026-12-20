@@ -81,7 +81,10 @@ def normalize(key,rows):
                 continue
             link=r.get('link') or ''
             out.append(dict(time_utc=stamp(r['estimatedShockArrivalTime']),issued_utc=stamp(r['modelCompletionTime']),
-                            id=r['simulationID'],link=link if link.startswith('https://ccmc.gsfc.nasa.gov/DONKI/') else None))
+                            id=r['simulationID'],minor=r.get('isEarthMinorImpact'),glancing=r.get('isEarthGB'),
+                            inputs=[dict(start_utc=stamp(x['cmeStartTime']),id=x.get('CMEID'),speed=x.get('speed'))
+                                    for x in (r.get('cmeInputs') or []) if x.get('cmeStartTime')],
+                            link=link if link.startswith('https://ccmc.gsfc.nasa.gov/DONKI/') else None))
     return sorted(out,key=lambda r:r['time_utc'],reverse=True)
 
 def fetch(key,now,old):
@@ -93,6 +96,8 @@ def fetch(key,now,old):
     if when and utc(when)>now:
         when=None
         data=None
+    if key=='donki' and data and 'inputs' not in data[0]:
+        when=None
     status='cached'
     if not when or (now-utc(when)).total_seconds()>=TTL.get(key,0):
         url=URLS[key]
