@@ -127,7 +127,7 @@ const TEMPLATE = `
 <div class="og-replay og-panel" data-k="replay" hidden></div>
 <div class="og-card og-panel" data-k="card" hidden role="dialog" aria-live="polite"></div>
 <div class="og-gate" data-k="gate" hidden><button type="button">Explore the globe</button></div>
-<footer class="og-foot"><span>Odin is a research model scored in public — not an official earthquake or tsunami warning. For alerts use USGS and local authorities.</span><span>Quakes: <a href="https://earthquake.usgs.gov/earthquakes/map/" target="_blank" rel="noopener">USGS</a> · Earth: NASA Blue Marble &amp; Black Marble · Model: Jason · Build: Echo</span></footer>
+<footer class="og-foot"><span>Odin is a research model scored in public — not an official earthquake or tsunami warning. For alerts use USGS and local authorities.</span><span>Quakes: <a href="https://earthquake.usgs.gov/earthquakes/map/" target="_blank" rel="noopener">USGS</a> · Earth: NASA Blue Marble &amp; Black Marble · Model: Jason Bell · Build: Echo</span></footer>
 <div class="og-loading" data-k="loading"><div class="og-loader"><div class="og-ring"></div><span>ACQUIRING ORBIT</span></div></div>
 `;
 

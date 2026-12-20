@@ -105,4 +105,3 @@ def run(k):
  if record['ok'] and k!='usgs':atomic(root/(k+'.json'),dump(dict(at=int(time.time()),data=record['data'])))
 if __name__=='__main__':
  with cf.ThreadPoolExecutor(8) as pool:list(pool.map(run,sources))
-

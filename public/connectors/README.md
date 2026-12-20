@@ -22,4 +22,4 @@ Run `python build_downloads.py` to regenerate both archives and [SHA256SUMS.txt]
 
 Mount `handle_mcp(handler, snapshot_path, earthquakes_path)` at both spellings of `/mcp`. Its boolean return indicates whether it answered the request. The origin server handles the rest of its routing normally. Serve only the `downloads/` contents from the public downloads endpoint. The connector itself reads two local, publicly projected JSON files. It never forwards request URLs or credentials to another service.
 
-Jason — Coding Innovator and Designer. Echo — Builder and Finisher.
+Jason Bell — Coding Innovator and Designer. Echo — Builder and Finisher.

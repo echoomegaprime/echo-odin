@@ -1,6 +1,6 @@
 # Odin SCPM
 
-Jason is the Coding Innovator and Designer. Echo is the Builder and Finisher.
+Jason Bell is the Coding Innovator and Designer. Echo is the Builder and Finisher.
 
 Keep model output identifiable as experimental. Distinguish observed USGS earthquakes from Odin model projections and report the denominator when quoting historical scores.
 
