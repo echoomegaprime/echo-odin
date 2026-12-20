@@ -1,0 +1,27 @@
+<script>
+(()=>{
+ const stat=document.querySelector('[data-k="score2"]'),box=document.querySelector('.og-score')
+ if(stat){stat.nextElementSibling.textContent='Historical hits';stat.parentNode.title='Past matches only. Live forecast performance is measured separately.'}
+ if(!box)return
+ box.querySelector('h3').textContent='Historical matches'
+ const link=document.createElement('a')
+ link.id='forward';link.href='/globe/watch/#experiment';link.target='_top'
+ link.style.cssText='display:block;color:#8feada;font:12px/1.5 system-ui;pointer-events:auto'
+ link.textContent='Checking live trial…';box.append(link)
+ const hex=s=>Uint8Array.from(s.match(/../g),x=>parseInt(x,16))
+ let last=0
+ async function refresh(){
+ try{
+ const r=await fetch('/globe/data/trial-signed.json',{cache:'no-store',signal:AbortSignal.timeout(10000)})
+ if(!r.ok)throw Error()
+ const v=await r.json(),key=await crypto.subtle.importKey('raw',hex('fd4b4054cb7f67e97819c0f4f1d40d440179c75a4ed0d7b18201d86d282d58d1'),'Ed25519',false,['verify'])
+ if(!await crypto.subtle.verify('Ed25519',key,hex(v.signature),new TextEncoder().encode(v.message)))throw Error()
+ const d=JSON.parse(v.message),age=Date.now()/1000-d.checked
+ if(d.protocol!=='ODIN-hour-v1'||!Number.isFinite(age)||age>300||age< -30||d.checked<last)throw Error()
+ last=d.checked
+ link.textContent='Live trial ↗ '+d.pending+' pending · '+d.scored+' scored'+(d.overdue?' · '+d.overdue+' overdue':'')
+ }catch{link.textContent='Live trial unavailable ↗'}
+ }
+ refresh();setInterval(refresh,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
+})()
+</script>

@@ -1,3 +1,4 @@
+from recheck import audit
 from issue import *
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 pin='fd4b4054cb7f67e97819c0f4f1d40d440179c75a4ed0d7b18201d86d282d58d1'
@@ -6,7 +7,7 @@ dest=Path('../public/globe/data')
 def read(db):
  a={};b={}
  for kind,t,body,sig in db.execute('select * from ledger order by start'):
-  pub.verify(bytes.fromhex(sig),body.encode());d=json.loads(body)
+  pub.verify(bytes.fromhex(sig),body.encode());d=json.loads(body);validate(kind,t,d)
   assert d['protocol']==proto and d['start']==t and kind==d['kind'] and t%3600==0
   if kind=='issue':
    assert 300<=t-d['issued']<=1800 and d['zones']==list(map(list,zones)) and len(d['rows'])==5
@@ -38,12 +39,16 @@ def judge():
  db=dbopen();now=int(time.time());a,b=read(db)
  for t in sorted(a.keys()-b.keys())[:24]:
   if now<t+90000:break
-  ev=query(t,t+3600)
+  try:
+   ev=query(t,t+3600)
+   validate('outcome',t,dict(checked=int(time.time()),events=ev))
+  except Exception as e:
+   print('outcome pending',t,type(e).__name__);continue
   record(db,'outcome',t,dict(checked=int(time.time()),events=ev))
  a,b=read(db)
  if not a:raise ValueError('no issues')
  latest=a[max(a)]
- result=dict(checked=int(time.time()),first=min(a),issued=5*len(a),pending=5*(len(a)-len(b)),gaps=max(0,(now+300-min(a))//3600+1-len(a)),latest=latest,protocol=proto,publicKey=pin,**score(a,b))
+ result=dict(checked=int(time.time()),first=min(a),issued=5*len(a),pending=5*(len(a)-len(b)),gaps=max(0,(now+300-min(a))//3600+1-len(a)),latest=latest,overdue=5*sum(now>=t+90000 for t in a.keys()-b.keys()),late=5*sum(b[t]["checked"]>t+90300 for t in b),sourceAge=latest["issued"]-stamp(latest["source"]),audit=audit(dest,pub,b,now),protocol=proto,publicKey=pin,**score(a,b))
  save(dest/'forecast-index.json',dict(issues=sorted(a),outcomes=sorted(b),publicKey=pin))
  raw=json.dumps(result,separators=(',',':'),allow_nan=False)
  save(dest/'trial-signed.json',dict(message=raw,signature=key().sign(raw.encode()).hex()))

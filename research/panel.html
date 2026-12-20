@@ -33,7 +33,7 @@ function picture(p,v,alt,limit){if(!v){el(p,'small',alt+' unavailable');return}a
 function replay(d){
  let b=box('rep')
  el(b,'p',d.count.toLocaleString()+' USGS M5+ events worldwide · 2000–2025')
- el(b,'small','Fitted 2000–2015. Tested 2016–2025 in five 300 km zones. Positive skill means lower Brier error than the fixed local rate.')
+ el(b,'small','Retrospective catalog includes later revisions. Positive zone-hours can include multiple events. Fitted 2000–2015. Tested 2016–2025 in five 300 km zones. Positive skill means lower Brier error than the fixed local rate.')
  tab(b,['Zone','M5+ hours','Skill'],d.rows.map(r=>[r.name,r.events,pct(1-r.decay/r.base)]))
  el(b,'p','Overall relative skill '+pct(d.skill)+' · 95% interval '+d.interval.map(pct).join(' to '))
  el(b,'small','5,000 whole-year resamples. The interval includes zero. Improved forecasting has not been established.')

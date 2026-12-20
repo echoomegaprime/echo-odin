@@ -51,12 +51,20 @@ def shadow(db):
  out={}
  for t,body,sig in db.execute('select * from shadow order by t'):
   pub.verify(bytes.fromhex(sig),body.encode());d=json.loads(body);assert d['start']==t and t-d['issued']>=300
+  for z,r in zip(zones,d['rows'],strict=True):
+   if z[0]!=r['zone'] or not all(type(r[k]) in (int,float) and 0<=r[k]<=1 for k in ('p','base')):raise ValueError('invalid comparison')
   out[t]=d['rows']
   f=dest/f'decay-{t}.json'
   if not f.exists():save(f,dict(message=body,signature=sig))
  return out
 def metrics(rows):
  if not rows:return {}
+ rows=sorted(rows,key=lambda r:r[:2])
+ prev=None;names={z[0] for z in zones}
+ for t,n,y0,flag,p in rows:
+  if prev==(t,n) or t%3600 or n not in names or y0 not in (0,1) or type(flag)!=bool:raise ValueError('invalid zone-hour')
+  if not p or p.keys()!=rows[0][4].keys() or not all(type(v) in (int,float) and 0<=v<=1 for v in p.values()):raise ValueError('invalid model')
+  prev=t,n
  y=np.array([r[2] for r in rows]);models={}
  for k in rows[0][4]:
   v=np.array([r[4][k] for r in rows])

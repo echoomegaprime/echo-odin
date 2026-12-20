@@ -1,3 +1,4 @@
+from quality import validate
 from catalog import *
 import subprocess,sqlite3,os
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -14,6 +15,7 @@ def key():
   with os.fdopen(os.open(path,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600),'wb') as f:f.write(Ed25519PrivateKey.generate().private_bytes_raw())
  return Ed25519PrivateKey.from_private_bytes(path.read_bytes())
 def record(db,kind,start,d):
+ validate(kind,start,d)
  raw=json.dumps(dict(protocol=proto,kind=kind,start=start,**d),sort_keys=True,separators=(',',':'),allow_nan=False)
  sig=key().sign(raw.encode()).hex()
  with db:db.execute('insert into ledger values(?,?,?,?)',(kind,start,raw,sig))

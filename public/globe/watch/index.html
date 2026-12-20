@@ -32,6 +32,10 @@ async function show(){
  res.replaceChildren();zones.replaceChildren()
  function line(n,t){let p=document.createElement('p');p.textContent=t;n.append(p)}
  line(res,(now>=f.start+3600?'Expired · ':'')+'Latest signed window · '+date(f.start)+' – '+date(f.start+3600).slice(11)+' UTC · '+f.rows.filter(x=>x.flag).length+' of 5 positive signals')
+ if(d.audit){
+ line(res,'Latest snapshot age at issue '+d.sourceAge+'s · '+d.overdue+' zone-hours overdue · '+d.late+' scored late')
+ line(res,'USGS recheck 7 days after close · '+d.audit.rechecked+' zone-hours reviewed · '+d.audit.revised+' outcomes changed · '+d.audit.outstanding+' due. Original scores stay fixed.')
+ }
  if(!d.scored)line(res,'No accuracy estimate yet. First review due '+date(d.first+90000)+' UTC.')
  else{
  line(res,d.hits+' hits · '+d.misses+' misses · '+d.false+' false alarms · '+d.quiet+' correct negatives')
@@ -45,7 +49,8 @@ show();setInterval(show,60000)
 })()
 </script>
 <p><a href="#lab">Research lab · model tests, radar, buoys and aftershock outlooks ↓</a></p><main>
-<article><details open style="border:0;padding:0"><summary style="font-size:18px;font-weight:bold">US · National Weather Service</summary><a href="https://www.weather.gov/">Official warnings ↗</a><input id=filter placeholder="Filter by area or event" aria-label="Filter weather alerts"><div id=nws></div></details></article>
+<article><details open style="border:0;padding:0"><summary style="font-size:18px;font-weight:bold">US · National Weather Service</summary><a href="https://www.weather.gov/">Official warnings ↗</a><input id=filter placeholder="Filter by area or event" aria-label="Filter weather alerts"><label style="display:block;margin:8px 0"><input type="checkbox" id="keepArea" style="width:auto"> Remember this filter on this device</label>
+<small id="filterNote">Text matches only. Check official alerts for your exact location.</small><div id=nws></div></details></article>
 <article><details open style="border:0;padding:0"><summary style="font-size:18px;font-weight:bold">Tsunami bulletins</summary><a href="https://www.tsunami.gov/">Check current status at NOAA ↗</a><p>Last issued bulletin per center. Historical messages do not describe current danger.</p><div id=PHEB></div><div id=PAAQ></div></details></article>
 <article><details open style="border:0;padding:0"><summary style="font-size:18px;font-weight:bold">Hurricanes &amp; typhoons</summary><a href="https://www.nhc.noaa.gov/">NHC ↗</a> · <a href="https://www.metoc.navy.mil/jtwc/jtwc.html">JTWC ↗</a><div id=at></div><div id=ep></div><div id=cp></div><div id=JTWC></div></details></article>
 <article><details open style="border:0;padding:0"><summary style="font-size:18px;font-weight:bold">USGS · Recorded earthquakes</summary><a href="/globe/">View corridors and events ↗</a><p>Past 24 hours · M2.5+ · detections after onset</p><div id=usgs></div></details></article>
@@ -87,7 +92,7 @@ function picture(p,v,alt,limit){if(!v){el(p,'small',alt+' unavailable');return}a
 function replay(d){
  let b=box('rep')
  el(b,'p',d.count.toLocaleString()+' USGS M5+ events worldwide · 2000–2025')
- el(b,'small','Fitted 2000–2015. Tested 2016–2025 in five 300 km zones. Positive skill means lower Brier error than the fixed local rate.')
+ el(b,'small','Retrospective catalog includes later revisions. Positive zone-hours can include multiple events. Fitted 2000–2015. Tested 2016–2025 in five 300 km zones. Positive skill means lower Brier error than the fixed local rate.')
  tab(b,['Zone','M5+ hours','Skill'],d.rows.map(r=>[r.name,r.events,pct(1-r.decay/r.base)]))
  el(b,'p','Overall relative skill '+pct(d.skill)+' · 95% interval '+d.interval.map(pct).join(' to '))
  el(b,'small','5,000 whole-year resamples. The interval includes zero. Improved forecasting has not been established.')
@@ -182,7 +187,14 @@ function render(k){
  let box=add(root,'div','');box.className='rows'
  if(k==='nws'){
  let rows=d.filter(a=>a[3]>now()&&(a[0]+' '+a[1]).toLowerCase().includes(by('filter').value.trim().toLowerCase()))
- add(box,'p',rows.length+' matching notices · expand for instructions')
+ const rank={Extreme:0,Severe:1,Moderate:2,Minor:3}
+ rows.sort((a,b)=>(rank[a[2]]??4)-(rank[b[2]]??4)||a[3]-b[3])
+ add(box,'p',rows.length+' matching notices · highest severity first'+(by('filter').value.trim()?' · filter active':''))
+ if(by('filter').value.trim()){
+ let clear=add(box,'button','Show all US notices')
+ clear.onclick=()=>{by('filter').value='';by('keepArea').checked=false;saveFilter();render('nws')}
+ if(!rows.length)add(box,'strong',' No text matches. This does not establish safety.')
+ }
  for(let [event,area,sev,end,sent,id,instr] of rows){let el=add(box,'details','');el.dataset.id=id;el.open=opened.has(id);add(el,'summary',event+' · '+area);add(el,'small',sev+' · sent '+sent+' · valid until '+fmt(end));add(el,'p',instr||'See original notice');if(id.startsWith('https://api.weather.gov/alerts/'))add(el,'a','Source record ↗').href=id}
  }else if(k==='sat'){
  let q=by('search').value.toLowerCase(),rows=d.rows.filter(r=>(r[0]+' '+r[1]).toLowerCase().includes(q))
@@ -243,7 +255,14 @@ function status(){
  if((k==='PAAQ'||k==='PHEB')&&r.data.some(a=>a[3]<=now()&&!a.expired)){r.data.forEach(a=>a.expired=a[3]<=now());render(k)}
  }
 }
-by('filter').oninput=()=>render('nws');by('search').oninput=()=>render('sat')
+const pref='odin.nws.filter',filterInput=by('filter'),remember=by('keepArea')
+ try{filterInput.value=localStorage.getItem(pref)||'';remember.checked=!!filterInput.value}catch{}
+ function saveFilter(){
+ try{if(remember.checked)localStorage.setItem(pref,filterInput.value);else localStorage.removeItem(pref)}
+ catch{remember.checked=false;by('filterNote').textContent='Storage unavailable. Check your browser settings.'}
+ }
+ remember.onchange=saveFilter
+ filterInput.oninput=()=>{saveFilter();render('nws')};by('search').oninput=()=>render('sat')
 addEventListener('offline',()=>{beat=0;status()})
 addEventListener('online',()=>{tick();status()})
 tick();status();setInterval(status,1000);setInterval(()=>{if(now()-beat>22)tick();else for(let k of ['sat','l1','jpl',...feeds.filter(k=>!cache[k]||now()-cache[k].at>70)])pull(k)},30000)
