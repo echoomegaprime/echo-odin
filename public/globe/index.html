@@ -58,7 +58,7 @@ const sun=document.querySelector('.og-sun');if(!sun)return
 const times=document.createElement('div');times.id='swpc-time';times.textContent='Connecting to NOAA…';sun.append(times)
 if(location.search.includes('embed=1'))return
 document.querySelector('#app').insertAdjacentHTML('beforeend',`<details id=weather><summary>☀ &nbsp; SPACE WEATHER</summary>
-<a href="/globe/watch/" target="_top">Hazards &amp; spacecraft ↗</a><div id=sourceClock></div><div id=sunbox><img id=suvi alt="GOES solar UV"><div><small>GOES · 131 Å</small><div id=imgTime>Loading…</div><p id=burst>Checking flare reports…</p></div></div>
+<a href="/globe/watch/" target="_top">Hazards &amp; spacecraft ↗</a> · <a href="/globe/watch/#protect" target="_top">My safety desk ↗</a><div id=sourceClock></div><div id=sunbox><img id=suvi alt="GOES solar UV"><div><small>GOES · 131 Å</small><div id=imgTime>Loading…</div><p id=burst>Checking flare reports…</p></div></div>
 <small>X-ray flux · 6 h · log scale</small><canvas id=plot width=540 height=112></canvas>
 <div id=near></div><small>Upstream solar wind · L1</small><div id=up></div>
 <canvas id=flow width=540 height=116></canvas><div id=noteWx></div>

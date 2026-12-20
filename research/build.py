@@ -36,3 +36,10 @@ p.write_text(s)
 earth=subprocess.check_output(['git','show','3c1d5bb:public/globe/index.html']).decode()
 assert earth.count('</body>')==1
 Path('../preview/globe/index.html').write_text(earth.replace('</body>',Path('../prospective/status.html').read_text()+'</body>'))
+safe=Path('../protect')
+s=p.read_text().replace('It does not send emergency notifications.', 'Optional notices work only while this page is open.').replace('<details id="experiment"',(safe/'panel.html').read_text()+'<details id="experiment"').replace('</script></html>','</script><script>'+ (safe/'safety.js').read_text()+'</script></html>')
+assert s.count('id="protect"')==1 and 'function nearby' in s
+p.write_text(s)
+p.with_name('offline.js').write_bytes((safe/'offline.js').read_bytes())
+e=Path('../preview/globe/index.html')
+e.write_text(e.read_text().replace('Hazards &amp; spacecraft ↗','Hazards &amp; spacecraft ↗</a> · <a href="/globe/watch/#protect" target="_top">My safety desk ↗'))

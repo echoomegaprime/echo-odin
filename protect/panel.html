@@ -1,0 +1,60 @@
+<style>
+#protect{scroll-margin-top:52px;background:linear-gradient(125deg,#102b38,#071623 75%);border:1px solid #336477;border-radius:16px;padding:14px 18px;margin:16px 0;overflow-wrap:anywhere}
+#protect summary{font-weight:650}#protect>summary{font-size:19px}
+#protect button,#protect .action{border:1px solid #457482;background:#102e3f;color:#affff0;padding:9px 13px;border-radius:8px;cursor:pointer;font:inherit;display:inline-block;margin:4px 5px 4px 0}
+#protect button:hover,#protect .action:hover{background:#1c4957}
+#protect .primary{background:#83ecda;color:#09212b;font-weight:700}
+#protect .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,305px),1fr));gap:12px}
+#protect .coords{display:flex;gap:9px;flex-wrap:wrap}#protect label{min-width:0;flex:1 1 100px}
+#protect input[type=checkbox]{width:auto;accent-color:#83ecda}
+#protect .place{border-left:3px solid #5594af;background:#06152288;padding:13px;margin:10px 0;border-radius:6px}
+#protect .urgent{border-left:3px solid #ffac69;padding:9px;background:#382522}
+#protect small{display:block;color:#aec7d8}#protect .tip{color:#ffd399}
+#protect :focus-visible{outline:3px solid #fff}
+</style>
+<details open id="protect"><summary>My safety desk · US locations</summary>
+<p>Keep official phone alerts enabled. This page can miss or delay notices. It checks saved points while open. Closing it stops monitoring.</p>
+<div id="locations"></div>
+<details id="newPlace"><summary>＋ Watch a location</summary>
+<form id="placeForm">
+<div class="coords"><label>Place name<input id="placeName" maxlength="36" required autocomplete="off"></label>
+<label>Latitude<input id="north" type="number" min="-90" max="90" step="any" required></label>
+<label>Longitude<input id="east" type="number" min="-180" max="180" step="any" required></label></div>
+<button type="button" id="locate">Use current position</button><small id="accuracy"></small>
+<p><label><input type="checkbox" required> Send these coordinates to the US National Weather Service for point alerts every minute while this page is open. Save on this device until removed.</label></p>
+<button class="primary">Save location</button><span id="placeStatus" role="status"></span>
+</form></details>
+<div class="grid">
+<div>
+<details><summary>Browser notices &amp; spoken alerts</summary>
+<p>Current and new Severe or Extreme NWS notices at your points only. Browser suspension can interrupt delivery. No background push, automated calls or SMS.</p>
+<button id="enableAlerts">Enable browser notices</button>
+<p><label><input type="checkbox" id="speak"> Speak event and place on this page</label></p>
+<small id="delivery" role="status"></small><small id="activity"></small>
+</details>
+<details><summary>Family check-in &amp; offline plan</summary>
+<label>Meeting place or family plan<input id="meeting" maxlength="180" autocomplete="off"></label>
+<button id="savePlan">Save plan locally</button><button id="clearPlan">Erase plan</button>
+<small id="planState" role="status"></small>
+<p>Choose a contact and confirm delivery in your messaging app. These drafts omit your location and plan.</p>
+<a class="action" id="safe">I’m safe</a><a class="action" id="help">Request a check-in</a>
+<p id="offlineState"></p>
+</details></div>
+<div>
+<details><summary>Evacuation, shelters &amp; road closures</summary>
+<button id="findShelters">Check FEMA open shelters</button><div id="shelters" role="status"></div>
+<small>US directory only. Distances are straight lines. Confirm availability and safe routes with local authorities.</small>
+<p><a href="https://www.fema.gov/mobile-app">FEMA app · emergency shelters and alerts ↗</a></p>
+<p><a href="https://www.redcross.org/get-help/disaster-relief-and-recovery-services/find-an-open-shelter.html">Red Cross open shelters ↗</a></p>
+<p><a href="https://drivetexas.org/">DriveTexas conditions ↗</a> · <a href="https://www.fhwa.dot.gov/trafficinfo/">US state traffic resources ↗</a></p>
+<p><a href="https://www.tsunami.gov/">NOAA tsunami bulletins ↗</a> · <a href="https://www.weather.gov/safety/tsunami">Tsunami preparedness ↗</a></p>
+<small>Follow local evacuation orders. Road links are external. Check current closures before travel.</small>
+</details>
+<details><summary>Earthquakes &amp; overlapping hazards</summary>
+<p>Below each place, check detected USGS earthquakes within 300 km and concurrent NWS hazard types. Distance alone cannot establish shaking or tsunami danger. Overlap does not establish causation.</p>
+<a href="https://www.shakealert.org/">ShakeAlert early warning information ↗</a>
+<p>No direct ShakeAlert delivery. Research forecasts cannot trigger notifications.</p>
+</details>
+<details><summary>Feed timing &amp; research audit</summary><div id="timings"></div>
+<a href="#experiment">Signed forward trial ↓</a> · <a href="#lab">Model comparisons ↓</a>
+</details></div></div></details>

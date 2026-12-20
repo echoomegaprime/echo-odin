@@ -63,7 +63,7 @@ def parse(k,url,refs):
  if k=='usgs':
   j=json.loads(raw);stamp=j['metadata']['generated']/1000;valid(stamp,240)
   if j['type']!='FeatureCollection' or len(j['features'])!=j['metadata']['count']:raise ValueError('partial')
-  return stamp,[{'id':f['id'],'properties':{a:f['properties'][a] for a in ('mag','place','time')}} for f in j['features'] if f['properties']['type']=='earthquake']
+  return stamp,[{'id':f['id'],'geometry':f['geometry'],'properties':{a:f['properties'][a] for a in ('mag','place','time')}} for f in j['features'] if f['properties']['type']=='earthquake']
  x=ET.fromstring(raw)
  if k in ('PAAQ','PHEB'):
   rows=[]
