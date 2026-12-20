@@ -47,6 +47,46 @@ export function atlas(g){
  const bar=add(panel,'header'),title=add(bar,'b','EARTH  /  LAYERS')
  const fold=add(bar,'button','Fold'),off=add(bar,'button','Clear'),hide=add(bar,'button','Close')
  const body=add(panel,'section'),buttons=add(body,'nav')
+ const shortcuts=add(body,'div');shortcuts.style.cssText='display:flex;gap:4px;margin:7px 0;flex-wrap:wrap'
+ const streets=add(body,'div')
+ function street(lat,lon){
+  streets.replaceChildren()
+  lat=Math.max(-85,Math.min(85,lat));const point=lat.toFixed(6)+','+lon.toFixed(6)
+  const leave=add(streets,'button','Close street map');leave.onclick=()=>streets.replaceChildren()
+  const map=add(streets,'iframe');map.title='Street map · '+point
+  map.style.cssText='width:100%;height:260px;display:block;border:none;margin:6px 0'
+  map.src='https://www.openstreetmap.org/export/embed.html?bbox='+[lon-.004,lat-.003,lon+.004,lat+.003].join(',')+'&layer=mapnik&marker='+point
+  add(streets,'small','Pinned '+point+' · zoom and pan inside the map')
+  link(streets,'https://earth.google.com/web/@'+point+',0a,650d,35y,0h,0t,0r','Google Earth')
+  link(streets,'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+point,'Street View')
+  link(streets,'https://www.google.com/maps/@?api=1&map_action=map&center='+point+'&zoom=19&basemap=satellite','Satellite')
+  body.scrollTop=0
+ }
+ add(shortcuts,'button','Street map').onclick=()=>{
+  const p=g.camera.position.clone().normalize()
+  street(Math.asin(p.y)/rad,Math.atan2(p.x,p.z)/rad)
+ }
+ async function town(city){
+  stop();display(true);cursor=null;follow=null;streets.replaceChildren()
+  search.value=city+' area';active.add('cam');controls.cam.setAttribute('aria-pressed','true')
+  await update(true)
+  const row=maps.cam?.rows.find(x=>x[2].startsWith(city+' area'))
+  if(row)focus('cam',row)
+  else add(card,'small','No online '+city+' cameras in the latest directory.')
+ }
+ for(const city of ['Midland','Odessa'])add(shortcuts,'button',city).onclick=()=>town(city)
+ async function snapshot(url,box){
+  box.textContent='Checking TxDOT…'
+  try{
+   const r=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(15000)})
+   if(!r.ok||!r.headers.get('Content-Type')?.startsWith('image/jpeg'))throw Error()
+   const src=URL.createObjectURL(await r.blob())
+   box.replaceChildren()
+   const img=add(box,'img');img.alt='TxDOT roadway snapshot';img.style.cssText='display:block;width:100%;margin:6px 0'
+   img.onload=img.onerror=()=>URL.revokeObjectURL(src);img.src=src
+   add(box,'small','TxDOT frame · '+(r.headers.get('X-TxDOT-Time')||'time unknown')+' Central · may be delayed')
+  }catch{box.textContent='Snapshot unavailable. Check the TxDOT directory.'}
+ }
  const clock=add(body,'output'),slider=add(body,'input')
  slider.type='range';slider.min=0;slider.step=1;slider.setAttribute('aria-label','Observation time')
  const play=add(body,'button','▶ Replay'),latest=add(body,'button','Latest'),refresh=add(body,'button','Refresh')
@@ -86,7 +126,14 @@ export function atlas(g){
   card.replaceChildren()
   const [lat,lon,name,detail,t,url]=row
   add(card,'b',name);add(card,'p',detail);add(card,'small',lat.toFixed(3)+'°, '+lon.toFixed(3)+'° · '+fmt(t))
+  if(!automatic&&streets.childElementCount)street(lat,lon)
+  add(card,'button','Street map here').onclick=()=>street(lat,lon)
   if(k==='cam'&&cursor!==null)add(card,'small','Historical directory only. No archived imagery.')
+  else if(k==='cam'&&url?.startsWith('https://odinthor.echo-op.com/globe/permian/')){
+   const box=add(card,'div');snapshot(url,box)
+   add(card,'button','Refresh image').onclick=()=>snapshot(url,box)
+   link(card,url,'Full image');link(card,'https://its.txdot.gov/its/District/ODA/cameras','TxDOT')
+  }
   else if(k!=='sea')link(card,url,k==='cam'?'Open latest image · frame age varies':'Source')
   if(k==='air'||k==='sea'){
    const track=add(card,'button',follow?'Stop following':'Follow reports')
@@ -111,8 +158,8 @@ export function atlas(g){
    for(const row of maps[k]?.rows||[]){
     if(q&&!(row[2]+' '+row[3]).toLowerCase().includes(q))continue
     add(results,'button',catalog[k][0]+' · '+row[2]).onclick=()=>focus(k,row)
-    if(++count>=12)return
-    if(++shown>=(q?6:1))break
+    if(++count>=(q?60:12))return
+    if(++shown>=(q?50:1))break
    }
   }
   if(q&&!count)add(results,'small','No matching reports in this frame.')
@@ -136,7 +183,7 @@ export function atlas(g){
 
  async function update(reload=false){
   const seq=++pass
-  loading=true;card.replaceChildren()
+  loading=true;if(!reload||cursor!==null||follow)card.replaceChildren()
   if(reload)await Promise.all([...active].map(async k=>{
    try{const m=await get(k);if(seq===pass)meta[k]=m}catch{if(seq===pass)delete meta[k]}
   }))
@@ -164,6 +211,7 @@ export function atlas(g){
     cache.set(id,d);if(cache.size>14)cache.delete(cache.keys().next().value)
     const rows=d.rows.filter(r=>r[4]<=t&&t-r[4]<=m.limit)
     link(box,d.url,d.source)
+    if(k==='cam')link(box,'https://its.txdot.gov/its/District/ODA/cameras','TxDOT')
     if(k==='air'){
      link(box,'https://opendatacommons.org/licenses/odbl/1-0/','License')
      link(box,location.origin+'/globe/atlas/'+id+'.json','Filtered data')
@@ -193,7 +241,7 @@ export function atlas(g){
   b.style.setProperty('--tone',tone);b.setAttribute('aria-pressed','false');b.dataset.atlas=k
   b.onclick=()=>{
    stop()
-   if(active.has(k)){active.delete(k);clear(k);b.textContent='● '+name}
+   card.replaceChildren();if(active.has(k)){active.delete(k);clear(k);b.textContent='● '+name}
    else active.add(k)
    b.setAttribute('aria-pressed',String(active.has(k)))
    update(true)
@@ -202,7 +250,7 @@ export function atlas(g){
  off.onclick=()=>{
   stop();cursor=null;follow=null
   for(const k of active){clear(k);controls[k].setAttribute('aria-pressed','false');controls[k].textContent='● '+catalog[k][0]}
-  active.clear();search.value='';update()
+  active.clear();search.value='';streets.replaceChildren();card.replaceChildren();update()
  }
  latest.onclick=()=>{stop();cursor=null;update(true)}
  refresh.onclick=()=>update(true)
@@ -221,6 +269,10 @@ export function atlas(g){
  setInterval(()=>{if(!loading&&active.size&&cursor===null&&!document.hidden)update(true)},60000)
  document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();if(cursor===null){pass++;loading=false;for(const k of active)clear(k)}}else if(active.size&&cursor===null)update(true)})
  update()
- if(location.hash==='#layers')display(true)
+ function route(){
+  if(location.hash==='#layers')display(true)
+  for(const city of ['Midland','Odessa'])if(location.hash==='#'+city.toLowerCase())town(city)
+ }
+ window.addEventListener('hashchange',route);route()
 }
 atlas(window.__odinGlobe)

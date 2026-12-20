@@ -5,7 +5,7 @@ Earth → Layers or /globe/#layers. Choose one or more feeds. Search enabled rec
 * Planes — selected observed commercial callsigns in a 250 nautical mile radius of Abilene, Texas. ADSB.lol, under ODbL 1.0. The filtered database is separately downloadable from each frame's source panel. Refresh 4 min, expires after 7 min.
 * Ships — named commercial AIS, Baltic region. Fintraffic / digitraffic.fi, CC BY 4.0, joined and filtered by category, age and area. Refresh 2 min, expires after 15 min.
 * Fires — NASA LANCE FIRMS global MODIS and VIIRS thermal anomalies over 24 hours. The most recent pixel per displayed cell is retained on dense days. These can include non-fire heat. Refresh 30 min.
-* Cameras — Austin and Caltrans roadway directories, hourly. Current provider image links only, age and availability vary. No images stored.
+* Cameras — TxDOT Midland–Odessa, Austin and Caltrans roadway directories, hourly. Current provider image links only, age and availability vary. TxDOT stills are fetched on demand and cached in memory for 45 seconds. No image archive. City shortcuts use approximate areas, divided at longitude −102.28.
 * Electric field — NOAA SWPC 3D EMTF, US survey grid. Five-minute refresh. Four previous hourly samples on initial collection where available. Current proxy assumes uniform 50 ohm metres. No direct ground-current observations.
 * Quakes — USGS reported M2.5+ earthquakes over 24 hours. Five-minute refresh. Independent of the base Earth's earthquake control.
 

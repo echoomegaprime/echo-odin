@@ -1,9 +1,9 @@
-"""Public camera directories only. Refresh hourly. Never proxy or archive imagery.
+"""Public camera directories. Refresh hourly. No image archives.
 
 Caltrans https://cwwp2.dot.ca.gov/closed-circuit-television-cameras.html
 City of Austin public domain https://data.austintexas.gov/d/b4k4-adkb
 """
-import csv
+import csv,hashlib
 import io
 import re
 import time
@@ -56,13 +56,35 @@ def _district(n):
         return []
 
 
+def permian():
+    rows=[]
+    try:
+        r=requests.get('https://its.txdot.gov/its/DistrictIts/GetCctvStatusListByDistrict?districtCode=ODA',timeout=12)
+        r.raise_for_status()
+        stamp=int(time.time())
+        for group in r.json()['roadwayCctvStatuses'].values():
+            for c in group:
+                lat,lon=c['latitude'],c['longitude']
+                if not (31.73<=lat<=32.16 and -102.56<=lon<=-101.90):continue
+                if not c.get('hasSnapshot') or c.get('statusDescription')!='Device Online':continue
+                name=c['icd_Id']
+                if not name or len(name)>110:continue
+                city='Midland' if lon>=-102.28 else 'Odessa'
+                link='https://odinthor.echo-op.com/globe/permian/'+hashlib.sha256(name.encode()).hexdigest()[:24]+'.jpg'
+                rows.append([lat,lon,city+' area · '+name,'TxDOT · roadway camera · directory time only',stamp,link])
+    except (requests.RequestException,ValueError,KeyError,TypeError):return []
+    return rows
+
+
 def collect():
     with ThreadPoolExecutor(max_workers=4) as pool:
+        west=pool.submit(permian)
         austin,*ca=pool.map(_district,range(13))
-    by_url={r[5]:r for group in [austin,*ca] for r in group}
+    local=west.result()
+    by_url={r[5]:r for group in [local,austin,*ca] for r in group}
     if not by_url:
         raise RuntimeError('No public traffic camera directories available')
     return dict(source='Caltrans CWWP2 · City of Austin, Texas',
                 url=CAL_INFO if any(ca) else TX_INFO,
-                coverage=f'Austin TX {len(austin)} · California {sum(map(bool,ca))}/12 districts · directory times only. Links open current images, never archived footage.',
+                coverage=f'TxDOT Midland–Odessa {len(local)} · Austin TX {len(austin)} · California {sum(map(bool,ca))}/12 districts · directory times only. Links open current images, never archived footage.',
                 rows=list(by_url.values()))

@@ -131,6 +131,9 @@ class PublicHandler(BaseHTTPRequestHandler):
             self.send_error(405)
             return
         path = unquote(urlsplit(self.path).path)
+        if path.startswith('/globe/permian/'):
+            from permian import dispatch
+            return dispatch(self,path)
         if path in {"/globe", "/plugins"}:
             self.send_response(308)
             self.send_header("Location", path + "/")
