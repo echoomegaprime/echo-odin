@@ -122,6 +122,9 @@ class PublicHandler(BaseHTTPRequestHandler):
         if host not in PUBLIC_HOSTS:
             self.send_error(421)
             return
+        if self.path == "/watch-device":
+            from notice import dispatch
+            return dispatch(self)
         if handle_mcp(self, self.server.snapshot, self.server.quakes):
             return
         if self.command not in {"GET", "HEAD"}:

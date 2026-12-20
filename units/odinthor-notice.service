@@ -1,0 +1,10 @@
+[Unit]
+Description=ODINTHOR opt-in background NWS notices
+[Service]
+Type=oneshot
+WorkingDirectory=/home/forge/odinthor/releases/watch-20261219
+ExecStart=%h/odinthor/notice/env/bin/python -B protect/worker.py
+TimeoutStartSec=160
+UMask=0077
+NoNewPrivileges=yes
+UnsetEnvironment=http_proxy https_proxy HTTP_PROXY HTTPS_PROXY all_proxy ALL_PROXY

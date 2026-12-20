@@ -13,7 +13,7 @@
 #protect :focus-visible{outline:3px solid #fff}
 </style>
 <details open id="protect"><summary>My safety desk · US locations</summary>
-<p>Keep official phone alerts enabled. This page can miss or delay notices. It checks saved points while open. Closing it stops monitoring.</p>
+<p>Keep official phone alerts enabled. This page can miss or delay notices. It checks saved points while open. Closed-tab alerts require separate enrollment below.</p>
 <div id="locations"></div>
 <details id="newPlace"><summary>＋ Watch a location</summary>
 <form id="placeForm">
@@ -27,10 +27,27 @@
 <div class="grid">
 <div>
 <details><summary>Browser notices &amp; spoken alerts</summary>
-<p>Current and new Severe or Extreme NWS notices at your points only. Browser suspension can interrupt delivery. No background push, automated calls or SMS.</p>
+<p>Current and new Severe or Extreme NWS notices at your points only. Browser suspension can interrupt delivery. Use Background weather alerts below for closed-tab delivery.</p>
 <button id="enableAlerts">Enable browser notices</button>
 <p><label><input type="checkbox" id="speak"> Speak event and place on this page</label></p>
 <small id="delivery" role="status"></small><small id="activity"></small>
+</details>
+<details id="network"><summary>Background weather alerts · one US point</summary>
+<p>Optional Web Push for Severe and Extreme NWS notices. Supports compatible browsers even when this tab is closed. Delivery can be delayed or blocked by device settings. Keep official phone alerts on.</p>
+<label>Watch point<select id="pushPoint" style="width:100%;padding:10px;color:#def;background:#092238"></select></label>
+<p><label><input type="checkbox" id="pushConsent"> Save this point and my browser subscription on ODINTHOR for up to 30 days. Check the point with NWS and send notifications through my browser provider, including a setup message.</label></p>
+<button id="joinPush">Enable background alerts</button><button id="stopPush">Stop &amp; erase</button>
+<small id="pushState" role="status"></small>
+<p>Open the setup notification within ten minutes to confirm. Stop before removing this place or clearing browser storage. No SMS or phone calls.</p>
+</details>
+<details id="circle"><summary>Private check-in group</summary>
+<p>Use a separate code for each trusted group. Anyone with the code can read and post. Names are self-reported. Status updates expire after 24 hours. This page checks for updates while open. No location is included.</p>
+<button id="makeRoom">Create group</button><button id="copyRoom">Copy invite code</button>
+<label>Private invite code<input type="password" autocomplete="off" id="roomCode" maxlength="43"></label>
+<button id="enterRoom">Join group</button><button id="exitRoom">Erase my update &amp; leave</button>
+<label>Your display name<input id="member" maxlength="28" autocomplete="off"></label>
+<button id="well">Share “I’m safe”</button><button id="contact">Share “Check on me”</button><button id="received">Share “Message received”</button>
+<small id="roomState" role="status"></small><div id="members"></div>
 </details>
 <details><summary>Family check-in &amp; offline plan</summary>
 <label>Meeting place or family plan<input id="meeting" maxlength="180" autocomplete="off"></label>

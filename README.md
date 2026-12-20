@@ -11,6 +11,8 @@ continuously against live USGS data.
 
 The original earthquake model is experimental. For emergency decisions, follow official warnings. The [December 20 release notes](docs/ODINTHOR-2026-12-20.md) cover data sources, operating limits, verification and deployment.
 
+See [background alert setup and private group instructions](docs/DEVICE-DELIVERY.md) before enrolling a device.
+
 ## Credits
 
 **Jason Bell — Coding Innovator and Designer.** Jason Bell authored the original
