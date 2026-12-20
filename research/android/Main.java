@@ -22,8 +22,11 @@ public class Main extends Activity {
  static void start(Context c){
   if(!enabled(c))return;
   c.startForegroundService(new Intent(c,Monitor.class));
-  c.getSystemService(JobScheduler.class).schedule(new JobInfo.Builder(7,new ComponentName(c,Backup.class))
-    .setPersisted(true).setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setPeriodic(900000).build());
+  try{
+   int result=c.getSystemService(JobScheduler.class).schedule(new JobInfo.Builder(7,new ComponentName(c,Backup.class))
+     .setPersisted(true).setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setPeriodic(900000).build());
+   android.util.Log.i("OdinFeed","Backup scheduled "+result);
+  }catch(RuntimeException e){android.util.Log.e("OdinFeed","Backup unavailable "+e.getClass().getSimpleName());}
  }
  static void stop(Context c){
   synchronized(gate){prefs(c).edit().remove("since").commit();}
