@@ -1,7 +1,8 @@
-<details id="network"><summary>Background weather alerts · one US point</summary>
+<details id="network"><summary>Background alerts · solar and US weather</summary>
 <p>Optional Web Push for Severe and Extreme NWS notices. Supports compatible browsers even when this tab is closed. Delivery can be delayed or blocked by device settings. Keep official phone alerts on.</p>
 <label>Watch point<select id="pushPoint" style="width:100%;padding:10px;color:#def;background:#092238"></select></label>
 <p><label><input type="checkbox" id="pushConsent"> Save this point and my browser subscription on ODINTHOR for up to 30 days. Check the point with NWS and send notifications through my browser provider, including a setup message.</label></p>
+<p><label><input type="checkbox" id="solarConsent"> Also send solar alerts for all reported flare classes, NASA Earth arrival estimates and NOAA geomagnetic alerts. Messages may be frequent. Estimates can change.</label></p>
 <button id="joinPush">Enable background alerts</button><button id="stopPush">Stop &amp; erase</button>
 <small id="pushState" role="status"></small>
 <p>Open the setup notification within ten minutes to confirm. Stop before removing this place or clearing browser storage. No SMS or phone calls.</p>

@@ -24,11 +24,13 @@ def setup():
  ROOT.mkdir(mode=0o700,exist_ok=True)
  with store() as db:
   db.execute('create table if not exists devices(id text primary key,url text unique,sub text,point text,expires integer,challenge text,status text,checked integer)')
+  db.execute('create table if not exists solar_optin(id text primary key,since integer)')
   db.execute('create table if not exists sent(id text,event text,expires integer,primary key(id,event))')
   db.execute('create table if not exists family(room text,seat text,data text,expires integer,primary key(room,seat))')
   db.execute('create table if not exists throttle(k text primary key,t integer,n integer)')
 def clean(db,now):
  for table in ['devices','sent','family']:db.execute('delete from '+table+' where expires<=?',(now,))
+ db.execute('delete from solar_optin where id not in (select id from devices)')
  db.execute('delete from sent where id not in (select id from devices)')
  db.execute('delete from throttle where t<?',(now-3600,))
 def action(d,source):
@@ -51,6 +53,7 @@ def action(d,source):
     db.execute('insert or replace into family values(?,?,?,?)',(ident,seat,d['data'],now+86400))
    return dict(rows=[r[0] for r in db.execute('select data from family where room=? order by expires desc',(ident,))])
   if op=='stop':
+   db.execute('delete from solar_optin where id=?',(ident,))
    db.execute('delete from devices where id=?',(ident,));db.execute('delete from sent where id=?',(ident,));return dict(status='off')
   if op=='join':
    sub=d['sub'];point=d['point']
@@ -60,11 +63,12 @@ def action(d,source):
    lat,lon=map(float,point.split(','));require(abs(lat)<=90 and abs(lon)<=180)
    require(db.execute('select count(*) from devices').fetchone()[0]<100)
    db.execute('insert into devices values(?,?,?,?,?,?,?,0)',(ident,sub['endpoint'],json.dumps(dict(endpoint=sub['endpoint'],keys=sub['keys'])),point,now+600,secrets.token_urlsafe(32),'queued'))
+   if d.get('solar') is True:db.execute('insert into solar_optin values(?,?)',(ident,now))
   if op=='confirm':
    require(db.execute("update devices set expires=?,status='confirmed',challenge=null where id=? and challenge=? and status in ('queued','sent')",(now+30*86400,ident,d['challenge'])).rowcount==1)
   require(op in ('join','status','confirm'))
   row=db.execute('select status,expires,checked from devices where id=?',(ident,)).fetchone()
-  return dict(status=row[0],expires=row[1],checked=row[2]) if row else dict(status='off')
+  return dict(status=row[0],expires=row[1],checked=row[2],solar=bool(db.execute('select 1 from solar_optin where id=?',(ident,)).fetchone())) if row else dict(status='off')
 def dispatch(h):
  h.close_connection=True
  if not LIMIT.acquire(False):return h.send_error(503)

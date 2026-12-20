@@ -38,10 +38,11 @@
 <p><label><input type="checkbox" id="speak"> Speak event and place on this page</label></p>
 <small id="delivery" role="status"></small><small id="activity"></small>
 </details>
-<details id="network"><summary>Background weather alerts · one US point</summary>
+<details id="network"><summary>Background alerts · solar and US weather</summary>
 <p>Optional Web Push for Severe and Extreme NWS notices. Supports compatible browsers even when this tab is closed. Delivery can be delayed or blocked by device settings. Keep official phone alerts on.</p>
 <label>Watch point<select id="pushPoint" style="width:100%;padding:10px;color:#def;background:#092238"></select></label>
 <p><label><input type="checkbox" id="pushConsent"> Save this point and my browser subscription on ODINTHOR for up to 30 days. Check the point with NWS and send notifications through my browser provider, including a setup message.</label></p>
+<p><label><input type="checkbox" id="solarConsent"> Also send solar alerts for all reported flare classes, NASA Earth arrival estimates and NOAA geomagnetic alerts. Messages may be frequent. Estimates can change.</label></p>
 <button id="joinPush">Enable background alerts</button><button id="stopPush">Stop &amp; erase</button>
 <small id="pushState" role="status"></small>
 <p>Open the setup notification within ten minutes to confirm. Stop before removing this place or clearing browser storage. No SMS or phone calls.</p>
@@ -643,7 +644,7 @@ async function inspectPush(){
  const label=places.get(read('point'))?.point.name||'previously saved point'
  if(d.status==='off'){write('device','');write('point','');statusPush('Subscription expired or removed.');return}
  if(d.status==='confirmed'&&(!d.checked||Math.abs(Date.now()/1000-d.checked)>180))d.status='delayed'
- statusPush(label+' · '+d.status+' · expires '+new Date(d.expires*1000).toLocaleString()+(d.checked>0?' · checked '+clock(d.checked*1000):''))
+ statusPush(label+(d.solar?' · solar on':' · weather only')+' · '+d.status+' · expires '+new Date(d.expires*1000).toLocaleString()+(d.checked>0?' · checked '+clock(d.checked*1000):''))
  }catch{statusPush('Cannot verify enrollment. Check official sources.')}
 }
 $('joinPush').onclick=async()=>{
@@ -658,7 +659,7 @@ $('joinPush').onclick=async()=>{
  const {key}=await api({op:'key'})
  const sub=await sw.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:unpack(key)})
  if(!write('device',token)||!write('point',point))throw Error()
- await api({op:'join',token,point,sub:sub.toJSON()})
+ await api({op:'join',token,point,solar:$('solarConsent').checked,sub:sub.toJSON()})
  $('pushConsent').checked=false
  statusPush('Queued. Open the setup notification to confirm.')
  }catch(e){statusPush('Setup incomplete · '+e.name+'. Stop and retry in a supported browser outside private mode.')}

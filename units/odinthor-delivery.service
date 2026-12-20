@@ -1,0 +1,10 @@
+[Unit]
+Description=ODINTHOR private solar notice queue
+[Service]
+Type=oneshot
+WorkingDirectory=%h/odinthor/releases/watch-20261219
+ExecStart=%h/odinthor/notice/env/bin/python -B research/jason/dispatch.py
+TimeoutStartSec=95
+NoNewPrivileges=yes
+UMask=0077
+UnsetEnvironment=http_proxy https_proxy HTTP_PROXY HTTPS_PROXY all_proxy ALL_PROXY

@@ -21,7 +21,7 @@ async function inspectPush(){
  const label=places.get(read('point'))?.point.name||'previously saved point'
  if(d.status==='off'){write('device','');write('point','');statusPush('Subscription expired or removed.');return}
  if(d.status==='confirmed'&&(!d.checked||Math.abs(Date.now()/1000-d.checked)>180))d.status='delayed'
- statusPush(label+' · '+d.status+' · expires '+new Date(d.expires*1000).toLocaleString()+(d.checked>0?' · checked '+clock(d.checked*1000):''))
+ statusPush(label+(d.solar?' · solar on':' · weather only')+' · '+d.status+' · expires '+new Date(d.expires*1000).toLocaleString()+(d.checked>0?' · checked '+clock(d.checked*1000):''))
  }catch{statusPush('Cannot verify enrollment. Check official sources.')}
 }
 $('joinPush').onclick=async()=>{
@@ -36,7 +36,7 @@ $('joinPush').onclick=async()=>{
  const {key}=await api({op:'key'})
  const sub=await sw.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:unpack(key)})
  if(!write('device',token)||!write('point',point))throw Error()
- await api({op:'join',token,point,sub:sub.toJSON()})
+ await api({op:'join',token,point,solar:$('solarConsent').checked,sub:sub.toJSON()})
  $('pushConsent').checked=false
  statusPush('Queued. Open the setup notification to confirm.')
  }catch(e){statusPush('Setup incomplete · '+e.name+'. Stop and retry in a supported browser outside private mode.')}
