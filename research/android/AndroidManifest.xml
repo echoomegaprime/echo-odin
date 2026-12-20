@@ -1,0 +1,18 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.echoop.odinthor.solar" android:versionName="1.0" android:versionCode="1">
+<uses-sdk android:minSdkVersion="33" android:targetSdkVersion="36"/>
+<uses-permission android:name="android.permission.SEND_SMS"/>
+<uses-permission android:name="android.permission.INTERNET"/>
+<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
+<application android:label="ODINTHOR Solar" android:allowBackup="false" android:usesCleartextTraffic="false" android:theme="@android:style/Theme.Material.NoActionBar">
+<activity android:name=".Main" android:exported="true">
+<intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+</activity>
+<service android:name=".Main$Monitor" android:exported="false" android:foregroundServiceType="specialUse">
+<property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-started space weather monitor with visible stop control and SMS to two fixed contacts"/>
+</service>
+<service android:name=".Main$Backup" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE"/>
+<receiver android:name=".Main$Receipt" android:exported="false"/>
+</application></manifest>
