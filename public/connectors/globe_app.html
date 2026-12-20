@@ -19,7 +19,8 @@
   body.nogl #fallback{display:block}
 </style>
 </head>
-<body>
+<body><style>#jump{box-sizing:border-box;position:fixed;inset:0 0 auto;z-index:2000;height:36px;background:#06111df7;border-bottom:1px solid #234154;display:flex;justify-content:center;align-items:center;gap:clamp(8px,2vw,26px);font:600 clamp(11px,2.8vw,13px) system-ui;color:white;white-space:nowrap}#jump b{letter-spacing:1px}#jump a{color:#9be2df;text-decoration:none;padding:7px 0}#jump a:hover,#jump a[aria-current]{color:#ffcf85;border-bottom:2px solid}</style>
+<nav id=jump aria-label="ODINTHOR"><b>ODIN<span style="color:#ffc578">THOR</span></b><a target="_top" href="https://odinthor.echo-op.com/">Home</a><a target="_top" href="https://odinthor.echo-op.com/globe/">Earth</a><a target="_top" href="https://odinthor.echo-op.com/globe/solar/">Solar system</a><a target="_top" href="https://odinthor.echo-op.com/globe/watch/">Watch</a></nav><script>(()=>{const j=document.querySelector('#jump');if(location.search.includes('embed=1')&&self!==top){j.remove();return}for(let a of j.querySelectorAll('a'))if(a.pathname===location.pathname)a.setAttribute('aria-current','page')})()</script><style>body{padding-top:50px!important}</style><style>#wrap{top:36px!important}</style>
 <div id="wrap"><div id="globe" aria-label="OdinThor live globe"></div></div>
 <div id="fallback" role="status">
   <h1>ODIN<span>THOR</span></h1>

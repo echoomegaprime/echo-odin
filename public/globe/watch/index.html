@@ -1,0 +1,95 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>ODINTHOR · Watch desk</title>
+<style>*{box-sizing:border-box}body{color:#c5d6e6;background:#050e18;font:15px/1.5 system-ui;margin:0 auto;padding:22px;max-width:1200px}nav{display:flex;gap:18px;flex-wrap:wrap;align-items:center}a,summary{color:#79e4db;cursor:pointer}a{text-decoration:none}h1{font-size:clamp(26px,4vw,44px);margin:22px 0 0;color:white}h2{font-size:18px;margin:0 0 8px;color:white}main{align-items:start;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,410px),1fr));gap:14px;margin-top:18px}article{background:#0b1a2b;padding:18px;border-radius:14px;border:1px solid #203b52;min-width:0}small{color:#93b3cc}p{margin:7px 0}strong{color:#ffc578}input{background:#061321;border:1px solid #38617a;color:white;padding:10px;border-radius:6px;width:100%;margin:8px 0}.rows{max-height:340px;overflow:auto;overflow-wrap:anywhere}section,details{border-top:1px solid #234058;padding:10px 0}b{color:#effaff}summary{padding:4px}#time{margin-left:auto;font:13px monospace}</style>
+<div style="text-align:right"><span id=time></span></div>
+<style>#jump{box-sizing:border-box;position:fixed;inset:0 0 auto;z-index:2000;height:36px;background:#06111df7;border-bottom:1px solid #234154;display:flex;justify-content:center;align-items:center;gap:clamp(8px,2vw,26px);font:600 clamp(11px,2.8vw,13px) system-ui;color:white;white-space:nowrap}#jump b{letter-spacing:1px}#jump a{color:#9be2df;text-decoration:none;padding:7px 0}#jump a:hover,#jump a[aria-current]{color:#ffcf85;border-bottom:2px solid}</style>
+<nav id=jump aria-label="ODINTHOR"><b>ODIN<span style="color:#ffc578">THOR</span></b><a target="_top" href="/">Home</a><a target="_top" href="/globe/">Earth</a><a target="_top" href="/globe/solar/">Solar system</a><a target="_top" href="/globe/watch/">Watch</a></nav><script>(()=>{const j=document.querySelector('#jump');if(location.search.includes('embed=1')&&self!==top){j.remove();return}for(let a of j.querySelectorAll('a'))if(a.pathname===location.pathname)a.setAttribute('aria-current','page')})()</script><style>body{padding-top:50px!important}</style><h1>Hazard &amp; spacecraft watch</h1>
+<p>Check local emergency services and official alerts. This dashboard can be delayed or incomplete. It does not send emergency notifications.</p>
+<div style="padding:14px 0;border-top:1px solid #34516a"><b id=pulse>Checking feeds…</b><br><small>ODINTHOR verifies each signed receipt. A delayed feed, expiry or missing bulletin never means all clear. Updates appear while this page is open. Earthquakes are reported after detection.</small></div><main>
+<article><details open style="border:0;padding:0"><summary style="font-size:18px;font-weight:bold">US · National Weather Service</summary><a href="https://www.weather.gov/">Official warnings ↗</a><input id=filter placeholder="Filter by area or event" aria-label="Filter weather alerts"><div id=nws></div></details></article>
+<article><details open style="border:0;padding:0"><summary style="font-size:18px;font-weight:bold">Tsunami bulletins</summary><a href="https://www.tsunami.gov/">Check current status at NOAA ↗</a><p>Last issued bulletin per center. Historical messages do not describe current danger.</p><div id=PHEB></div><div id=PAAQ></div></details></article>
+<article><details open style="border:0;padding:0"><summary style="font-size:18px;font-weight:bold">Hurricanes &amp; typhoons</summary><a href="https://www.nhc.noaa.gov/">NHC ↗</a> · <a href="https://www.metoc.navy.mil/jtwc/jtwc.html">JTWC ↗</a><div id=at></div><div id=ep></div><div id=cp></div><div id=JTWC></div></details></article>
+<article><details open style="border:0;padding:0"><summary style="font-size:18px;font-weight:bold">USGS · Recorded earthquakes</summary><a href="/globe/">View corridors and events ↗</a><p>Past 24 hours · M2.5+ · detections after onset</p><div id=usgs></div></details></article>
+<article><details open style="border:0;padding:0"><summary style="font-size:18px;font-weight:bold">Earth orbit · CelesTrak</summary><small>SGP4 calculation · TEME XYZ in km · elements within 48 hours · no direct telemetry</small><input id=search placeholder="Search name or NORAD number" aria-label="Search satellite"><div id=sat></div></details></article>
+<article><details open style="border:0;padding:0"><summary style="font-size:18px;font-weight:bold">Solar wind monitors · NOAA</summary><small>Hourly ephemeris · GSE XYZ in km · instruments shown when available</small><div id=l1></div></details></article>
+<article><details open style="border:0;padding:0"><summary style="font-size:18px;font-weight:bold">Beyond Earth · JPL Horizons</summary><a href="/globe/solar/?object=-143205">Find Tesla Roadster ↗</a><p>Calculated heliocentric positions, including inactive objects. No onboard signal implied.</p><div id=jpl></div></details></article>
+</main>
+<script>
+const by=id=>document.getElementById(id),now=()=>Date.now()/1000,fmt=n=>new Date(n*1000).toISOString().slice(0,19).replace('T',' ')+' UTC',cache={},names={at:'Atlantic',ep:'Eastern Pacific',cp:'Central Pacific',JTWC:'Joint Typhoon Warning Center',PHEB:'Pacific center',PAAQ:'National center'}
+function add(parent,tag,text){let n=document.createElement(tag);n.textContent=text;parent.append(n);return n}
+function limitFor(k){return ({nws:120,usgs:105,PHEB:110,PAAQ:110,at:180,ep:180,cp:180,JTWC:180,sat:300,l1:360,jpl:14400})[k]}
+function render(k){
+ let root=by(k),old=root.querySelector('.rows')?.scrollTop||0,opened=new Set([...root.querySelectorAll('details[open]')].map(el=>el.dataset.id));root.replaceChildren()
+ if(names[k])add(root,'b',names[k]+' · ')
+ let rec=cache[k],limit=limitFor(k)
+ if(!rec||!Number.isFinite(rec.at)||now()-rec.at>limit||rec.at>now()+120){add(root,'strong','Unavailable or stale · check source');return}
+ let d=rec.data;add(root,'small','Checked '+fmt(rec.at)+(rec.alternate?' · backup source':'')+(rec.issued?' · published '+fmt(rec.issued):''))
+ let box=add(root,'div','');box.className='rows'
+ if(k==='nws'){
+ let rows=d.filter(a=>a[3]>now()&&(a[0]+' '+a[1]).toLowerCase().includes(by('filter').value.trim().toLowerCase()))
+ add(box,'p',rows.length+' matching notices · expand for instructions')
+ for(let [event,area,sev,end,sent,id,instr] of rows){let el=add(box,'details','');el.dataset.id=id;el.open=opened.has(id);add(el,'summary',event+' · '+area);add(el,'small',sev+' · sent '+sent+' · valid until '+fmt(end));add(el,'p',instr||'See original notice');if(id.startsWith('https://api.weather.gov/alerts/'))add(el,'a','Source record ↗').href=id}
+ }else if(k==='sat'){
+ let q=by('search').value.toLowerCase(),rows=d.rows.filter(r=>(r[0]+' '+r[1]).toLowerCase().includes(q))
+ add(box,'p',d.source+' catalog · '+rows.length+' matches · first 100 · position '+fmt(d.epoch))
+ for(let [name,id,epoch,x,y,z,v] of rows.slice(0,100)){let el=add(box,'section',name+' · '+id);add(el,'p',[x,y,z].join(' / ')+' km · '+v+' km/s');add(el,'small','Elements '+epoch+' UTC')}
+ }else if(k==='l1'){
+ for(let [name,o] of Object.entries(d)){let el=add(box,'section',name),e=o.ephemerides_1h,w=o.wind_1m,m=o.mag_1m
+ if(e&&[e.x_gse,e.y_gse,e.z_gse].every(Number.isFinite)&&Date.now()-Date.parse(e.time_tag+'Z')<5400000)add(el,'p',[e.x_gse,e.y_gse,e.z_gse].join(' / ')+' · '+e.time_tag+' UTC')
+ for(let [r,v,u] of [[w,w?.proton_speed,' km/s'],[m,m?.bz_gsm,' nT Bz']])if(Number.isFinite(v)&&Date.now()-Date.parse(r.time_tag+'Z')<900000)add(el,'small',v+u+' · '+r.time_tag.slice(11,16)+' UTC  ')}
+ }else if(k==='jpl'){
+ for(let [name,id,rows] of d){let row=rows.filter(r=>r[0]<=now()/86400+2440587.5).at(-1);if(!row||now()-(row[0]-2440587.5)*86400>360)continue;let el=add(box,'section','');add(el,'a',id===-143205?'Tesla Roadster':name).href='/globe/solar/?object='+id;add(el,'p',row.slice(1).map(x=>x.toFixed(5)).join(' / ')+' AU · '+fmt((row[0]-2440587.5)*86400))}
+ }else if(k==='usgs'){for(let f of d.sort((a,b)=>b.properties.time-a.properties.time)){let r=f.properties;if(now()-r.time/1000<86400)add(box,'section','M'+r.mag+' · '+r.place+' · '+fmt(r.time/1000))}}
+ else for(let [title,date,area,end,kind,url,instruction] of d){
+ let el=add(box,'section',''),expired=end&&(end<=now()||kind==='Cancel')
+ if(expired){add(el,'strong','Historical · '+(kind==='Cancel'?'cancelled':'message expired'));el.style.opacity='.75'}
+ add(el,'p',title+' '+area)
+ add(el,'small','Issued '+date+(end?' · expires '+fmt(end):''))
+ if(end&&!expired&&instruction)add(el,'p',instruction)
+ if(url?.startsWith('https://www.tsunami.gov/'))add(el,'a',' · NOAA record ↗').href=url
+ }
+ box.scrollTop=old
+}
+const feeds=[...Object.keys(names),'nws','usgs'],busy={},last={},errors={},bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
+let beat=0
+async function pull(k){
+ if(busy[k])return
+ busy[k]=true
+ try{
+ const signed=feeds.includes(k)
+ let r=await fetch('/globe/data/'+k+(signed?'.signed':'.json'),{cache:'no-store',signal:AbortSignal.timeout(12000)})
+ if(!r.ok)throw Error('Feed unavailable')
+ let v=await r.json()
+ if(signed){
+ let key=await crypto.subtle.importKey('raw',bytes('JYylAxUMPVGJesm3wnX/26TEdUl/lVDNUW0R6Kqn9nI='),'Ed25519',false,['verify'])
+ let b=bytes(v.message)
+ if(!await crypto.subtle.verify('Ed25519',key,bytes(v.signature),b))throw Error('Bad signature')
+ v=JSON.parse(new TextDecoder().decode(b))
+ if(v.feed!==k||v.at<(last[k]||0)||v.at>now()+90)throw Error('Unexpected receipt')
+ last[k]=v.at
+ if(!v.ok)throw Error('Source unavailable')
+ }
+ cache[k]=v;delete errors[k]
+ }catch(e){cache[k]=null;errors[k]=true}
+ finally{busy[k]=false;render(k)}
+}
+function tick(){for(let k of [...feeds,'sat','usgs','l1','jpl'])pull(k)}
+let es=new EventSource('/watch-stream')
+es.onmessage=e=>{beat=now();for(let k of JSON.parse(e.data))if(feeds.includes(k))pull(k)}
+es.onerror=()=>beat=0
+function status(){
+ by('time').textContent=fmt(now())
+ let bad=feeds.filter(k=>!cache[k]||now()-cache[k].at>limitFor(k)).length
+ by('pulse').textContent=(!navigator.onLine?'Offline · last received data only':now()-beat<23?'Stream connected':'Stream delayed · polling')+'  /  '+(8-bad)+' of 8 feeds verified within deadline'
+ by('pulse').style.color=bad||!navigator.onLine||now()-beat>=23?'#ffc578':'#79e4db'
+ for(let k of feeds){let r=cache[k];if(!r)continue
+ if(now()-r.at>limitFor(k)&&!r.stale){r.stale=true;render(k)}
+ if(k==='nws'&&r.data.some(a=>a[3]<=now())){r.data=r.data.filter(a=>a[3]>now());render(k)}
+ if((k==='PAAQ'||k==='PHEB')&&r.data.some(a=>a[3]<=now()&&!a.expired)){r.data.forEach(a=>a.expired=a[3]<=now());render(k)}
+ }
+}
+by('filter').oninput=()=>render('nws');by('search').oninput=()=>render('sat')
+addEventListener('offline',()=>{beat=0;status()})
+addEventListener('online',()=>{tick();status()})
+tick();status();setInterval(status,1000);setInterval(()=>{if(now()-beat>22)tick();else for(let k of ['sat','l1','jpl',...feeds.filter(k=>!cache[k]||now()-cache[k].at>70)])pull(k)},30000)
+document.onvisibilitychange=()=>{if(!document.hidden){status();tick()}}
+</script></html>

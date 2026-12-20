@@ -1,0 +1,9 @@
+[Unit]
+Description=OdinThor public near-Earth objects and comets
+[Service]
+Type=oneshot
+WorkingDirectory=/home/forge/odinthor/releases/watch-20261219
+ExecStart=/usr/bin/python3 -B /home/forge/odinthor/releases/watch-20261219/small.py
+TimeoutStartSec=400
+NoNewPrivileges=yes
+UnsetEnvironment=http_proxy https_proxy HTTP_PROXY HTTPS_PROXY all_proxy ALL_PROXY

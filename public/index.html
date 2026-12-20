@@ -20,7 +20,7 @@
   a{color:var(--cyan);text-decoration:none}
   a:hover{text-decoration:underline}
   .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-  header.nav{position:sticky;top:0;z-index:20;background:rgba(4,7,12,.92);
+  header.nav{position:sticky;top:36px;z-index:20;background:rgba(4,7,12,.92);
     border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
   .nav-in{max-width:1180px;margin:0 auto;padding:10px 20px;display:flex;
     align-items:center;gap:22px;flex-wrap:wrap}
@@ -89,12 +89,13 @@
 .hero-copy .hero-in{padding:26px 20px 30px}
 @media(max-width:700px){.hero-globe{height:74vh;min-height:460px}}
 </style></head>
-<body>
+<body><style>#jump{box-sizing:border-box;position:fixed;inset:0 0 auto;z-index:2000;height:36px;background:#06111df7;border-bottom:1px solid #234154;display:flex;justify-content:center;align-items:center;gap:clamp(8px,2vw,26px);font:600 clamp(11px,2.8vw,13px) system-ui;color:white;white-space:nowrap}#jump b{letter-spacing:1px}#jump a{color:#9be2df;text-decoration:none;padding:7px 0}#jump a:hover,#jump a[aria-current]{color:#ffcf85;border-bottom:2px solid}</style>
+<nav id=jump aria-label="ODINTHOR"><b>ODIN<span style="color:#ffc578">THOR</span></b><a target="_top" href="/">Home</a><a target="_top" href="/globe/">Earth</a><a target="_top" href="/globe/solar/">Solar system</a><a target="_top" href="/globe/watch/">Watch</a></nav><script>(()=>{const j=document.querySelector('#jump');if(location.search.includes('embed=1')&&self!==top){j.remove();return}for(let a of j.querySelectorAll('a'))if(a.pathname===location.pathname)a.setAttribute('aria-current','page')})()</script><style>section.closed>:not(h2){display:none!important}section{scroll-margin-top:146px}</style><style>body{padding-top:50px!important}</style>
 
 <header class="nav">
   <div class="nav-in">
-    <div class="wordmark">ODIN<span>THOR</span></div>
-    <nav class="links" aria-label="Primary"><a href="/globe/">God’s-eye globe</a><a href="/plugins/">AI plugins</a>
+    
+    <nav class="links" aria-label="Topics"><a href="/plugins/">AI plugins</a>
       <a href="#live">Live</a>
       <a href="#theory">Theory</a>
       <a href="#axes">The Two Axes</a>
@@ -123,19 +124,17 @@
 <main>
 
 <section id="live">
-  <h2>Live Snapshot</h2>
-  <p>Readings from the running system — the monitor on the OdinThor network pulls live
-  GOES, solar-wind, Kp and USGS feeds every five minutes. This page shows the latest
-  public snapshot; it never connects your browser to the operations network.</p>
+  <h2>Space weather &amp; research</h2>
+  <p id="swpc-time">Connecting to NOAA…</p><p>Measurements refresh every minute. A dash means no current reading. Watch zones and polar share are research model outputs.</p>
   <div class="grid" id="sun-grid">
-    <div class="stat"><div class="k">Flare class</div><div class="v" id="s-flare">—</div></div>
-    <div class="stat"><div class="k">24h flare peak</div><div class="v" id="s-peak">—</div></div>
+    <div class="stat"><div class="k">X-ray class</div><div class="v" id="s-flare">—</div></div>
+    <div class="stat"><div class="k">24h X-ray peak</div><div class="v" id="s-peak">—</div></div>
     <div class="stat"><div class="k">GOES flux</div><div class="v" id="s-flux">—</div></div>
     <div class="stat"><div class="k">Solar wind density</div><div class="v" id="s-density">—</div></div>
     <div class="stat"><div class="k">Wind speed</div><div class="v" id="s-speed">—</div></div>
     <div class="stat"><div class="k">Kp index</div><div class="v" id="s-kp">—</div></div>
-    <div class="stat"><div class="k">Polar absorption</div><div class="v" id="s-polar">—</div></div>
-    <div class="stat"><div class="k">Score</div><div class="v" id="s-score">—</div></div>
+    <div class="stat"><div class="k">Model · polar share</div><div class="v" id="s-polar">—</div></div>
+    <div class="stat"><div class="k">Model score</div><div class="v" id="s-score">—</div></div>
   </div>
   <table id="zone-table">
     <thead><tr><th>Watch zone</th><th>Status</th><th class="num">Saturation</th>
@@ -257,12 +256,6 @@
   var lastSnapshot;
   function render(s){
     var sun = s.sun || {};
-    document.getElementById('s-flare').textContent = sun.flare_class || "—";
-    document.getElementById('s-peak').textContent = sun.flare_24h_peak || "—";
-    document.getElementById('s-flux').innerHTML = sun.goes_flux ? Number(sun.goes_flux).toExponential(2) + " <small>W/m²</small>" : "—";
-    document.getElementById('s-density').innerHTML = fmt(sun.density,2) + " <small>p/cm³</small>";
-    document.getElementById('s-speed').innerHTML = fmt(sun.speed_km_s,0) + " <small>km/s</small>";
-    document.getElementById('s-kp').textContent = fmt(sun.kp,2);
     document.getElementById('s-polar').textContent = (sun.polar_absorption_share==null) ? "—" : Math.round(sun.polar_absorption_share*100) + "%";
     var sc = s.score || {};
     document.getElementById('s-score').textContent = (sc.hits==null) ? "—" : sc.hits + " / " + sc.total;
@@ -330,5 +323,5 @@
 
 
 
-</body>
+<script src="/globe/observations.js"></script><script>for(let h of document.querySelectorAll('section>h2')){let b=document.createElement('button');b.style.cssText='cursor:pointer;background:#102536;border:1px solid #427080;color:#a3efe1;padding:5px 10px;border-radius:7px;margin-right:10px';b.textContent='−';b.setAttribute('aria-label','Toggle '+h.textContent);h.prepend(b);b.onclick=()=>{b.textContent=h.parentElement.classList.toggle('closed')?'+':'−'}}addEventListener('hashchange',()=>document.getElementById(location.hash.slice(1))?.querySelector(':scope.closed>h2>button')?.click())</script></body>
 </html>

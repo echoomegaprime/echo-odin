@@ -1,0 +1,8 @@
+[Unit]
+Description=Refresh JPL comet and flyby positions
+[Timer]
+OnActiveSec=5min
+OnUnitInactiveSec=7200s
+AccuracySec=1s
+[Install]
+WantedBy=timers.target

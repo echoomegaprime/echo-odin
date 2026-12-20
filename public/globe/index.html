@@ -17,10 +17,11 @@
   .nojs a{color:#57d7ff}
 </style>
 </head>
-<body>
+<body><style>#jump{box-sizing:border-box;position:fixed;inset:0 0 auto;z-index:2000;height:36px;background:#06111df7;border-bottom:1px solid #234154;display:flex;justify-content:center;align-items:center;gap:clamp(8px,2vw,26px);font:600 clamp(11px,2.8vw,13px) system-ui;color:white;white-space:nowrap}#jump b{letter-spacing:1px}#jump a{color:#9be2df;text-decoration:none;padding:7px 0}#jump a:hover,#jump a[aria-current]{color:#ffcf85;border-bottom:2px solid}</style>
+<nav id=jump aria-label="ODINTHOR"><b>ODIN<span style="color:#ffc578">THOR</span></b><a target="_top" href="/">Home</a><a target="_top" href="/globe/">Earth</a><a target="_top" href="/globe/solar/">Solar system</a><a target="_top" href="/globe/watch/">Watch</a></nav><script>(()=>{const j=document.querySelector('#jump');if(location.search.includes('embed=1')&&self!==top){j.remove();return}for(let a of j.querySelectorAll('a'))if(a.pathname===location.pathname)a.setAttribute('aria-current','page')})()</script><style>body:has(#jump) #app{top:36px}.og-root:has(.og-fail) .og-fail{pointer-events:none}.og-root:has(.og-fail) .og-fail a{pointer-events:auto}</style>
 <div id="app"></div>
 <noscript><div class="nojs">The live globe needs JavaScript. The corridors are drawn in the <a href="/#axes">two-axes diagram</a>, and live readings are on the <a href="/#live">OdinThor home page</a>.</div></noscript>
-<script src="odin-globe.js?v=1.0.1"></script>
+<script src="odin-globe.js?v=20261219watch"></script>
 <script>
 (function () {
   var app = document.getElementById('app');
@@ -30,7 +31,93 @@
     return;
   }
   window.__odinGlobe = window.OdinGlobe.mount(app, { mode: q.get('embed') === '1' ? 'embed' : 'full' });
+  if(!document.getElementById('jump')&&window.self===window.top){
+    const bar=app.querySelector('.og-controls')
+    if(bar){const b=document.createElement('button');b.textContent='Solar system ↗';b.style.color='#71e6ff';b.onclick=()=>location.assign('/globe/solar/');bar.prepend(b)}
+  }
 })();
 </script>
-</body>
+<style>#weather{position:fixed;right:16px;top:82px;z-index:10;width:min(298px,31vw);max-height:calc(100vh - 110px);overflow:auto;padding:14px;background:#091622f5;border:1px solid #36505f;border-radius:14px;box-shadow:0 10px 40px #0006;font-size:12px;color:#bed3de}#weather summary{cursor:pointer;color:#88e5cd;letter-spacing:1px}#weather strong{color:#ffe4aa;font-size:14px}#weather small{letter-spacing:1px;color:#94cbd6}#weather img{width:95px;height:95px;object-fit:contain;background:black;border-radius:9px;cursor:zoom-in}#weather img.big{width:100%;height:auto;cursor:zoom-out}#weather canvas{position:static;width:100%;height:auto}#weather p{margin:6px 0}#weather .row{border-top:1px solid #293e4a;padding:6px 0;line-height:1.55}#weather time{float:right;color:#8fd4bf;font-size:11px}#weather .stale{color:#ffac76}#weather a{color:#a8d5f1}#weather:not([open]){width:auto;padding:9px}#weather button{padding:5px;font-size:11px}#weather #sunbox{display:flex;gap:10px;margin:9px 0;align-items:center}#weather #sunbox:has(.big){display:block}#weather #noteWx{font-size:11px;color:#a0bdc7}
+#weather{box-sizing:border-box;right:auto;left:22px;top:42%;width:330px;overscroll-behavior:contain;scrollbar-width:thin;font:12px/1.5 system-ui;z-index:7}
+#weather:not([open]){width:var(--panelWidth);padding:12px 14px}
+#weather>summary{font-weight:650;letter-spacing:1.6px}
+#weather button{background:#0f293e;color:white;border:1px solid #34617d;border-radius:6px}
+#weather #flow,#weather #linkWx,.og-sun .og-meter,[data-a=replay]{display:none!important}
+#swpc-time{grid-column:1/-1;font:11px/1.5 system-ui;color:#98ccdd;white-space:nowrap}
+.og-sun .og-stat b{font-size:15px}
+@media(max-width:760px){#swpc-time{white-space:normal;min-width:130px}}
+.og-root:has(.og-fail) .og-sun,.og-root:has(.og-fail) #weather{z-index:24}
+.og-root:has(.og-fail) .og-fail{padding-left:min(370px,35vw)}
+.og-root:has(.og-fail) .og-fail img{width:90%}
+@media(max-width:760px){.og-root:has(.og-fail) .og-fail{padding:245px 8px 10px}}
+</style>
+<script src="/globe/observations.js" defer></script>
+<script>
+(()=>{
+const sun=document.querySelector('.og-sun');if(!sun)return
+const times=document.createElement('div');times.id='swpc-time';times.textContent='Connecting to NOAA…';sun.append(times)
+if(location.search.includes('embed=1'))return
+document.querySelector('#app').insertAdjacentHTML('beforeend',`<details id=weather><summary>☀ &nbsp; SPACE WEATHER</summary>
+<a href="/globe/watch/" target="_top">Hazards &amp; spacecraft ↗</a><div id=sourceClock></div><div id=sunbox><img id=suvi alt="GOES solar UV"><div><small>GOES · 131 Å</small><div id=imgTime>Loading…</div><p id=burst>Checking flare reports…</p></div></div>
+<small>X-ray flux · 6 h · log scale</small><canvas id=plot width=540 height=112></canvas>
+<div id=near></div><small>Upstream solar wind · L1</small><div id=up></div>
+<canvas id=flow width=540 height=116></canvas><div id=noteWx></div>
+<button id=updateWx>Refresh</button><button id=linkWx>Return to now</button>
+<details><summary>Sources &amp; interpretation</summary><p>NOAA SWPC GOES measures X-rays and energetic protons near Earth. The latest cataloged flare can be hours old. The image is a recent ultraviolet exposure. Its timestamp is the file update time. X-ray class here describes instantaneous flux, not a new event.</p><a href="https://www.swpc.noaa.gov/products/real-time-solar-wind" target="_blank" rel="noopener">NOAA solar wind</a> · <a href="https://www.swpc.noaa.gov/products/goes-x-ray-flux" target="_blank" rel="noopener">GOES X-rays</a></details></details>
+`)
+const $=q=>document.querySelector(q),iso=x=>new Date(x).toISOString().slice(0,19).replace('T',' ')
+let dirty=false
+const wxRoot='https://services.swpc.noaa.gov/',wxUrls=["json/goes/primary/xrays-6-hour.json","json/goes/primary/xray-flares-7-day.json","json/goes/primary/integral-protons-1-day.json","products/solar-wind/plasma-2-hour.json","products/solar-wind/mag-2-hour.json","products/noaa-planetary-k-index.json","json/rtsw/rtsw_wind_1m.json","json/rtsw/rtsw_mag_1m.json","images/animations/suvi/primary/131/latest.png"],wx={},box=$('#weather'),num=Number.isFinite
+const utc=s=>Date.parse(/Z$|[+-]\d\d:\d\d$/.test(s)?s:s+'Z'),when=o=>utc(o.time_tag),age=o=>(Date.now()-when(o))/60000,ok=(o,n=15)=>o&&age(o)>=-2&&age(o)<=n
+function newest(a,filter){return (a||[]).filter(x=>filter(x)&&num(when(x))).sort((x,y)=>when(y)-when(x))[0]}
+function cls(x){if(!(x>0))return '—';let i=Math.min(4,Math.max(0,Math.floor(Math.log10(x))+8));return 'ABCMX'[i]+(x/10**(i-8)).toFixed(1)}
+function row(name,o,val,n=15){return '<div class=row><time class="'+(ok(o,n)?'':'stale')+'">'+(o?(ok(o,n)?iso(when(o)).slice(11,16):'STALE '+iso(when(o)).slice(5,16)):'Unavailable')+'</time>'+name+'<br><strong>'+(ok(o,n)?val:'—')+'</strong></div>'}
+let wind,windFresh=false,wxBusy=false,wxChecked=0,liveMode=true
+function report(){
+let x=newest(wx[0],o=>o.energy==='0.1-0.8nm'&&num(o.flux)&&o.flux>0),p=newest(wx[2],o=>o.energy==='>=10 MeV'&&num(o.flux)&&o.flux>=0),b=newest(wx[7],o=>o.active&&num(o.bz_gsm)&&Math.abs(o.bz_gsm)<1000),k=newest(wx[5],o=>num(o.Kp)&&o.Kp>=0&&o.Kp<=9),f=newest(wx[1],o=>num(utc(o.max_time)))
+wind=newest(wx[6],o=>o.active&&o.proton_speed>0&&o.proton_speed<5000&&o.proton_density>0&&o.proton_density<5000)
+windFresh=!!ok(wind)
+$('#sourceClock').textContent='NOAA · '+(!Object.keys(wx).length?'Unavailable · ':'')+(wxChecked?'checked '+iso(wxChecked).slice(11,19)+' UTC':'connecting')+' · 60 s'
+$('#burst').textContent=f&&/^[ABCMX][0-9.]+$/.test(f.max_class)&&utc(f.max_time)<=Date.now()?'Last reported peak '+f.max_class+' · '+iso(utc(f.max_time)).slice(5,16)+' UTC'+(f.end_time?' · ended':' · no end reported'):'No flare report available'
+$('#near').innerHTML=row('X-rays at Earth',x,x&&cls(x.flux)+' · '+x.flux.toExponential(2)+' W/m²')+row('Protons ≥10 MeV',p,p&&p.flux.toPrecision(3)+' pfu',20)+row('Planetary Kp · 3 h',k,k&&k.Kp.toFixed(2),390)
+let v=wind?.proton_speed,n=wind?.proton_density
+$('#up').innerHTML=row('Speed · density',wind,v+' km/s · '+n+' cm⁻³')+row('Magnetic Bz · GSM',b,b&&b.bz_gsm+' nT')
+let ctx=$('#plot').getContext('2d');ctx.clearRect(0,0,540,112);ctx.font='16px system-ui'
+for(let j=0;j<5;j++){let y=99-j*22;ctx.fillStyle='#81aaba';ctx.fillText('ABCMX'[j],0,y+5);ctx.fillStyle='#254152';ctx.fillRect(24,y,516,1)}
+ctx.beginPath();for(let o of (wx[0]||[]).filter(o=>o.energy==='0.1-0.8nm'&&o.flux>0).sort((a,b)=>when(a)-when(b))){let xx=540-age(o)*516/360;if(xx>=24)ctx.lineTo(xx,99-(Math.log10(o.flux)+8)*22)}ctx.strokeStyle=ok(x)?'#ffbe60':'#92999b';ctx.lineWidth=3;ctx.stroke()
+$('#noteWx').textContent='NOAA reports upstream wind at L1. Energy deposited at Earth is not measured here.'
+dirty=true
+}
+async function updateWx(){if(wxBusy)return;wxBusy=true;$('#updateWx').disabled=true;await Promise.all([0,1,2,5,6,7,8].map(async i=>{try{let r=await fetch(wxRoot+wxUrls[i],{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(14000)});if(!r.ok)throw Error(r.status)
+if(i===8){let im=$('#suvi'),prev=im.src;im.src=URL.createObjectURL(await r.blob());if(prev.startsWith('blob:'))URL.revokeObjectURL(prev);let d=Date.parse(r.headers.get('last-modified'));$('#imgTime').textContent=num(d)?iso(d).slice(5,16)+' UTC'+(Date.now()-d>1200000?' · stale':''):'Update time unknown';return}
+let arr=await r.json();if(!Array.isArray(arr))throw Error();wx[i]=arr
+}catch(err){if(i===8){$('#suvi').removeAttribute('src');$('#imgTime').textContent='Image unavailable'}else delete wx[i]}}))
+wxChecked=Date.now();wxBusy=false;$('#updateWx').disabled=false;report()}
+
+function dock(){
+ const r=sun.getBoundingClientRect(),top=r.bottom+10,w=r.width,bottom=innerWidth<820?170:106
+ box.style.left=r.left+'px';box.style.top=top+'px';box.style.width=w+'px'
+ box.style.maxHeight=Math.max(55,innerHeight-top-bottom)+'px'
+}
+new ResizeObserver(dock).observe(sun);addEventListener('resize',dock);dock()
+$('#updateWx').onclick=updateWx;$('#suvi').onclick=()=>$('#suvi').classList.toggle('big')
+box.ontoggle=()=>{if(box.open)updateWx()};setInterval(()=>{if(box.open)updateWx()},60000);setInterval(()=>{if(box.open)report()},15000)
+})()
+</script><style>
+.og-root .shut>:not(.disclose){display:none!important}
+.og-root .shut{height:auto!important;min-height:0!important;flex:none!important;grid-template-columns:1fr!important;max-height:none!important;padding:6px!important}
+.og-root .disclose{grid-column:1/-1;display:block;cursor:pointer;pointer-events:auto;color:#98ebdd;border:1px solid #416577;background:#0b1928;border-radius:8px;padding:5px 9px;font:12px system-ui;max-width:100%;text-align:left}
+</style><script>
+(()=>{
+if(location.search.includes('embed=1'))return;for(let [k,title] of Object.entries({sun:'Solar readings',zones:'Zones',score:'Score',quakes:'Earthquakes',layers:'Layers',controls:'Controls',card:'Details',replay:'Replay'})){
+ let panel=document.querySelector('.og-'+k);if(!panel)continue
+ function attach(){if(panel.querySelector('.disclose'))return
+ let btn=document.createElement('button');btn.className='disclose'
+ function update(){let closed=panel.classList.contains('shut');btn.textContent=(closed?'+ ':'− ')+title;btn.setAttribute('aria-expanded',String(!closed))}
+ btn.onclick=e=>{e.stopPropagation();panel.classList.toggle('shut');update()}
+ update();panel.prepend(btn)}
+ attach();new MutationObserver(attach).observe(panel,{childList:true})
+}
+})()
+</script></body>
 </html>

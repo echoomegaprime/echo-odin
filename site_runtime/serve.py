@@ -18,6 +18,7 @@ import mimetypes
 import shutil
 import sys
 
+SLOTS=threading.BoundedSemaphore(96)
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "public" / "connectors"))
 from http_transport import handle_mcp
@@ -135,6 +136,33 @@ class PublicHandler(BaseHTTPRequestHandler):
             return
         route = {"": ROOT / "public" / "index.html", "index.html": ROOT / "public" / "index.html",
                  "snapshot.json": self.server.snapshot, "earthquakes.geojson": self.server.quakes}
+        if path == "/watch-stream" and self.command=="GET":
+            if not SLOTS.acquire(False):
+                self.send_error(503);return
+            try:
+                self.connection.settimeout(6)
+                self.send_response(200)
+                self.send_header("Content-Type","text/event-stream")
+                self.send_header("Cache-Control","no-store, no-transform")
+                self.send_header("X-Accel-Buffering","no")
+                self.end_headers()
+                states={}
+                for n in range(180):
+                    diff=[]
+                    for k in ('nws','usgs','PAAQ','PHEB','at','cp','ep','JTWC'):
+                        try:v=(ROOT/'public/globe/data'/(k+'.signed')).stat().st_mtime_ns
+                        except OSError:v=0
+                        if states.get(k)!=v:diff.append(k);states[k]=v
+                    if diff or n%10==0:
+                        self.wfile.write(('retry: 2500\ndata: '+json.dumps(diff)+'\n\n').encode())
+                        self.wfile.flush()
+                    time.sleep(1)
+            except OSError:pass
+            finally:SLOTS.release()
+            return
+        if path in {"/globe/data/"+k+".json" for k in ("sat","l1","jpl")}:
+            route[path[1:]]=ROOT.parent/"live-20261219"/path[1:].replace('globe/','public/globe/')
+
         fname = route.get(path.removeprefix("/"))
         if fname is None:
             segments = path.lstrip("/").split("/")
@@ -161,7 +189,7 @@ class PublicHandler(BaseHTTPRequestHandler):
             self.send_header("Content-Type", mime)
             self.send_header("Content-Length", str(os.fstat(stream.fileno()).st_size))
             self.send_header("X-Content-Type-Options", "nosniff")
-            self.send_header("Cache-Control", cache_policy(path, fname in (self.server.quakes, self.server.snapshot)))
+            self.send_header("Cache-Control", cache_policy(path, path.endswith(".signed") or fname in (self.server.quakes, self.server.snapshot)))
             if path in ("/snapshot.json", "/earthquakes.geojson") or path.startswith("/globe/"):
                 # Public, credential-free data and globe assets: the in-chat MCP app loads
                 # them from a host sandbox origin, and WebGL textures need CORS to upload.
