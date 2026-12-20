@@ -1,0 +1,8 @@
+[Unit]
+Description=ODINTHOR verification every five minutes
+[Timer]
+OnActiveSec=10s
+OnUnitActiveSec=300s
+AccuracySec=5s
+[Install]
+WantedBy=timers.target

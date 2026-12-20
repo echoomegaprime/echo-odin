@@ -21,11 +21,15 @@ def read(db):
  return a,b
 def score(a,b):
  h=miss=false=quiet=events=matched=0;lead=[];bs={};paired=[]
+ byzone={z[0]:dict(name=z[0],n=0,hit=0,miss=0,false=0,quiet=0) for z in zones}
  for t in sorted(b):
   for z,r in zip(zones,a[t]['rows'],strict=True):
    assert z[0]==r['zone']
    matches=[q for q in b[t]['events'] if q[4]>=5 and t<=q[1]<t+3600 and inside(q,z)]
    y=int(bool(matches));events+=len(matches)
+   cell=byzone[z[0]]
+   cell['n']+=1
+   cell[('hit' if y else 'false') if r['flag'] else ('miss' if y else 'quiet')]+=1
    if r['flag']:
     h+=y;false+=1-y;matched+=len(matches)
     lead.extend((q[1]-a[t]['issued'])/60 for q in matches)
@@ -34,7 +38,7 @@ def score(a,b):
     assert 0<=p<=1
     bs[k]=bs.get(k,0)+(y-p)**2
  n=h+miss+false+quiet
- return dict(scored=n,hits=h,misses=miss,false=false,quiet=quiet,events=events,matched=matched,meanLeadMinutes=sum(lead)/len(lead) if lead else None,brier={k:v/n for k,v in bs.items()})
+ return dict(byZone=list(byzone.values()),scored=n,hits=h,misses=miss,false=false,quiet=quiet,events=events,matched=matched,meanLeadMinutes=sum(lead)/len(lead) if lead else None,brier={k:v/n for k,v in bs.items()})
 def judge():
  db=dbopen();now=int(time.time());a,b=read(db)
  for t in sorted(a.keys()-b.keys())[:24]:

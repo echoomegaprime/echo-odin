@@ -64,6 +64,49 @@
 <details><summary>Feed timing &amp; research audit</summary><div id="timings"></div>
 <a href="#experiment">Signed forward trial ↓</a> · <a href="#lab">Model comparisons ↓</a>
 </details></div></div></details>
+<details id="worldDesk" style="background:#0b1e2c;border:1px solid #335365;border-radius:12px;padding:14px">
+<summary>Global disasters · GDACS orange and red reports</summary>
+<p>International impact reports issued or revised within seven days. These can include past events. Check your local emergency authority for current instructions.</p>
+<a href="https://www.gdacs.org/">GDACS map ↗</a>
+<input type="search" id="worldQuery" placeholder="Filter by country or hazard" aria-label="Filter global reports">
+<div id="globalData" class="rows"></div>
+</details>
+<script>
+(()=>{
+const desk=document.getElementById('worldDesk'),out=document.getElementById('globalData'),field=document.getElementById('worldQuery')
+let data=[],checked=0,pending=false
+function draw(){
+ out.replaceChildren()
+ if(!navigator.onLine||Date.now()-checked>600000){out.textContent=pending?'Checking GDACS…':'Unavailable · open GDACS for current reports';return}
+ const rows=data.filter(v=>Date.now()-v.t<604800000&&v.name.toLowerCase().includes(field.value.trim().toLowerCase()))
+ const status=document.createElement('small')
+ status.textContent=rows.length+' matching reports · checked '+new Date(checked).toLocaleTimeString()
+ out.append(status)
+ for(const v of rows){
+ const e=document.createElement('section'),a=document.createElement('a')
+ a.href=v.url;a.textContent=v.level+' · '+v.name+' ↗'
+ e.append(a,document.createElement('br'),new Date(v.t).toISOString().slice(0,16).replace('T',' ')+' UTC · updated')
+ out.append(e)
+ }
+}
+async function load(){
+ if(!desk.open||pending||Date.now()-checked<300000)return
+ pending=true;draw()
+ try{
+ const r=await fetch('https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?alertlevel=Orange%3BRed',{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(18000)})
+ if(!r.ok)throw Error()
+ const d=await r.json(),m=new Map()
+ for(const f of d.features){
+ const p=f.properties,t=Date.parse(p.datemodified.replace(/Z$/,'')+'Z'),key=p.eventtype+'-'+p.eventid
+ if(!Number.isFinite(t)||t>Date.now()+90000||!['Red','Orange'].includes(p.alertlevel)||!p.url?.report?.startsWith('https://www.gdacs.org/')||m.get(key)?.t>=t)continue
+ m.set(key,{name:p.name+' · '+p.country,t,level:p.alertlevel,url:p.url.report})
+ }
+ data=[...m.values()].sort((a,b)=>b.t-a.t);checked=Date.now()
+ }catch{checked=0}finally{pending=false;draw()}
+}
+desk.ontoggle=load;field.oninput=draw;setInterval(()=>{if(desk.open){draw();load()}},60000);addEventListener('offline',()=>{checked=0;draw()});addEventListener('online',load)
+})()
+</script>
 <details id="experiment" open style="background:#0a1b29;border:1px solid #335365;border-radius:12px;padding:14px;margin:12px 0">
 <summary style="font-size:18px;font-weight:650">Earthquake research · forward test</summary>
 <small>Experimental · no public alerts or all-clear messages. Follow local authorities for safety decisions.</small>
@@ -95,6 +138,17 @@ async function show(){
  if(d.audit){
  line(res,'Latest snapshot age at issue '+d.sourceAge+'s · '+d.overdue+' zone-hours overdue · '+d.late+' scored late')
  line(res,'USGS recheck 7 days after close · '+d.audit.rechecked+' zone-hours reviewed · '+d.audit.revised+' outcomes changed · '+d.audit.outstanding+' due. Original scores stay fixed.')
+ }
+ if(d.scored){
+ const sensitivity=d.hits+d.misses,alerts=d.hits+d.false
+ line(res,'Miss rate · '+(sensitivity?(100*d.misses/sensitivity).toFixed(1)+'% of '+sensitivity+' positive zone-hours':'no positive outcomes yet'))
+ line(res,'False alarm ratio · '+(alerts?(100*d.false/alerts).toFixed(1)+'% of '+alerts+' flagged zone-hours':'no flags yet'))
+ }
+ if(d.byZone){
+ const details=document.createElement('details'),title=document.createElement('summary')
+ title.textContent='Zone audit · signed outcomes'
+ details.append(title);res.append(details)
+ for(const z of d.byZone)line(details,z.name+' · '+z.n+' scored · '+z.hit+' hits · '+z.miss+' misses · '+z.false+' false alarms · '+z.quiet+' quiet')
  }
  if(!d.scored)line(res,'No accuracy estimate yet. First review due '+date(d.first+90000)+' UTC.')
  else{
