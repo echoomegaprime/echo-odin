@@ -688,5 +688,6 @@ if(!R.lite&&R.capabilities.maxTextureSize>=2048&&location.hash!=='#compact'){
  }
  requestAnimationFrame(()=>{sharpen();sharpen();sharpen()})
 }
+if(innerWidth<=1300)$('#weather').open=false
 refreshFleet();setInterval(refreshFleet,600000)
 </script>
