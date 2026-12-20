@@ -4,7 +4,47 @@
 <style>#jump{box-sizing:border-box;position:fixed;inset:0 0 auto;z-index:2000;height:36px;background:#06111df7;border-bottom:1px solid #234154;display:flex;justify-content:center;align-items:center;gap:clamp(8px,2vw,26px);font:600 clamp(11px,2.8vw,13px) system-ui;color:white;white-space:nowrap}#jump b{letter-spacing:1px}#jump a{color:#9be2df;text-decoration:none;padding:7px 0}#jump a:hover,#jump a[aria-current]{color:#ffcf85;border-bottom:2px solid}</style>
 <nav id=jump aria-label="ODINTHOR"><b>ODIN<span style="color:#ffc578">THOR</span></b><a target="_top" href="/">Home</a><a target="_top" href="/globe/">Earth</a><a target="_top" href="/globe/solar/">Solar system</a><a target="_top" href="/globe/watch/">Watch</a></nav><script>(()=>{const j=document.querySelector('#jump');if(location.search.includes('embed=1')&&self!==top){j.remove();return}for(let a of j.querySelectorAll('a'))if(a.pathname===location.pathname)a.setAttribute('aria-current','page')})()</script><style>body{padding-top:50px!important}</style><h1>Hazard &amp; spacecraft watch</h1>
 <p>Check local emergency services and official alerts. This dashboard can be delayed or incomplete. It does not send emergency notifications.</p>
-<div style="padding:14px 0;border-top:1px solid #34516a"><b id=pulse>Checking feeds…</b><br><small>ODINTHOR verifies each signed receipt. A delayed feed, expiry or missing bulletin never means all clear. Updates appear while this page is open. Earthquakes are reported after detection.</small></div><main>
+<div style="padding:14px 0;border-top:1px solid #34516a"><b id=pulse>Checking feeds…</b><br><small>ODINTHOR verifies each signed receipt. A delayed feed, expiry or missing bulletin never means all clear. Updates appear while this page is open. Earthquakes are reported after detection.</small></div><details id="experiment" open style="background:#0a1b29;border:1px solid #335365;border-radius:12px;padding:14px;margin:12px 0">
+<summary style="font-size:18px;font-weight:650">Earthquake research · forward test</summary>
+<small>Experimental · no public alerts or all-clear messages. Follow local authorities for safety decisions.</small>
+<p id=trialState>Checking signed forecasts…</p><div id=trialResults></div>
+<details><summary>Latest zone signals and test rules</summary><div id=trialZones></div>
+<p>ODIN-hour-v1 checks five fixed 300 km circles for USGS M5.0+ earthquakes during each UTC hour. A zone-hour counts once even with multiple events. We record a positive signal when current ODIN saturation reaches 0.80. Saturation is not earthquake probability.</p>
+<p>Each hourly forecast is frozen 5–30 minutes before the hour. Missing forecasts stay unscored. The scorer first queries the USGS catalog 24 hours after the window ends. Later catalog revisions can change event details. An unavailable result remains pending.</p>
+<p>We compare five years of local hourly occurrence rates with a clustering baseline conditioned on a local M5+ event during hours −24 to −1. Separate trials double the baseline odds for ODIN saturation ≥0.80, GOES X-ray flux ≥10⁻⁶ W/m², absolute lunar tidal proxy ≥0.75, or the Sun within 3.44° of the horizon. These experimental thresholds and multipliers are uncalibrated. Solar altitude and the lunar proxy use the window midpoint at the zone center.</p>
+<p>Lower average squared error (Brier score) is better. Small differences and rare events can be misleading. False alarms are positive windows without a qualifying event. Lead time runs from issuance to each matched earthquake.</p>
+<a id=trialProof>Signed forecast</a> · <a href="/globe/data/forecast-index.json">Record index</a> · <a href="https://earthquake.usgs.gov/fdsnws/event/1/">USGS catalog</a></details></details>
+<script>
+(()=>{
+const get=id=>document.getElementById(id),base='/globe/data/',date=t=>new Date(t*1000).toISOString().slice(0,16).replace('T',' '),hex=x=>Uint8Array.from(x.match(/../g),c=>parseInt(c,16))
+async function read(f){let r=await fetch(base+f+'.json',{cache:'no-store',signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error();return r.json()}
+async function show(){
+ let s=get('trialState'),res=get('trialResults'),zones=get('trialZones'),proof=get('trialProof')
+ try{
+ let env=await read('trial-signed'),d=JSON.parse(env.message),id='forecast-'+d.latest.start+'-issue',r=await read(id)
+ let key=await crypto.subtle.importKey('raw',hex('fd4b4054cb7f67e97819c0f4f1d40d440179c75a4ed0d7b18201d86d282d58d1'),'Ed25519',false,['verify'])
+ if(!await crypto.subtle.verify('Ed25519',key,hex(env.signature),new TextEncoder().encode(env.message)))throw Error()
+ if(!await crypto.subtle.verify('Ed25519',key,hex(r.signature),new TextEncoder().encode(r.message)))throw Error()
+ let f=JSON.parse(r.message),now=Date.now()/1000
+ if(f.kind!=='issue'||f.start!==d.latest.start||now-d.checked>300||d.checked>now+30)throw Error()
+ proof.href=base+id+'.json'
+ s.textContent=d.issued+' zone-hours issued · '+d.pending+' pending · '+d.scored+' scored · '+d.gaps+' skipped hours'
+ res.replaceChildren();zones.replaceChildren()
+ function line(n,t){let p=document.createElement('p');p.textContent=t;n.append(p)}
+ line(res,(now>=f.start+3600?'Expired · ':'')+'Latest signed window · '+date(f.start)+' – '+date(f.start+3600).slice(11)+' UTC · '+f.rows.filter(x=>x.flag).length+' of 5 positive signals')
+ if(!d.scored)line(res,'No accuracy estimate yet. First review due '+date(d.first+90000)+' UTC.')
+ else{
+ line(res,d.hits+' hits · '+d.misses+' misses · '+d.false+' false alarms · '+d.quiet+' correct negatives')
+ line(res,'Event coverage '+d.matched+' of '+d.events+' · false alarms per signal '+d.false+' of '+(d.hits+d.false)+' · mean lead '+(d.meanLeadMinutes==null?'unavailable':d.meanLeadMinutes.toFixed(1)+' min'))
+ line(res,'Brier scores · '+Object.entries(d.brier).map(([k,v])=>k+' '+v.toPrecision(5)).join(' · '))}
+ line(zones,'Issued '+date(f.issued)+' UTC · snapshot '+date(Date.parse(f.source)/1000)+' UTC')
+ for(let z of f.rows)line(zones,z.zone+' · saturation '+(100*z.sat).toFixed(1)+'% · '+(z.flag?'positive signal':'below threshold'))
+ }catch{s.textContent='Forecast record unavailable, stale or unverified. No conclusion.';res.replaceChildren();zones.replaceChildren();proof.removeAttribute('href')}
+}
+show();setInterval(show,60000)
+})()
+</script>
+<main>
 <article><details open style="border:0;padding:0"><summary style="font-size:18px;font-weight:bold">US · National Weather Service</summary><a href="https://www.weather.gov/">Official warnings ↗</a><input id=filter placeholder="Filter by area or event" aria-label="Filter weather alerts"><div id=nws></div></details></article>
 <article><details open style="border:0;padding:0"><summary style="font-size:18px;font-weight:bold">Tsunami bulletins</summary><a href="https://www.tsunami.gov/">Check current status at NOAA ↗</a><p>Last issued bulletin per center. Historical messages do not describe current danger.</p><div id=PHEB></div><div id=PAAQ></div></details></article>
 <article><details open style="border:0;padding:0"><summary style="font-size:18px;font-weight:bold">Hurricanes &amp; typhoons</summary><a href="https://www.nhc.noaa.gov/">NHC ↗</a> · <a href="https://www.metoc.navy.mil/jtwc/jtwc.html">JTWC ↗</a><div id=at></div><div id=ep></div><div id=cp></div><div id=JTWC></div></details></article>

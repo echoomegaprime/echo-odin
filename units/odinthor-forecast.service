@@ -1,0 +1,9 @@
+[Unit]
+Description=OdinThor public odinthor-forecast
+[Service]
+Type=oneshot
+WorkingDirectory=/home/forge/odinthor/releases/watch-20261219/prospective
+ExecStart=/usr/bin/python3 -B /home/forge/odinthor/releases/watch-20261219/prospective/capture.py
+TimeoutStartSec=180
+NoNewPrivileges=yes
+UnsetEnvironment=http_proxy https_proxy HTTP_PROXY HTTPS_PROXY all_proxy ALL_PROXY
