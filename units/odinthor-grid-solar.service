@@ -1,0 +1,11 @@
+[Unit]
+Description=ODINTHOR solar research · solar
+[Service]
+Type=oneshot
+WorkingDirectory=/home/forge/odinthor/releases/watch-20261219
+ExecStart=/usr/bin/python3 -B research/jason/solar.py public/globe/data/solar-events.json
+EnvironmentFile=-%h/odinthor/grid-private/sender.env
+ExecStartPost=/usr/bin/python3 -B research/jason/sms.py public/globe/data/solar-events.json
+TimeoutStartSec=100
+NoNewPrivileges=yes
+UnsetEnvironment=http_proxy https_proxy HTTP_PROXY HTTPS_PROXY all_proxy ALL_PROXY
