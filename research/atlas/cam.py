@@ -1,0 +1,68 @@
+"""Public camera directories only. Refresh hourly. Never proxy or archive imagery.
+
+Caltrans https://cwwp2.dot.ca.gov/closed-circuit-television-cameras.html
+City of Austin public domain https://data.austintexas.gov/d/b4k4-adkb
+"""
+import csv
+import io
+import re
+import time
+from concurrent.futures import ThreadPoolExecutor
+
+import requests
+
+CAL = 'https://cwwp2.dot.ca.gov/'
+TX = 'https://data.austintexas.gov/'
+CAL_INFO = CAL+'closed-circuit-television-cameras.html'
+TX_INFO = TX+'d/b4k4-adkb'
+CAL_IMAGE = re.compile(r'https://cwwp2\.dot\.ca\.gov/data/d[0-9]+/cctv/image/[A-Za-z0-9_./-]+\.jpe?g',re.I)
+TX_IMAGE = re.compile(r'https://cctv\.austinmobility\.io/image/[0-9]+\.jpg')
+
+
+def _district(n):
+    url=(CAL+f'data/d{n}/cctv/cctvStatusD{n:02d}.csv' if n else
+         TX+'resource/b4k4-adkb.json?$limit=5000&$order=camera_id')
+    try:
+        res=requests.get(url,timeout=(3,6),headers={'User-Agent':'ODINTHOR/1.0 (+https://odinthor.echo-op.com)'})
+        res.raise_for_status()
+        rows=csv.DictReader(io.StringIO(res.content.decode('utf-8-sig',errors='replace'))) if n else res.json()
+        stamp=int(time.time())
+        out=[]
+        for r in rows:
+            try:
+                if n:
+                    if r['inService'].strip().lower()!='true':
+                        continue
+                    lat,lon=float(r['latitude']),float(r['longitude'])
+                    link=r['currentImageURL'].strip()
+                    if not (32<=lat<=42.1 and -125<=lon<=-114 and CAL_IMAGE.fullmatch(link) and '..' not in link):
+                        continue
+                    label='CA · '+r['locationName'].strip()
+                    agency='Caltrans D'+str(n)
+                else:
+                    if r['camera_status']!='TURNED_ON' or r['location_type']!='ROADWAY':
+                        continue
+                    lon,lat=map(float,r['location']['coordinates'])
+                    link=r['screenshot_address'].strip()
+                    if not (29<=lat<=31 and -99<=lon<=-97 and TX_IMAGE.fullmatch(link)):
+                        continue
+                    label='Austin TX · '+r['location_name'].strip()
+                    agency='City of Austin, Texas · data.austintexas.gov'
+                out.append([lat,lon,label[:96],agency+' · directory check time only · image may be delayed or offline',stamp,link])
+            except (KeyError,TypeError,ValueError,AttributeError):
+                continue
+        return out
+    except (requests.RequestException,csv.Error,ValueError):
+        return []
+
+
+def collect():
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        austin,*ca=pool.map(_district,range(13))
+    by_url={r[5]:r for group in [austin,*ca] for r in group}
+    if not by_url:
+        raise RuntimeError('No public traffic camera directories available')
+    return dict(source='Caltrans CWWP2 · City of Austin, Texas',
+                url=CAL_INFO if any(ca) else TX_INFO,
+                coverage=f'Austin TX {len(austin)} · California {sum(map(bool,ca))}/12 districts · directory times only. Links open current images, never archived footage.',
+                rows=list(by_url.values()))
