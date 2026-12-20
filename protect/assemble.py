@@ -15,6 +15,7 @@ code=inject(code,' places.delete(key);',""" if(read('point')===key&&read('device
  """).replace('function hint(){','function hint(){options();')
 code=code.replace("const sel=$('pushPoint'),previous=","const sel=$('pushPoint'),previous=")
 code=code.replace(" const r=await fetch('https://gis.fema.gov"," let d,source\n for(const name of ['OpenShelters','FEMA_NSS'])try{\n const r=await fetch('https://gis.fema.gov").replace("/NSS/OpenShelters/FeatureServer","/NSS/'+name+'/FeatureServer").replace("timeout(15000)})\n if(!r.ok)throw Error()\n const d=await r.json()", "timeout(7000)})\n if(!r.ok)throw Error()\n d=await r.json()").replace(' const rows=d.features.map(f=>f.attributes)'," source=name;break\n }catch{}\n if(!source)throw Error()\n const rows=d.features.map(f=>f.attributes)").replace("clock(shelterTime)+' · '","clock(shelterTime)+' · '+source+' · '")
+new=new.replace('<a href="https://www.shakealert.org/">ShakeAlert early warning information ↗</a>', '<a href="https://www.usgs.gov/programs/earthquake-hazards/be-shakealertr-safe" id="officialEEW">Set up official phone alerts in California, Oregon or Washington ↗</a>').replace('No direct ShakeAlert delivery.', 'ODIN THOR does not deliver ShakeAlert warnings. The USGS reports here describe earthquakes already detected.')
 assert panel in page and js in page
 page=page.replace(panel,new).replace(js,code)
 worker=original('protect/offline.js').replace('odin-plan-v1','odin-plan-v2')

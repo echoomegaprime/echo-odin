@@ -51,6 +51,7 @@ def nws(j):
   rows[p['id']]=[p['event'],p['areaDesc'],p['severity'],end,p['sent'],f['id'],p.get('instruction')]
  return stamp,sorted([v for k,v in rows.items() if k not in superseded],key=lambda a:('Warning' not in a[0],a[2]!='Extreme',a[3]))
 def atom(x):
+ if x.tag!='{http://www.w3.org/2005/Atom}feed' or any(link.get('rel')=='next' for link in x.findall('{*}link')):raise ValueError('partial Atom')
  stamp=ts(txt(x,'updated'));valid(stamp,1800);rows=[]
  for e in x.findall('{*}entry'):
   if txt(e,'status')!='Actual' or txt(e,'msgType') not in ('Alert','Update') or 'test' in txt(e,'event').lower():continue
@@ -84,16 +85,12 @@ def run(k):
  refs=[];start=time.monotonic();alternate=False
  try:
   try:
-   marker=home/'atom-next'
-   if k=='nws' and marker.exists():
-    alternate=True
-    marker.unlink()
-    stamp,data=atom(ET.fromstring(get('https://api.weather.gov/alerts/active.atom',refs)))
-   else:stamp,data=parse(k,sources[k],refs)
-  except Exception:
+   stamp,data=parse(k,sources[k],refs)
+  except Exception as primary:
    if k=='nws':
-    if not alternate:marker.touch()
-    raise
+    print('NWS primary unavailable, checking Atom',type(primary).__name__)
+    alternate=True
+    stamp,data=atom(ET.fromstring(get('https://api.weather.gov/alerts/active.atom',refs)))
    elif k=='usgs':
     raw=(home.parent/'data/earthquakes.geojson').read_bytes();j=json.loads(raw);stamp=j['metadata']['generated']/1000;valid(stamp,360);data=j['features'];archive('sources',sha(raw),raw);refs.append(['USGS site cache',sha(raw)])
    else:raise
