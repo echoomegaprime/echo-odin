@@ -1,0 +1,8 @@
+[Unit]
+Description=odinthor-geodesy
+[Timer]
+OnActiveSec=2s
+OnUnitInactiveSec=12h
+AccuracySec=1s
+[Install]
+WantedBy=timers.target

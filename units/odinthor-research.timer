@@ -1,0 +1,8 @@
+[Unit]
+Description=odinthor-research
+[Timer]
+OnActiveSec=2s
+OnUnitInactiveSec=3min
+AccuracySec=1s
+[Install]
+WantedBy=timers.target
