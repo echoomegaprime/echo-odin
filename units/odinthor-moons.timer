@@ -1,0 +1,8 @@
+[Unit]
+Description=Refresh JPL moon systems
+[Timer]
+OnCalendar=*-*-* 03,15:25:00 UTC
+Persistent=true
+AccuracySec=1s
+[Install]
+WantedBy=timers.target

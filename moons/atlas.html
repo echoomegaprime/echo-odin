@@ -1,0 +1,31 @@
+<style>
+#atlas{position:fixed;inset:36px 0 0;z-index:106;background:#040b13;color:#d8eaf3;font:14px/1.45 system-ui;display:grid;grid-template-columns:265px 1fr 310px;grid-template-rows:auto minmax(0,1fr);isolation:isolate}
+#atlas[hidden],#atlas [hidden]{display:none!important}
+#atlas button,#atlas select,#atlas input{font:inherit;background:#102130;color:#cce8ed;border:1px solid #305161;padding:7px 10px;border-radius:8px;cursor:pointer;min-width:0}
+#atlas button:hover,#atlas button.active,#atlas button:focus-visible{color:#fff0c4;background:#243c49;border-color:#eac988}
+#atlas .atop{display:flex;align-items:center;gap:8px;grid-column:1/-1;flex-wrap:wrap;padding:12px 15px;border-bottom:1px solid #243d4a;background:#091723}
+#atlas b,#atlas a,#atlas summary{color:#87e6d4}#atlas summary{cursor:pointer}#atlas h2{font-size:23px;margin:5px 0;color:#ffe2ad;overflow-wrap:anywhere}
+#atlas .side{padding:14px;overflow:auto;background:linear-gradient(160deg,#0b1d2b,#06121c);min-width:0}
+#atlas small{display:block;font-size:12px;color:#9db6c7;margin:6px 0}
+#atlas .list{display:grid;gap:5px}#atlas .list button{text-align:left;overflow-wrap:anywhere}
+#atlas input{width:100%}#atlas dl{display:grid;grid-template-columns:1fr auto;gap:5px;font-size:12px}
+#atlas dd{margin:0;color:#ffda9c;text-align:right}#atlas pre{overflow:auto;font:12px/1.5 monospace}
+#sceneA{position:relative;overflow:hidden;min-width:0;background:radial-gradient(ellipse at center,#11283a,#02070d 75%)}
+#sceneA canvas,#portrait{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;touch-action:none;cursor:grab}
+#portrait{background:black}#legendA,#toolsA{position:absolute;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+#legendA{pointer-events:none;top:10px;text-align:center;font-size:12px;color:#b9d4e1;background:#04101cd9;border-radius:6px;padding:6px}
+#toolsA{bottom:12px}#atlas.noList{grid-template-columns:0 1fr 310px}#atlas.noInfo{grid-template-columns:265px 1fr 0}#atlas.noInfo.noList{grid-template-columns:0 1fr 0}
+#atlas.noInfo #detailA,#atlas.noList #leftA{display:none}
+#openAtlas,#satLink{color:#8bf8dd;border-color:#47867f}
+@media(max-width:950px){#atlas,#atlas.noList,#atlas.noInfo,#atlas.noList.noInfo{grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr) auto}
+#atlas .side{grid-row:3;max-height:37dvh;grid-column:1;z-index:3}
+#atlas .atop{gap:5px;padding:6px}#atlas .atop b{display:none}#atlas .atop button,#atlas select{font-size:12px;padding:6px}#atlas .list{grid-template-columns:1fr 1fr}#atlas #sceneA{grid-column:1;grid-row:2}#atlas #toolsA button{font-size:11px;padding:6px}#atlas #toolsA{bottom:5px}}
+</style>
+<div id="atlas" hidden role="region" aria-label="Moon and small body explorer">
+<div class=atop><b>ODINTHOR · ORBITS</b><select id=systemA aria-label="Planetary system"></select><button id=listA>Objects</button><button id=infoA>Science</button><button id=exitA style="margin-left:auto">← Return</button></div>
+<div id=leftA class=side><input type=search placeholder="Search all moons and objects" id=findA aria-label="Search all moons and objects"><small id=countA></small><div id=itemsA class=list></div></div>
+<div id=sceneA><canvas id=skyA></canvas><img id=portrait hidden draggable=false alt=""><div id=legendA></div><div id=toolsA><button id=wholeA>System</button><button id=picA>NASA image</button><button id=trackA>Track</button><button id=plusA aria-label="Zoom closer">＋</button><button id=minusA aria-label="Zoom out">−</button></div></div>
+<div id=detailA class=side><small id=categoryA></small><h2 id=nameA></h2><div id=coordsA></div><div id=shadowA></div><dl id=propsA></dl><div id=notesA></div>
+<details id=recordA><summary>Horizons physical record</summary><pre id=rawA></pre></details>
+<p><a href="https://ssd.jpl.nasa.gov/sats/elem/" target=_blank rel=noopener>JPL orbital elements</a> · <a href="https://ssd.jpl.nasa.gov/sats/phys_par/" target=_blank rel=noopener>Physical parameters</a> · <a href="https://ssd.jpl.nasa.gov/horizons/" target=_blank rel=noopener>Horizons</a></p>
+<small>Measured and estimated reference values vary by source and epoch. Positions are calculated, not live telemetry.</small></div></div>
