@@ -1,5 +1,8 @@
+import {streets as installStreets} from './streets.js'
 import {Points,PointsMaterial,BufferGeometry,Vector3,Color,Float32BufferAttribute} from 'three'
 const catalog={
+ ground:['Ground & ionosphere','#af98ff'],motion:['GNSS · delayed','#f6a9ba'],soil:['Soil moisture','#adcc78'],
+ worldair:['Global air sample','#54a6ff'],worldsea:['Ship weather','#43d2cd'],
  air:['Planes','#6fdcff'],sea:['Ships','#60efbc'],fire:['Fires','#ff894d'],
  cam:['Cameras','#d8a7ff'],field:['Electric field','#ffda62'],quake:['Quakes','#ff8299']
 }
@@ -48,6 +51,12 @@ export function atlas(g){
  const fold=add(bar,'button','Fold'),off=add(bar,'button','Clear'),hide=add(bar,'button','Close')
  const body=add(panel,'section'),buttons=add(body,'nav')
  const shortcuts=add(body,'div');shortcuts.style.cssText='display:flex;gap:4px;margin:7px 0;flex-wrap:wrap'
+ const enter=installStreets(g)
+ add(shortcuts,'button','Zoom to streets').onclick=()=>{
+  const p=g.camera.position.clone().normalize()
+  enter(Math.asin(p.y)/rad,Math.atan2(p.x,p.z)/rad)
+ }
+ const trial=add(shortcuts,'a','Bell trial ↗');trial.href='/globe/watch/#challenger'
  const streets=add(body,'div')
  function street(lat,lon){
   streets.replaceChildren()
@@ -90,6 +99,15 @@ export function atlas(g){
  const clock=add(body,'output'),slider=add(body,'input')
  slider.type='range';slider.min=0;slider.step=1;slider.setAttribute('aria-label','Observation time')
  const play=add(body,'button','▶ Replay'),latest=add(body,'button','Latest'),refresh=add(body,'button','Refresh')
+ const jumps=add(body,'div')
+ for(const h of [1,6,24,72,168]){
+  const b=add(jumps,'button',h<24?'−'+h+'h':'−'+h/24+'d')
+  b.onclick=()=>{stop();cursor=times.findLast(t=>t<=now()-h*3600)??times[0]??null;update()}
+ }
+ for(const dir of [-1,1]){
+  const b=add(jumps,'button',dir<0?'Previous':'Next')
+  b.onclick=()=>{stop();const i=Math.max(0,Math.min(times.length-1,+slider.value+dir));cursor=times[i]??null;update()}
+ }
  const note=add(body,'small'),card=add(body,'aside'),search=add(body,'input')
  search.placeholder='Search enabled layers';search.setAttribute('aria-label',search.placeholder)
  const results=add(body,'article'),sources=add(body,'div')
@@ -127,6 +145,7 @@ export function atlas(g){
   const [lat,lon,name,detail,t,url]=row
   add(card,'b',name);add(card,'p',detail);add(card,'small',lat.toFixed(3)+'°, '+lon.toFixed(3)+'° · '+fmt(t))
   if(!automatic&&streets.childElementCount)street(lat,lon)
+  add(card,'button','Zoom to streets here').onclick=()=>enter(lat,lon)
   add(card,'button','Street map here').onclick=()=>street(lat,lon)
   if(k==='cam'&&cursor!==null)add(card,'small','Historical directory only. No archived imagery.')
   else if(k==='cam'&&url?.startsWith('https://odinthor.echo-op.com/globe/permian/')){
@@ -191,11 +210,12 @@ export function atlas(g){
   times=[...new Set([...active].flatMap(k=>meta[k]?.frames||[]))].sort((a,b)=>a-b)
   if(!times.length)cursor=null
   slider.max=Math.max(0,times.length-1);slider.value=cursor===null?slider.max:Math.max(0,times.findLastIndex(t=>t<=cursor))
+  jumps.hidden=times.length<2
   slider.disabled=play.disabled=times.length<2
   title.textContent=cursor===null?'EARTH  /  LAYERS':'EARTH  /  REPLAY'
   open.textContent=cursor===null?(active.size?'Layers '+active.size:'Layers'):'Replay'
   clock.textContent=cursor===null?'Latest reported positions':'Replay · '+fmt(cursor)
-  note.textContent=active.size?'Select a marker or result to zoom. '+times.length+' saved times. Replay changes these layers only. Other Earth overlays remain on their own clocks.':'Choose layers above. Each source has its own coverage and reporting delay.'
+  note.textContent=active.size?'Select a marker or result to zoom. '+times.length+' saved times. Earliest '+(times.length?fmt(times[0]):'unavailable')+'. Up to 7 days, sampled every 15 min after day one and hourly after day three. Jumps stop at the oldest frame. Replay changes these layers only. Other Earth overlays remain on their own clocks.':'Choose layers above. Each source has its own coverage and reporting delay.'
   sources.replaceChildren();results.replaceChildren()
   await Promise.all([...active].map(async k=>{
    const m=meta[k],box=add(sources,'details'),summary=add(box,'summary',catalog[k][0]+' · loading…')
@@ -212,7 +232,7 @@ export function atlas(g){
     const rows=d.rows.filter(r=>r[4]<=t&&t-r[4]<=m.limit)
     link(box,d.url,d.source)
     if(k==='cam')link(box,'https://its.txdot.gov/its/District/ODA/cameras','TxDOT')
-    if(k==='air'){
+    if(k==='air'||k==='worldair'){
      link(box,'https://opendatacommons.org/licenses/odbl/1-0/','License')
      link(box,location.origin+'/globe/atlas/'+id+'.json','Filtered data')
     }

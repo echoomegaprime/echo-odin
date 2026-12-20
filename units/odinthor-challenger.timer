@@ -1,0 +1,8 @@
+[Unit]
+Description=Update ODINTHOR paired trial
+[Timer]
+OnActiveSec=5s
+OnUnitActiveSec=300s
+AccuracySec=2s
+[Install]
+WantedBy=timers.target

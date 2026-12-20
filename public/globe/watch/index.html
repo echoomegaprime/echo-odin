@@ -79,7 +79,7 @@
 <p>ODIN THOR does not deliver ShakeAlert warnings. The USGS reports here describe earthquakes already detected. Research forecasts cannot trigger notifications.</p>
 </details>
 <details><summary>Feed timing &amp; research audit</summary><div id="timings"></div>
-<a href="#experiment">Signed forward trial ↓</a> · <a href="#lab">Model comparisons ↓</a>
+<a href="#challenger">Bell comparison ↓</a> · <a href="#experiment">Signed forward trial ↓</a> · <a href="#lab">Model comparisons ↓</a>
 </details></div></div></details>
 <details id="worldDesk" style="background:#0b1e2c;border:1px solid #335365;border-radius:12px;padding:14px">
 <summary>Global disasters · GDACS orange and red reports</summary>
@@ -122,6 +122,40 @@ async function load(){
  }catch{checked=0}finally{pending=false;draw()}
 }
 desk.ontoggle=load;field.oninput=draw;setInterval(()=>{if(desk.open){draw();load()}},60000);addEventListener('offline',()=>{checked=0;draw()});addEventListener('online',load)
+})()
+</script>
+<style>#challenger{scroll-margin-top:48px}#challenger summary{cursor:pointer;color:#9feadf;font-weight:bold}#pairedResults table{border-collapse:collapse;font:13px/1.5 system-ui;font-variant-numeric:tabular-nums;width:100%}#pairedResults :is(td,th){padding:8px;text-align:right;border-bottom:1px solid #264554}#pairedResults :is(td,th):first-child{text-align:left;white-space:nowrap;color:#a9f0e7}#pairedResults th{color:#adc6db}</style>
+<details id="challenger" open style="background:#0a1b29;border:1px solid #335365;border-radius:12px;padding:14px;margin:12px 0">
+<summary>Jason Bell · Paired earthquake forecast trial</summary>
+<p>Five zones per hour. Lower Brier scores mean smaller probability errors. Compare combined against original on the same hours. A qualifying public auto-IMF flag doubles the odds in this experiment. This tests one rule, not Jason’s full model. No alerts are issued.</p>
+<div id="pairedResults">Checking trial…</div>
+<a href="/globe/data/challenger.json">Trial data</a> · <a href="https://themostunlikely.github.io/gods-eye-view/data/odin.json">Jason’s source</a>
+</details>
+<script>
+(()=>{
+ const dst=document.querySelector('#pairedResults')
+ const add=(p,k,t)=>{const e=document.createElement(k);e.textContent=t;p.append(e);return e}
+ const num=x=>Number.isFinite(x)?x.toFixed(8):'—'
+ async function refresh(){
+  try{
+   const r=await fetch('/globe/data/challenger.json',{cache:'no-store',signal:AbortSignal.timeout(15000)})
+   if(!r.ok)throw Error()
+   const d=await r.json(),box=document.createElement('div')
+   add(box,'strong',(Date.now()-Date.parse(d.updated_utc)>720000?'Delayed · ':'')+d.updated_utc+' · '+d.pending+' pending')
+   for(const x of d.rows.slice(0,2))add(box,'p',x.result+' · '+x.limits)
+   const wrap=add(box,'div','');wrap.style.overflowX='auto'
+   const table=add(wrap,'table',''),head=table.createTHead().insertRow()
+   for(const h of ['Model','Zone-hours','Brier','Hits','Misses','False flags','Mean lead (min)','Mean probability','Observed rate'])add(head,'th',h)
+   const body=table.createTBody()
+   for(const [k,n] of Object.entries({baseline:'Clustering',original:'ODIN',experimental:'Clustering + Bell',combined:'ODIN + Bell'})){
+    const v=d.models[k],row=body.insertRow()
+    for(const value of [n,v.n,num(v.brier),v.hits,v.misses,v.false,v.mean_lead_minutes?.toFixed(1)??'—',num(v.calibration?.predicted),num(v.calibration?.observed)])add(row,'td',value)
+   }
+   if(d.latest)add(box,'p','Latest frozen hour starts '+d.latest.start+' · '+d.latest.flags.length+' flagged zones. Grades follow after 25 hours. The clustering baseline issues no flags.')
+   dst.replaceChildren(box)
+  }catch{dst.textContent='Trial update unavailable. No score inferred.'}
+ }
+ refresh();setInterval(refresh,300000)
 })()
 </script>
 <details id="experiment" open style="background:#0a1b29;border:1px solid #335365;border-radius:12px;padding:14px;margin:12px 0">
