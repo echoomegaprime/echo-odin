@@ -1,4 +1,5 @@
 from replay import *
+from scipy.stats import rankdata
 from judge import pub,read,key,dest
 import sqlite3,base64,itertools,collections
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -67,7 +68,9 @@ def metrics(rows):
   for c in [.001,.01,.05]:
    cost=float(np.where(v>=c,c,y).mean())
    costs.append(round(float(min(c,y.mean())-cost),8))
-  models[k]=dict(brier=float(np.mean((v-y)**2)),bins=bins,cost=costs)
+  pos=int(y.sum());neg=len(y)-pos
+  auc=float((rankdata(v)[y==1].sum()-pos*(pos+1)/2)/(pos*neg)) if pos and neg else None
+  models[k]=dict(auc=auc,brier=float(np.mean((v-y)**2)),bins=bins,cost=costs)
  clusters=[]
  for z in zones:
   prev=0;run=longest=count=0
@@ -75,19 +78,29 @@ def metrics(rows):
    if n==z[0] and not y0 and flag:
     count+=1;run=run+1 if t-prev==3600 else 1;prev=t;longest=max(longest,run)
   clusters.append([z[0],count,longest])
- return dict(n=len(rows),events=int(y.sum()),models=models,clusters=clusters)
+ byhour=collections.defaultdict(set)
+ for t,n,actual,flag,_ in rows:
+  if flag and not actual:byhour[t].add(n)
+ common=collections.Counter(pair for names in byhour.values() for pair in itertools.combinations(sorted(names),2))
+ return dict(n=len(rows),events=int(y.sum()),models=models,clusters=clusters,shared=[[a,b,c] for (a,b),c in common.most_common()])
 def main():
  db=sqlite3.connect(root/'experiments.sqlite')
  db.execute('create table if not exists pairs(h integer,k text,v integer,t integer,primary key(h,k))')
  db.execute('create table if not exists shadow(t integer primary key,body text,sig text)')
  pairs=monitor(db);s=shadow(db)
  a,b=read(sqlite3.connect('file:'+str(root/'forecast.sqlite')+'?mode=ro',uri=True))
- rows=[];matched=[]
+ rows=[];matched=[];active=[];quiet=[];late=0
  for t in sorted(b):
+  if b[t]['checked']>t+90000+300:late+=1;continue
   for i,z in enumerate(zones):
    y=int(any(q[4]>=5 and t<=q[1]<t+3600 and inside(q,z) for q in b[t]['events']))
    r=a[t]['rows'][i];v=(t,z[0],y,r['flag'],r['prob']);rows.append(v)
-   if t in s:matched.append((*v[:-1],dict(v[-1],decay=s[t][i]['p'])))
- result=dict(at=now,signals=s[max(s)] if s else [],start=max(s) if s else None,pairs=pairs,trial=metrics(rows),contest=metrics(matched))
- save(dest/'research.json',result);print(result)
+   if t in s:
+    w=(*v[:-1],dict(v[-1],decay=s[t][i]['p']))
+    matched.append(w)
+    (active if s[t][i]['last'] else quiet).append(w)
+ result=dict(at=now,signals=s[max(s)] if s else [],start=max(s) if s else None,pairs=pairs,trial=metrics(rows),contest=metrics(matched),active=metrics(active),quiet=metrics(quiet),late=late)
+ raw=json.dumps(result,allow_nan=False,separators=(',',':'))
+ save(dest/'lab-summary.json',dict(message=raw,signature=key().sign(raw.encode()).hex()))
+ save(dest/'research.json',result);print('paired',len(matched),'late hours',late)
 if __name__=='__main__':main()

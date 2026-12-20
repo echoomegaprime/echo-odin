@@ -44,8 +44,16 @@ async function show(){
 show();setInterval(show,60000)
 })()
 </script>
-<style>
-#lab{margin:12px 0;border:1px solid #345265;background:#081826;border-radius:14px;padding:14px}
+<p><a href="#lab">Research lab · model tests, radar, buoys and aftershock outlooks ↓</a></p><main>
+<article><details open style="border:0;padding:0"><summary style="font-size:18px;font-weight:bold">US · National Weather Service</summary><a href="https://www.weather.gov/">Official warnings ↗</a><input id=filter placeholder="Filter by area or event" aria-label="Filter weather alerts"><div id=nws></div></details></article>
+<article><details open style="border:0;padding:0"><summary style="font-size:18px;font-weight:bold">Tsunami bulletins</summary><a href="https://www.tsunami.gov/">Check current status at NOAA ↗</a><p>Last issued bulletin per center. Historical messages do not describe current danger.</p><div id=PHEB></div><div id=PAAQ></div></details></article>
+<article><details open style="border:0;padding:0"><summary style="font-size:18px;font-weight:bold">Hurricanes &amp; typhoons</summary><a href="https://www.nhc.noaa.gov/">NHC ↗</a> · <a href="https://www.metoc.navy.mil/jtwc/jtwc.html">JTWC ↗</a><div id=at></div><div id=ep></div><div id=cp></div><div id=JTWC></div></details></article>
+<article><details open style="border:0;padding:0"><summary style="font-size:18px;font-weight:bold">USGS · Recorded earthquakes</summary><a href="/globe/">View corridors and events ↗</a><p>Past 24 hours · M2.5+ · detections after onset</p><div id=usgs></div></details></article>
+<article><details open style="border:0;padding:0"><summary style="font-size:18px;font-weight:bold">Earth orbit · CelesTrak</summary><small>SGP4 calculation · TEME XYZ in km · elements within 48 hours · no direct telemetry</small><input id=search placeholder="Search name or NORAD number" aria-label="Search satellite"><div id=sat></div></details></article>
+<article><details open style="border:0;padding:0"><summary style="font-size:18px;font-weight:bold">Solar wind monitors · NOAA</summary><small>Hourly ephemeris · GSE XYZ in km · instruments shown when available</small><div id=l1></div></details></article>
+<article><details open style="border:0;padding:0"><summary style="font-size:18px;font-weight:bold">Beyond Earth · JPL Horizons</summary><a href="/globe/solar/?object=-143205">Find Tesla Roadster ↗</a><p>Calculated heliocentric positions, including inactive objects. No onboard signal implied.</p><div id=jpl></div></details></article>
+</main><style>
+#lab{scroll-margin-top:48px;margin:12px 0;border:1px solid #345265;background:#081826;border-radius:14px;padding:14px}
 #lab>summary{font-size:18px;font-weight:650}#lab .labGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:12px}
 #lab details{background:#0d2131;border:1px solid #264557;border-radius:10px;padding:12px;min-width:0}
 #lab img{width:100%;height:190px;object-fit:contain;background:#020710;display:block;border-radius:7px;margin:10px 0}
@@ -100,19 +108,24 @@ function models(d){
  el(b,'small','Uncalibrated hourly estimates. Scores compare identical completed zone-hours. No model is automatically promoted.')
  if(m.n){el(b,'p',m.n+' paired zone-hours · '+m.events+' positive');tab(b,['Model','Brier','vs cluster'],Object.entries(m.models).map(([k,v])=>[k,fmt(v.brier),m.models.cluster.brier?pct(1-v.brier/m.models.cluster.brier):'—']))}
  else el(b,'small','Waiting for paired USGS outcomes.')
+ el(b,'small','The comparison uses signed observations retrieved within five minutes of the 24-hour scoring deadline. Late hours excluded here · '+d.late+'. The original forward test keeps its own rules.')
+ if(m.n)tab(b,['Prior activity','Hours','M5+ hours','Decay Brier'],[['Recent M5+',d.active],['No recent M5+',d.quiet]].map(([k,r])=>[k,r.n||0,r.events||0,r.n?fmt(r.models.decay.brier):'—']))
+ el(b,'small','Prior activity is a seven-day proximity indicator, excluding the last hour. It does not prove an aftershock relationship.')
  el(c,'small','Forecasts grouped by probability. Compare mean forecast with observed frequency. Cost ratios are hypothetical fractions of a missed event’s loss. Positive values mean lower average cost than always or never acting, whichever costs less.')
  el(f,'small','Consecutive false-positive hours per zone. A missing hour breaks the sequence.')
  if(!t.n){for(let p of [c,f])el(p,'p','Pending completed forecast windows.')}
  else{
  let select=el(c,'select','');select.setAttribute('aria-label','Model');let models={...t.models,decay:m.models?.decay}
  for(let k of Object.keys(models))if(models[k])select.add(new Option(k,k))
- let v=el(c,'div','');select.onchange=()=>{v.replaceChildren();let r=models[select.value];tab(v,['Hours','Forecast','Observed'],r.bins.map(([n,p,y])=>[n,pct(p),pct(y)]));tab(v,['Cost / loss','Saving per window'],r.cost.map((a,i)=>[['0.1%','1%','5%'][i],fmt(a)]))};select.onchange()
- tab(f,['Zone','False alarms','Longest run'],t.clusters.map(([k,n,r])=>[k,n,r+' h']))}
+ let v=el(c,'div','');select.onchange=()=>{v.replaceChildren();let r=models[select.value];el(v,'small','ROC AUC · '+(r.auc==null?'requires both outcomes':fmt(r.auc))+' · descriptive only');tab(v,['Hours','Forecast','Observed'],r.bins.map(([n,p,y])=>[n,pct(p),pct(y)]));tab(v,['Cost / loss','Saving per window'],r.cost.map((a,i)=>[['0.1%','1%','5%'][i],fmt(a)]))};select.onchange()
+ tab(f,['Zone','False alarms','Longest run'],t.clusters.map(([k,n,r])=>[k,n,r+' h']))
+ if(t.shared?.length)tab(f,['Same hour','Other zone','Count'],t.shared)
+ else el(f,'small','No simultaneous cross-zone false alarms recorded.')}
  tab(x,['Hourly counts','Paired','Pearson r'],d.pairs.map(([a,b,n,r])=>[a+' / '+b,n,r??'Pending']))
  el(x,'small','Global M5+ events, active US weather warnings and US tsunami center warning, watch or advisory bulletins. Rolling 90 days. Requires 720 paired hourly samples and variation in both feeds. Associations do not establish causation.')
 }
 function ground(d){
- let b=box('land');el(b,'small','Nevada Geodetic Laboratory · seven-day endpoint change in millimeters, North America frame. Station motion includes noise and seasonal effects. It does not measure fault stress directly.')
+ let b=box('land');el(b,'small','Retrieved '+date(d.at)+' UTC · neither product enters the hourly forecast.');el(b,'small','Nevada Geodetic Laboratory · seven-day endpoint change in millimeters, North America frame. Station motion includes noise and seasonal effects. It does not measure fault stress directly.')
  for(let [k,v] of Object.entries(d.data)){if(k==='radar')continue
  if(!v){el(b,'small',k+' unavailable');continue}
  link(b,v.url,k+' ↗');age(b,v.at,7*86400);el(b,'p','East '+v.mm[0]+' · North '+v.mm[1]+' · Up '+v.mm[2]+' mm')}
@@ -132,7 +145,14 @@ function ocean(d){
  picture(a,d.data.cloud,'GOES West · Pacific Southwest infrared · file update',1800)
 }
 async function refresh(file,render,ids){
- try{let r=await fetch(base+file+'.json',{cache:'no-store',signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error();render(await r.json())}
+ try{let r=await fetch(base+file+'.json',{cache:'no-store',signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error();let d=await r.json()
+ if(file==='lab-summary'){
+ let bytes=x=>Uint8Array.from(x.match(/../g),s=>parseInt(s,16))
+ let key=await crypto.subtle.importKey('raw',bytes('fd4b4054cb7f67e97819c0f4f1d40d440179c75a4ed0d7b18201d86d282d58d1'),'Ed25519',false,['verify'])
+ if(!await crypto.subtle.verify('Ed25519',key,bytes(d.signature),new TextEncoder().encode(d.message)))throw Error()
+ d=JSON.parse(d.message)
+ }
+ render(d)}
  catch{for(let k of ids)box(k).textContent='Data unavailable. Retrying automatically.'}}
 function agency(d){
  let p=box('agency');age(p,d.at,1800)
@@ -144,19 +164,11 @@ function agency(d){
  el(p,'p','Chance of at least one M5+ aftershock · '+(v.prob*100).toPrecision(3)+'% for the full window')
  el(p,'small',date(v.start)+' – '+date(v.end)+' UTC · '+v.model)}
 }
-function tick(){refresh('after',agency,['agency']);refresh('research',models,['race','cal','cross','bursts']);refresh('buoys',ocean,['air','dart']);refresh('land',ground,['land'])}
+function tick(){refresh('after',agency,['agency']);refresh('lab-summary',models,['race','cal','cross','bursts']);refresh('buoys',ocean,['air','dart']);refresh('land',ground,['land'])}
 refresh('replay',replay,['rep']);tick();setInterval(tick,120000)
 })()
 </script>
-<main>
-<article><details open style="border:0;padding:0"><summary style="font-size:18px;font-weight:bold">US · National Weather Service</summary><a href="https://www.weather.gov/">Official warnings ↗</a><input id=filter placeholder="Filter by area or event" aria-label="Filter weather alerts"><div id=nws></div></details></article>
-<article><details open style="border:0;padding:0"><summary style="font-size:18px;font-weight:bold">Tsunami bulletins</summary><a href="https://www.tsunami.gov/">Check current status at NOAA ↗</a><p>Last issued bulletin per center. Historical messages do not describe current danger.</p><div id=PHEB></div><div id=PAAQ></div></details></article>
-<article><details open style="border:0;padding:0"><summary style="font-size:18px;font-weight:bold">Hurricanes &amp; typhoons</summary><a href="https://www.nhc.noaa.gov/">NHC ↗</a> · <a href="https://www.metoc.navy.mil/jtwc/jtwc.html">JTWC ↗</a><div id=at></div><div id=ep></div><div id=cp></div><div id=JTWC></div></details></article>
-<article><details open style="border:0;padding:0"><summary style="font-size:18px;font-weight:bold">USGS · Recorded earthquakes</summary><a href="/globe/">View corridors and events ↗</a><p>Past 24 hours · M2.5+ · detections after onset</p><div id=usgs></div></details></article>
-<article><details open style="border:0;padding:0"><summary style="font-size:18px;font-weight:bold">Earth orbit · CelesTrak</summary><small>SGP4 calculation · TEME XYZ in km · elements within 48 hours · no direct telemetry</small><input id=search placeholder="Search name or NORAD number" aria-label="Search satellite"><div id=sat></div></details></article>
-<article><details open style="border:0;padding:0"><summary style="font-size:18px;font-weight:bold">Solar wind monitors · NOAA</summary><small>Hourly ephemeris · GSE XYZ in km · instruments shown when available</small><div id=l1></div></details></article>
-<article><details open style="border:0;padding:0"><summary style="font-size:18px;font-weight:bold">Beyond Earth · JPL Horizons</summary><a href="/globe/solar/?object=-143205">Find Tesla Roadster ↗</a><p>Calculated heliocentric positions, including inactive objects. No onboard signal implied.</p><div id=jpl></div></details></article>
-</main>
+
 <script>
 const by=id=>document.getElementById(id),now=()=>Date.now()/1000,fmt=n=>new Date(n*1000).toISOString().slice(0,19).replace('T',' ')+' UTC',cache={},names={at:'Atlantic',ep:'Eastern Pacific',cp:'Central Pacific',JTWC:'Joint Typhoon Warning Center',PHEB:'Pacific center',PAAQ:'National center'}
 function add(parent,tag,text){let n=document.createElement(tag);n.textContent=text;parent.append(n);return n}
