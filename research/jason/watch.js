@@ -1,3 +1,5 @@
+import {unit} from './zone-evidence.js'
+import {zoneView} from './zone-view.js'
 // The public grid, the Echo trial and any future Jason feed have distinct clocks.
 // A new choice must never inherit another model's features or scores.
 const ECHO_KEY = 'fd4b4054cb7f67e97819c0f4f1d40d440179c75a4ed0d7b18201d86d282d58d1'
@@ -16,11 +18,15 @@ const E = (p,tag,text) => {
   return el
 }
 
-export async function verifyEcho(env,last) {
+async function verifySignature(env) {
   if(typeof env?.message!=='string'||!/^([0-9a-f]{128})$/i.test(env.signature)) throw Error('signature')
   const key = await crypto.subtle.importKey('raw',hex(ECHO_KEY),'Ed25519',false,['verify'])
   if(!await crypto.subtle.verify('Ed25519',key,hex(env.signature),new TextEncoder().encode(env.message))) throw Error('signature')
-  const d=JSON.parse(env.message)
+  return JSON.parse(env.message)
+}
+
+export async function verifyEcho(env,last) {
+  const d=await verifySignature(env)
   if(d.protocol!=='ODIN-hour-v1'||!validCount(d.checked)||d.checked<last||
       !Array.isArray(d.byZone)||d.byZone.length!==5||d.byZone.some(z=>!validCount(z.n))||
       d.byZone.reduce((n,z)=>n+z.n,0)!==d.scored||
@@ -53,6 +59,9 @@ export function verifyOdin(d,last) {
      t<last||end<=t||typeof d.revision!=='string'||!d.revision.trim()||d.revision.length>100||
      !Array.isArray(d.paths)||!d.paths.length||d.paths.length>100||
      !d.paths.every(r=>Array.isArray(r)&&r.length>=2&&r.length<=500&&r.every(point))) throw Error('projection')
+  for(const path of d.paths)for(let i=1;i<path.length;i++){
+    if(unit(path[i-1]).dot(unit(path[i])) < -0.99999999)throw Error('antipodal points')
+  }
   return {t,end,revision:d.revision,paths:d.paths}
 }
 
@@ -85,6 +94,8 @@ export function mountWatch({g,source,json,normalize,gridView}) {
   const close=E(header,'button','Close')
   close.onclick=()=>dlg.close()
   E(dlg,'p','Experimental research · USGS observations stay separate from model output.')
+  const inspect=E(dlg,'button','Zone results · select an area and hour')
+  inspect.setAttribute('aria-haspopup','dialog')
   const list=E(dlg,'div')
   list.className='models-list'
   const rows=ids.map((id,i)=>{
@@ -113,6 +124,7 @@ export function mountWatch({g,source,json,normalize,gridView}) {
   const canvasLabel=canvas?.getAttribute('aria-label')
   let selected, snapshot, lastEcho=0, lastOdin=0, lastGrid=0
   const data={}, pending=new Set()
+  const zones=zoneView({g,json,verify:verifySignature,E,dlg,button:inspect,update})
   let checkedAt=0
   function status(id,tone,headline,summary,lines){
     const i=ids.indexOf(id),row=rows[i]
@@ -158,6 +170,7 @@ export function mountWatch({g,source,json,normalize,gridView}) {
         ['No model geometry, forecasts or scores are available. USGS observations are independent.'])
     }else unavailable('odin-thor','No projection · observations only')
     const k=data['model-2']
+    zones.sync(k)
     if(k){
       const l=k.raw.live
       const a=epoch(l.density_observed_utc),b=epoch(l.imf_observed_utc)
@@ -258,7 +271,7 @@ export function mountWatch({g,source,json,normalize,gridView}) {
     if(!document.documentElement.requestFullscreen)return open()
     document.documentElement.requestFullscreen().catch(open)
   }
-  if(gridView)gridView.bind({choose,reload:()=>read('model-2')})
+  if(gridView)gridView.bind({choose,openGrid:zones.openGrid,reload:()=>read('model-2')})
   root.classList.add('has-models')
   // The weather dock also depends on the canvas offset, not just its size.
   window.dispatchEvent(new Event('resize'))

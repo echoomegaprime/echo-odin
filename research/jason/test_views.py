@@ -32,6 +32,8 @@ def main():
            "known_points": points(12), "cross_points": points(20), "v2_nodes": points(4)}
     if "MODEL2_CAPTURE" in os.environ:
         raw = json.loads(Path(os.environ["MODEL2_CAPTURE"]).read_text())
+    frames = json.loads(Path(os.environ["HOURS_CAPTURE"]).read_text()) if "HOURS_CAPTURE" in os.environ else {}
+    snap = json.loads(Path(os.environ["SITE_CAPTURE"]).read_text()) if "SITE_CAPTURE" in os.environ else {}
     echo = {}
     if "ECHO_CAPTURE" in os.environ:
         echo = json.loads(Path(os.environ["ECHO_CAPTURE"]).read_text())
@@ -44,13 +46,18 @@ def main():
     with sync_playwright() as a:
         b = a.chromium.launch(executable_path=os.environ.get("CHROMIUM"),
                               args=["--enable-unsafe-swiftshader", "--use-angle=swiftshader"])
-        p = b.new_page(viewport={"width": 800, "height": 720}, reduced_motion="reduce")
+        p = b.new_page(has_touch=True, viewport={"width": 800, "height": 720}, reduced_motion="reduce")
         now = dt.datetime.now(dt.timezone.utc)
         if echo:
             signed = json.loads(echo["message"])
             # Replay at the signed checkpoint, including a real coverage gap.
             now = dt.datetime.fromtimestamp(signed["checked"]+1, dt.timezone.utc)
             p.clock.set_fixed_time(now)
+            if frames:
+                # Limit navigation to hours already issued at the replay clock.
+                index=frames['forecast-index']
+                index['issues']=[t for t in index['issues'] if t <= signed['latest']['start']]
+                index['outcomes']=[t for t in index['outcomes'] if t+90000 <= signed['checked']]
         p.set_default_timeout(25000)
         p.on("pageerror", lambda error: errors.append(str(error)))
         def route(r):
@@ -61,7 +68,11 @@ def main():
                 return r.fulfill(json=owner)
             if u.hostname == "themostunlikely.github.io" and u.path.endswith("/data/odin.json"):
                 return r.fulfill(json=raw, headers={"Access-Control-Allow-Origin":"*"})
-            if u.path in ("/snapshot.json","/earthquakes.geojson"):
+            if u.path == "/snapshot.json":
+                return r.fulfill(json=snap)
+            if Path(u.path).stem in frames:
+                return r.fulfill(json=frames[Path(u.path).stem])
+            if u.path in ("/earthquakes.geojson",):
                 return r.fulfill(json={})
             if r.request.url.startswith(base + "/"):
                 return r.continue_()
@@ -99,6 +110,51 @@ def main():
         isolated()
         p.locator("#jgrid header button").nth(1).click()
         assert p.locator("#jgrid select").is_visible()
+        if frames and snap:
+            # Replay the first signed M5+ in both geometries. Never reuse the
+            # circle forecast in the intersecting polygon.
+            def results():
+                p.wait_for_selector("#zone-results[open] article")
+                return p.locator("#zone-results").inner_text()
+            p.locator("#jgrid select").select_option(label="Mu — Japan active")
+            p.wait_for_selector("#zone-results select:nth-of-type(1):enabled")
+            p.locator("#zone-results select").nth(1).select_option(value="1797876000")
+            assert "us7000u7pn" in results() and "Outside Echo" in results()
+            assert p.locator("#zone-results article").count()==3
+            areas=p.locator("#zone-results select").first
+            assert areas.locator("option").count()==23
+            areas.select_option(value="echo-1")
+            assert "0.1156%" in results() and "Miss" in results() and "M5.1" in results()
+            for width in (320,390,820,1280):
+                p.set_viewport_size({"width":width,"height":800})
+                assert p.locator("#zone-results").evaluate("e=>e.scrollWidth <= e.clientWidth+1")
+            if os.environ.get("ZONE_PREVIEW"):
+                p.locator("#zone-results").screenshot(path=os.environ["ZONE_PREVIEW"])
+            original=frames["forecast-1797876000-outcome"]["message"]
+            frames["forecast-1797876000-outcome"]["message"]=original+" "
+            areas.select_option(value="echo-4")
+            assert "could not be verified" in results() and "us7000u7pn" not in results()
+            frames["forecast-1797876000-outcome"]["message"]=original
+            areas.select_option(value="echo-0")
+            assert "No qualifying earthquake" in results() and "Quiet" in results()
+            p.keyboard.press("Escape")
+            p.locator("#jgrid header button").nth(1).click()
+            # Model 2 point inside the polygon, through the actual tap handler.
+            x,y=p.evaluate("""()=>{const g=window.__odinGlobe,c=g.camera;
+                const a=29.1149*Math.PI/180,b=141.4622*Math.PI/180;
+                c.position.set(Math.cos(a)*Math.sin(b),Math.sin(a),Math.cos(a)*Math.cos(b)).multiplyScalar(3);
+                c.lookAt(0,0,0);c.updateMatrixWorld(true);
+                const el=g.canvas,r=el.getBoundingClientRect()
+                return [r.left+g.width/2,r.top+g.height/2]}""")
+            p.touchscreen.tap(x,y)
+            assert "us7000u7pn" in results() and areas.input_value()=="grid-Mu — Japan active"
+            p.keyboard.press("Escape")
+            choose("echo")
+            p.locator('.og-zones [data-zone="Japan Izu/Bonin"]').evaluate("e=>e.click()")
+            assert "Miss" in results() and areas.input_value()=="echo-1"
+            p.keyboard.press("Escape")
+            choose("model-2")
+            print("PASS: 23 boundaries, signed M5.1, tap and list, rejection, quiet, mobile widths")
         choose("odin-thor")
         isolated()
         assert groups() == []

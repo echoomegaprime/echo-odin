@@ -1,3 +1,4 @@
+import {arc} from './zone-evidence.js'
 import {mountWatch} from './watch.js'
 import {tracker} from './tracker.js'
 import {Group,LineSegments,LineBasicMaterial,BufferGeometry,Vector3} from 'three'
@@ -28,15 +29,8 @@ function draw(s,d,projection){
  const group=new Group(); group.name='Jason Bell · Odin Grid'
  function lines(name,color,paths){
   const vertices=[]
-  function vec([lon,lat]){
-   let a=lat*Math.PI/180,b=lon*Math.PI/180
-   return new Vector3(Math.cos(a)*Math.sin(b),Math.sin(a),Math.cos(a)*Math.cos(b)).multiplyScalar(1.006)
-  }
   for(const path of paths){
-   for(let i=1;i<path.length;i++){
-    let a=vec(path[i-1]),b=vec(path[i]),n=Math.ceil(a.angleTo(b)*60)
-    for(let j=1;j<=n;j++)for(let k of [j-1,j])vertices.push(a.clone().lerp(b,k/n).setLength(1.006))
-   }
+   for(let i=1;i<path.length;i++)vertices.push(...arc(path[i-1],path[i]))
   }
   if(!vertices.length)return
   let o=new LineSegments(new BufferGeometry().setFromPoints(vertices),new LineBasicMaterial({color,transparent:true,opacity:.9,depthWrite:false}))
@@ -79,7 +73,7 @@ function mount(){
  const toggle=add(document.querySelector('.og-layers'),'button','Odin Grid')
  toggle.id='odin-grid-toggle';toggle.setAttribute('aria-pressed','false')
  const panel=add(document.body,'aside');panel.id='jgrid';panel.hidden=true
- const bar=add(panel,'header');add(bar,'b','MODEL 2  /  GRID')
+ const bar=add(panel,'header');add(bar,'b','MODEL 2  /  TAP A ZONE')
  const reload=add(bar,'button','Refresh'),mini=add(bar,'button','Fold'),close=add(bar,'button','Echo')
  const body=add(panel,'section')
  add(body,'strong','Experimental · no public alerts')
@@ -124,16 +118,21 @@ function mount(){
    inspect({lat:Math.asin(c.y)*180/Math.PI,lon:Math.atan2(c.x,c.z)*180/Math.PI})
   }
   let info=add(places,'div')
-  pick.onchange=()=>inspect(pts[pick.selectedIndex-1])
+  pick.onchange=()=>{
+   const i=pick.selectedIndex-1
+   inspect(pts[i])
+   if(i>=0&&i<s.zones.length)api.openGrid(s.zones[i].name)
+  }
   function inspect(p){
    info.replaceChildren();if(!p)return
    g.flyTo(p.lat,p.lon,Math.max(1.6,g.fitDistance()*.64))
    let v=verdictForLongitude(p.lon,s.axisMeridian)
    add(info,'p',num(p.lat)+'°, '+num(p.lon)+'° · '+v.verdict+' · '+num(v.deviation)+'° from axis')
+   add(info,'small','Direct is within 1.2° longitude of the axis. Grid extends to 10°. Ghost is farther away. These names describe geometry only.')
    let btn=add(info,'button','Check weather & electric field')
    let out=add(info,'div');btn.onclick=()=>{btn.disabled=true;context(out,p.lat,p.lon).catch(()=>out.textContent='Regional data unavailable').finally(()=>btn.disabled=false)}
   }
-  add(places,'small','Gold outlines · cyan axis · pink corridor. Geometry only. Select a zone to inspect its representative point.')
+  add(places,'small','Tap a gold zone or choose its name to compare forecasts and actual events. Cyan marks the axis and pink marks the corridor.')
   const layers=section(places,'Visible layers')
   for(let key of new Set(group.children.map(x=>x.name))){
    let label=add(layers,'label'),check=add(label,'input');check.type='checkbox';check.checked=!disabled.has(key)
