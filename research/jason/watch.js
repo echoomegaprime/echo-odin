@@ -22,6 +22,8 @@ export async function verifyEcho(env,last) {
   if(!await crypto.subtle.verify('Ed25519',key,hex(env.signature),new TextEncoder().encode(env.message))) throw Error('signature')
   const d=JSON.parse(env.message)
   if(d.protocol!=='ODIN-hour-v1'||!validCount(d.checked)||d.checked<last||
+      !Array.isArray(d.byZone)||d.byZone.length!==5||d.byZone.some(z=>!validCount(z.n))||
+      d.byZone.reduce((n,z)=>n+z.n,0)!==d.scored||
       d.checked*1000>Date.now()+30000||!Number.isFinite(new Date(d.checked*1000).valueOf())||
       ![d.issued,d.scored,d.pending,d.hits,d.misses,d.false,d.quiet,d.gaps,d.overdue].every(validCount)||
       d.scored+d.pending!==d.issued||d.hits+d.misses+d.false+d.quiet!==d.scored||
@@ -134,7 +136,7 @@ export function mountWatch({g,source,json,normalize,gridView}) {
       const windowValid=Number.isFinite(t)&&t>0&&t<8.64e15
       const display=ageOk?'Signature verified':'Stale · signed summary'
       const gap=d.gaps||d.overdue
-      const zero=latest?.rows?.find?.(r=>r.zone==='Vanuatu'&&r.sat===0)
+      const zero=Array.isArray(latest?.rows)&&latest.rows.some(r=>r?.zone==='Vanuatu'&&r.sat===0)
       const gaps=d.gaps===1?'1 hourly gap':d.gaps+' hourly gaps'
       const label=ageOk?(gap?'Coverage gap':'Signed trial'):'Stale trial'
       status('echo',ageOk&&!gap?'good':'warn',display,label+' · '+d.scored+' scored · '+d.pending+' pending',
@@ -223,6 +225,7 @@ export function mountWatch({g,source,json,normalize,gridView}) {
     }
     selected=id
     root.dataset.view=id
+    if(echo)window.dispatchEvent(new Event('resize'))
     if(canvas)canvas.setAttribute('aria-label',echo?canvasLabel:'Interactive Earth · '+titles[ids.indexOf(id)]+' · see model status for availability')
     if(handle)handle.textContent=echo?handleLabel:'USGS · LAYERS'
     buttons.forEach((b,i)=>{
@@ -257,6 +260,8 @@ export function mountWatch({g,source,json,normalize,gridView}) {
   }
   if(gridView)gridView.bind({choose,reload:()=>read('model-2')})
   root.classList.add('has-models')
+  // The weather dock also depends on the canvas offset, not just its size.
+  window.dispatchEvent(new Event('resize'))
   restore()
   update()
   if(location.hash==='#compare')compare.click()

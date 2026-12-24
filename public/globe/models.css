@@ -83,3 +83,24 @@ html[data-view]:not([data-view=echo]) :is(.og-title,.og-zones,.og-zstrip,.og-sco
  .has-models .og-mode-full .og-sun,.has-models #weather:not([open]){display:none}
  .has-models .og-mode-full .og-title{max-width:55%}
 }
+@media(min-width:761px) and (min-height:521px){
+  .has-models .og-mode-full .og-rail{
+    bottom:100px;overflow:auto;overscroll-behavior:contain;pointer-events:auto;
+    scrollbar-width:thin;scrollbar-color:#36536c transparent
+  }
+  .has-models .og-mode-full .og-rail>.og-panel{flex-shrink:0}
+  .has-models .og-mode-full .og-quakes:not(.shut){min-height:190px}
+  .has-models .og-mode-full>.og-layers{bottom:100px;max-width:min(330px,36vw);max-height:125px;overflow:auto;scrollbar-width:thin}
+  .has-models .og-mode-full>.og-controls{bottom:44px}
+}
+@media(min-width:761px) and (max-width:1120px){
+  .has-models .og-mode-full .og-hint{display:none}
+  .has-models .og-mode-full .og-rail{width:265px}
+  .has-models .og-mode-full .og-sun{width:285px}
+  .has-models .og-mode-full .og-sun .og-stat{min-width:0}
+  .has-models .og-mode-full .og-sun .og-stat span{font-size:9px;letter-spacing:.09em}
+  .has-models .og-mode-full #swpc-time{white-space:normal}
+}
+@media(min-width:761px) and (max-height:740px){
+  .has-models .og-mode-full>.og-layers{max-height:73px}
+}
