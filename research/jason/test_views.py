@@ -45,6 +45,12 @@ def main():
         b = a.chromium.launch(executable_path=os.environ.get("CHROMIUM"),
                               args=["--enable-unsafe-swiftshader", "--use-angle=swiftshader"])
         p = b.new_page(viewport={"width": 800, "height": 720}, reduced_motion="reduce")
+        now = dt.datetime.now(dt.timezone.utc)
+        if echo:
+            signed = json.loads(echo["message"])
+            # Replay at the signed checkpoint, including a real coverage gap.
+            now = dt.datetime.fromtimestamp(signed["checked"]+1, dt.timezone.utc)
+            p.clock.set_fixed_time(now)
         p.set_default_timeout(25000)
         p.on("pageerror", lambda error: errors.append(str(error)))
         def route(r):
@@ -80,6 +86,11 @@ def main():
             assert not p.locator(".og-score").is_visible()
             assert not p.locator(".og-zones").is_visible()
 
+        if echo:
+            p.wait_for_function("document.querySelector('#forward').textContent.includes('Signed trial')")
+            if signed["gaps"]:
+                assert "hourly gap" in p.locator("#forward").text_content()
+                assert "Coverage gap" in p.locator("#model-watch").inner_text()
         p.locator('[data-l=thor]').evaluate("b=>b.click()")
         choose("model-2")
         p.wait_for_selector("#jgrid select", state="attached")
@@ -103,7 +114,6 @@ def main():
         if echo:
             assert str(json.loads(echo["message"])["scored"]) + " scored" in p.locator("#model-comparison").inner_text()
             echo["message"] += " "
-        now = dt.datetime.now(dt.timezone.utc)
         owner.update(status="published",revision="test",paths=[[[10,20],[12,22]]],
                      issued_utc=(now-dt.timedelta(minutes=1)).isoformat(),
                      valid_until_utc=(now+dt.timedelta(minutes=1)).isoformat())

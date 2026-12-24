@@ -130,6 +130,7 @@ export function mountWatch({g,source,json,normalize,gridView}) {
   }
   function render(){
     const d=data.echo
+    const gaps=d?.gaps===1?'1 hourly gap':(d?.gaps??0)+' hourly gaps'
     const ageOk=!!d&&fresh(d.checked*1000,300000)
     if(d){
       const latest=d.latest, t=latest?.start*1000
@@ -137,7 +138,6 @@ export function mountWatch({g,source,json,normalize,gridView}) {
       const display=ageOk?'Signature verified':'Stale · signed summary'
       const gap=d.gaps||d.overdue
       const zero=Array.isArray(latest?.rows)&&latest.rows.some(r=>r?.zone==='Vanuatu'&&r.sat===0)
-      const gaps=d.gaps===1?'1 hourly gap':d.gaps+' hourly gaps'
       const label=ageOk?(gap?'Coverage gap':'Signed trial'):'Stale trial'
       status('echo',ageOk&&!gap?'good':'warn',display,label+' · '+d.scored+' scored · '+d.pending+' pending',
         [iso(d.checked*1000)+' · '+d.issued+' zone-hours issued',
