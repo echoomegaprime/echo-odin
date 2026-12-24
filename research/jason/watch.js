@@ -124,7 +124,7 @@ export function mountWatch({g,source,json,normalize,gridView}) {
   const canvasLabel=canvas?.getAttribute('aria-label')
   let selected, snapshot, lastEcho=0, lastOdin=0, lastGrid=0
   const data={}, pending=new Set()
-  const zones=zoneView({g,json,verify:verifySignature,E,dlg,button:inspect,update})
+  const zones=zoneView({g,json,siteKey:ECHO_KEY,verify:verifySignature,E,dlg,button:inspect,update})
   let checkedAt=0
   function status(id,tone,headline,summary,lines){
     const i=ids.indexOf(id),row=rows[i]

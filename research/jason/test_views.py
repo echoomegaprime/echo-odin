@@ -115,6 +115,7 @@ def main():
             # circle forecast in the intersecting polygon.
             def results():
                 p.wait_for_selector("#zone-results[open] article")
+                p.wait_for_function("""!document.querySelector('#zone-results').innerText.includes('Checking forecast')""")
                 return p.locator("#zone-results").inner_text()
             p.locator("#jgrid select").select_option(label="Mu — Japan active")
             p.wait_for_selector("#zone-results select:nth-of-type(1):enabled")
