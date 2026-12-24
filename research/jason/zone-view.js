@@ -1,8 +1,9 @@
+import {digest,models,participantFiles} from './partner-feed.js'
 import {regions, surface, record, eventsIn, grade, partner} from './zone-evidence.js'
 const pct=n=>(100*n).toFixed(4)+'%'
 const utc=t=>new Date(t*1000).toISOString().slice(0,16).replace('T',' ')+' UTC'
 const root='/globe/data/'
-export function zoneView({g,json,verify,E,dlg,button,update}){
+export function zoneView({g,json,siteKey,verify,E,dlg,button,update}){
  const panel=E(document.body,'dialog')
  panel.id='zone-results'
  panel.setAttribute('aria-labelledby','zone-title')
@@ -71,7 +72,11 @@ export function zoneView({g,json,verify,E,dlg,button,update}){
   const path='forecast-'+t,graded=index.outcomes.includes(t)
   const available=index.comparisons?.includes(t)
   E(out,'p','Checking signed records…')
-  const get=async kind=>record(await signed(path+'-'+kind),t,kind)
+  async function get(kind){
+   const file=await json(root+path+'-'+kind+'.json')
+   const d=record(await verify(file),t,kind)
+   return kind==='issue'?{...d,digest:await digest(file.message)}:d
+  }
   const [a,b,c]=await Promise.allSettled([get('issue'),graded?get('outcome'):null,available?signed(path+'-comparison'):null])
   if(id!==request||!panel.open)return
   const issue=a.value,result=b.value
@@ -100,10 +105,15 @@ export function zoneView({g,json,verify,E,dlg,button,update}){
    E(echo,'p','Historical rate '+pct(r.prob.rate)+' · clustering '+pct(r.prob.cluster))
    E(echo,'small','Saturation '+(100*r.sat).toFixed(1)+'%'+(r.sat===0?' · check soil coverage':'')+' · flag at 80%')
   }
-  for(const [key,title] of [['jason-odin-thor','Jason’s Odin-Thor'],['jason-model-2','Jason’s Model 2']]){
-   const box=card(row,title)
+  const cards=models.map((_,i)=>card(row,i?'Jason’s Model 2':'Jason’s Odin-Thor'))
+  E(out,'p','Each flag follows its own model rule. Missing forecasts are unscored. The event record is independent of the flags.')
+  for(const box of cards)E(box,'p','Checking forecast…')
+  const files=available?[c.value,c.value]:await participantFiles(json,verify,siteKey,t,issue)
+  if(id!==request||!panel.open)return
+  for(const [i,key] of models.entries()){
+   const box=cards[i]; box.lastElementChild.remove()
    try{
-    const r=available?partner(c.value,t,z,key):null
+    const r=files[i]===null?null:partner(files[i],t,z,key)
     if(r){
      forecast(box,r.probability,r.flag,events,r.issued)
      E(box,'p','Revision '+r.revision)
@@ -114,7 +124,6 @@ export function zoneView({g,json,verify,E,dlg,button,update}){
     }
    }catch{E(box,'p','Submission could not be verified')}
   }
-  E(out,'p','Each flag follows its own model rule. Missing forecasts are unscored. The event record is independent of the flags.')
  }
  async function load(previous){
   const seq=++session

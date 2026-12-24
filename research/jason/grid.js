@@ -20,8 +20,9 @@ function stamp(t){
 function section(p,title,open=false){
  let e=add(p,'details');add(e,'summary',title);e.open=open;return e
 }
-async function json(url){
+async function json(url,optional=false){
  let r=await fetch(url,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)})
+ if(optional&&r.status===404)return null
  if(!r.ok)throw Error(r.status)
  return r.json()
 }
