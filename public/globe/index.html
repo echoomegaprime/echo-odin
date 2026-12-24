@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#010309">
 <title>OdinThor · Live God's-eye globe</title>
+<link rel="stylesheet" href="/globe/models.css?v=20261224">
 <meta name="description" content="Live 3D globe of the Odin SCPM research model: the Odin and Thor corridors, the Antarctic junction, five watch zones, the real day and night line, solar wind, Kp aurora and live USGS earthquakes.">
 <meta property="og:title" content="OdinThor · Live God's-eye globe">
 <meta property="og:description" content="The Odin and Thor corridors, five watch zones and live USGS earthquakes on a real-time 3D Earth.">
@@ -160,24 +161,9 @@ if(location.search.includes('embed=1'))return;for(let [k,title] of Object.entrie
  link.id='forward';link.href='/globe/watch/#experiment';link.target='_top'
  link.style.cssText='display:block;color:#8feada;font:12px/1.5 system-ui;pointer-events:auto'
  link.textContent='Checking live trial…';box.append(link)
- const hex=s=>Uint8Array.from(s.match(/../g),x=>parseInt(x,16))
- let last=0
- async function refresh(){
- try{
- const r=await fetch('/globe/data/trial-signed.json',{cache:'no-store',signal:AbortSignal.timeout(10000)})
- if(!r.ok)throw Error()
- const v=await r.json(),key=await crypto.subtle.importKey('raw',hex('fd4b4054cb7f67e97819c0f4f1d40d440179c75a4ed0d7b18201d86d282d58d1'),'Ed25519',false,['verify'])
- if(!await crypto.subtle.verify('Ed25519',key,hex(v.signature),new TextEncoder().encode(v.message)))throw Error()
- const d=JSON.parse(v.message),age=Date.now()/1000-d.checked
- if(d.protocol!=='ODIN-hour-v1'||!Number.isFinite(age)||age>300||age< -30||d.checked<last)throw Error()
- last=d.checked
- link.textContent='Live trial ↗ '+d.pending+' pending · '+d.scored+' scored'+(d.overdue?' · '+d.overdue+' overdue':'')
- }catch{link.textContent='Live trial unavailable ↗'}
- }
- refresh();setInterval(refresh,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
 })()
 </script>
-<script defer src="/globe/odin-grid.js?v=20261220-2"></script>
+<script defer src="/globe/odin-grid.js?v=20261224-1"></script>
 <script defer src="/globe/atlas.js?v=5d00ddd7b6"></script>
 </body>
 </html>
