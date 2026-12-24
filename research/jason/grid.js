@@ -1,6 +1,8 @@
+import {arc} from './zone-evidence.js'
+import {mountWatch} from './watch.js'
 import {tracker} from './tracker.js'
 import {Group,LineSegments,LineBasicMaterial,BufferGeometry,Vector3} from 'three'
-import {normalizeOdinSnapshot,adjustLag,verdictForLongitude,adjustVerdict} from './model.js'
+import {normalizeOdinSnapshot,lagMinutes,verdictForLongitude,adjustVerdict} from './model.js'
 import {context} from './context.js'
 import history from './history.json'
 import arrival from './arrival.json'
@@ -23,23 +25,21 @@ async function json(url){
  if(!r.ok)throw Error(r.status)
  return r.json()
 }
-function draw(s,d){
+function draw(s,d,projection){
  const group=new Group(); group.name='Jason Bell · Odin Grid'
  function lines(name,color,paths){
   const vertices=[]
-  function vec([lon,lat]){
-   let a=lat*Math.PI/180,b=lon*Math.PI/180
-   return new Vector3(Math.cos(a)*Math.sin(b),Math.sin(a),Math.cos(a)*Math.cos(b)).multiplyScalar(1.006)
-  }
   for(const path of paths){
-   for(let i=1;i<path.length;i++){
-    let a=vec(path[i-1]),b=vec(path[i]),n=Math.ceil(a.angleTo(b)*60)
-    for(let j=1;j<=n;j++)for(let k of [j-1,j])vertices.push(a.clone().lerp(b,k/n).setLength(1.006))
-   }
+   for(let i=1;i<path.length;i++)vertices.push(...arc(path[i-1],path[i]))
   }
   if(!vertices.length)return
   let o=new LineSegments(new BufferGeometry().setFromPoints(vertices),new LineBasicMaterial({color,transparent:true,opacity:.9,depthWrite:false}))
   o.name=name;group.add(o)
+ }
+ if(projection){
+  group.name='Jason Bell · Odin-Thor projection'
+  lines('Published paths',0xa5ffca,projection.paths)
+  return group
  }
  const meridian=x=>Array.from({length:91},(_,i)=>[x,2*i-90])
  lines('Axis',0x50e3ff,[meridian(s.axisMeridian)])
@@ -56,7 +56,7 @@ function draw(s,d){
  mark('Known',0xffffff,s.knownPoints,1);mark('Cross',0x50e3ff,s.crossPoints,.9)
  mark('Nodes',0xffe321,s.v2Nodes,1.3);mark('Centres',0xffffff,s.centres,1.8)
  mark('Archived flags',0xff53b8,s.autoImf?.entries.flatMap(e=>e.flagged)||[],3)
- mark('Traffic proxies',0x97bfff,d.moving_sensors?.flags||[],.4)
+ mark('Traffic proxies',0x97bfff,s.movingSensors?.flags||[],.4)
  return group
 }
 function mount(){
@@ -73,8 +73,8 @@ function mount(){
  const toggle=add(document.querySelector('.og-layers'),'button','Odin Grid')
  toggle.id='odin-grid-toggle';toggle.setAttribute('aria-pressed','false')
  const panel=add(document.body,'aside');panel.id='jgrid';panel.hidden=true
- const bar=add(panel,'header');add(bar,'b','ODIN  /  GRID')
- const reload=add(bar,'button','Refresh'),mini=add(bar,'button','Fold'),close=add(bar,'button','Off')
+ const bar=add(panel,'header');add(bar,'b','MODEL 2  /  TAP A ZONE')
+ const reload=add(bar,'button','Refresh'),mini=add(bar,'button','Fold'),close=add(bar,'button','Echo')
  const body=add(panel,'section')
  add(body,'strong','Experimental · no public alerts')
  const status=add(body,'p'),flare=add(body,'p')
@@ -91,15 +91,15 @@ function mount(){
  for(let [title,url] of [['Source snapshot',source],['NOAA GOES','https://services.swpc.noaa.gov/json/goes/primary/xray-flares-latest.json'],['Licenses','/globe/odin-notices.txt']]){
   const a=add(body,'a',title+' ↗  ');a.href=url;a.target='_blank';a.rel='noopener noreferrer'
  }
- let group,serial=0
+ let group
  function clear(){
   if(group){g.scene.remove(group);for(const x of group.children){x.material.dispose();x.geometry.dispose()}group=null}
  }
- const disabled=new Set()
+ const disabled=new Set(['Archived flags','Traffic proxies'])
  function show(d,s){
   const next=draw(s,d)
   clear();group=next;g.scene.add(group);main.replaceChildren()
-  status.textContent='Snapshot · '+stamp(d.live.updated_utc)
+  status.textContent='Grid snapshot · '+stamp(d.live.updated_utc)
   const l=d.live,w=s.live,a=s.ground.absorption
   const places=section(main,s.zones.length+' zones · '+s.zones.reduce((v,z)=>v+z.polygons.length,0)+' outlines',true)
   const pick=add(places,'select');pick.setAttribute('aria-label','Focus zone or grid point')
@@ -118,16 +118,21 @@ function mount(){
    inspect({lat:Math.asin(c.y)*180/Math.PI,lon:Math.atan2(c.x,c.z)*180/Math.PI})
   }
   let info=add(places,'div')
-  pick.onchange=()=>inspect(pts[pick.selectedIndex-1])
+  pick.onchange=()=>{
+   const i=pick.selectedIndex-1
+   inspect(pts[i])
+   if(i>=0&&i<s.zones.length)api.openGrid(s.zones[i].name)
+  }
   function inspect(p){
    info.replaceChildren();if(!p)return
    g.flyTo(p.lat,p.lon,Math.max(1.6,g.fitDistance()*.64))
    let v=verdictForLongitude(p.lon,s.axisMeridian)
    add(info,'p',num(p.lat)+'°, '+num(p.lon)+'° · '+v.verdict+' · '+num(v.deviation)+'° from axis')
+   add(info,'small','Direct is within 1.2° longitude of the axis. Grid extends to 10°. Ghost is farther away. These names describe geometry only.')
    let btn=add(info,'button','Check weather & electric field')
    let out=add(info,'div');btn.onclick=()=>{btn.disabled=true;context(out,p.lat,p.lon).catch(()=>out.textContent='Regional data unavailable').finally(()=>btn.disabled=false)}
   }
-  add(places,'small','Gold outlines · cyan axis · pink corridor. Geometry only. Select a zone to inspect its representative point.')
+  add(places,'small','Tap a gold zone or choose its name to compare forecasts and actual events. Cyan marks the axis and pink marks the corridor.')
   const layers=section(places,'Visible layers')
   for(let key of new Set(group.children.map(x=>x.name))){
    let label=add(layers,'label'),check=add(label,'input');check.type='checkbox';check.checked=!disabled.has(key)
@@ -145,42 +150,53 @@ function mount(){
   add(sw,'p','Nominal L1 transit · '+(w.speedKms>0?num(25000/w.speedKms,1)+' min':'unavailable'))
   add(sw,'small','1.5 million km ÷ wind speed. Plasma transit only. No specific disturbance or arrival confirmed.')
   const ground=section(main,'Ground response & density lag')
-  add(ground,'p','1450 / Np · '+num(w.lagMinutes,1)+' min · record only')
+  add(ground,'p','1450 / Np · '+num(lagMinutes(w.density),1)+' min · record only')
   add(ground,'p','E '+num(s.ground.telluricMvPerKm)+' mV/km · σ '+num(s.ground.conductivitySPerM,5)+' S/m')
-  add(ground,'p',a==null?'Ground inputs missing · no adjustment':'Absorption '+num(a)+' · adjusted lag '+num(adjustLag(w.lagMinutes,a))+' min · '+adjustVerdict('Direct',a))
+  add(ground,'p',a==null?'Ground inputs missing · no adjustment':'Absorption '+num(a)+' · adjusted lag '+num(w.lagMinutes)+' min · '+adjustVerdict('Direct',a))
   const archive=section(main,'Archived magnetic flags & effects')
   for(let e of s.autoImf?.entries||[]){
    add(archive,'p','Spike '+e.spikeTimeUtc+'\nEstimated arrival '+e.arrivalUtc+'\n'+e.flagged.map(f=>f.zone).join(' · ')+' · '+(e.outcome||'ungraded'))
   }
-  add(archive,'small','Pink circles are historical markers only. Traffic proxies · '+(d.moving_sensors?.flags?.length??0)+' cells · '+(d.moving_sensors?.generated_at||'no timestamp'))
+  add(archive,'small','Pink circles are historical markers only. Traffic proxies · '+(s.movingSensors?.flags?.length??0)+' cells · '+(s.movingSensors?.generatedAt||'no timestamp'))
   for(let [k,title] of Object.entries({shock:'Radio shock',charge_time:'Charge timing',effects_ledger:'Effects',predictions:'Projections',control_intervals:'Controls',research_status:'Research coverage'})){
    add(section(archive,title),'p',JSON.stringify(d[k]??null,null,1))
   }
  }
 
- async function refresh(){
+ let active, drawn, api
+ function expand(){
   if(panel.hidden)return
-  let id=++serial;status.textContent='Checking source…'
-  updateTracker()
-  try{
-   let d=await json(source);if(id!==serial)return
-   let s=normalizeOdinSnapshot(d);if(!s||!s.zones.length)throw Error()
-   show(d,s)
-  }catch(e){
-   if(id!==serial)return
-   clear();main.replaceChildren();status.textContent='Grid source unavailable · refresh to retry'
-   console.warn('Odin Grid',e.message)
+  body.hidden=false;mini.textContent='Fold'
+  if(!drawn)api.reload()
+  if(!document.hidden)updateTracker()
+ }
+ mini.onclick=()=>{if(body.hidden)expand();else{body.hidden=true;mini.textContent='Open'}}
+ reload.onclick=()=>{api.reload();updateTracker()}
+ close.onclick=()=>api.choose('echo',true)
+ toggle.onclick=()=>panel.hidden?api.choose('model-2',true,true):close.onclick()
+ setInterval(()=>{if(!document.hidden&&!panel.hidden&&!body.hidden)updateTracker()},600000)
+ return {
+  bind(controls){api=controls},expand,
+  sync(id,value){
+   if(active===id&&drawn===value)return
+   if(active===id&&value?.raw&&drawn?.raw&&JSON.stringify(value.raw)===JSON.stringify(drawn.raw))return
+   const switched=id!==active,grid=id==='model-2'
+   active=id;drawn=value
+   clear();main.replaceChildren()
+   panel.hidden=!grid;toggle.classList.toggle('on',grid)
+   toggle.setAttribute('aria-pressed',String(grid))
+   if(switched){body.hidden=true;mini.textContent='Open'}
+   if(!value){status.textContent='No grid data available. Use Refresh to retry.';return}
+   if(grid){
+    try{show(value.raw,value.grid)}catch{
+     clear();main.replaceChildren();status.textContent='Grid unavailable · refresh to retry'
+    }
+   }else if(id==='odin-thor'){
+    group=draw(null,null,value)
+    g.scene.add(group)
+   }
   }
  }
- mini.onclick=()=>{body.hidden=!body.hidden;mini.textContent=body.hidden?'Open':'Fold'}
- reload.onclick=refresh
- close.onclick=()=>{serial++;clear();panel.hidden=true;toggle.classList.remove('on');toggle.setAttribute('aria-pressed','false')}
- toggle.onclick=()=>{
-  if(!panel.hidden)return close.onclick()
-  panel.hidden=false;body.hidden=false;mini.textContent='Fold';toggle.classList.add('on');toggle.setAttribute('aria-pressed','true')
-  main.replaceChildren();refresh()
- }
- setInterval(()=>{if(!document.hidden&&!panel.hidden)refresh()},600000)
- if(['#odin-grid','#solar-events'].includes(location.hash))toggle.click()
 }
-if(g?.scene&&g.mode==='full')mount()
+const gridView=g?.scene?mount():null
+mountWatch({g,source,json,normalize:normalizeOdinSnapshot,gridView})

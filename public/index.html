@@ -109,13 +109,13 @@
 </header>
 
 <div class="hero-live">
-  <iframe class="hero-globe" src="/globe/?embed=1" title="Live 3D globe: the Odin and Thor corridors, the Antarctic junction, the five watch zones and USGS earthquakes" allow="fullscreen" allowfullscreen loading="eager"></iframe>
+  <iframe class="hero-globe" src="/globe/?embed=1" title="God’s Eye · experimental model selector and observed USGS earthquakes" allow="fullscreen" allowfullscreen loading="eager"></iframe>
 </div>
 <div class="hero hero-copy">
   <div class="hero-in">
     <h1>ODIN<span>THOR</span></h1>
     <div class="sub">Odin SCPM — Solar-Capacitor Projection Model</div>
-    <p class="lede">The globe above is live: the Odin and Thor corridors, the pinned Antarctic junction, Odin’s five experimental watch zones, the real day and night line, and earthquakes as USGS records them.</p><div class="launch"><a href="/globe/">Open the God’s-eye globe ↗</a><a href="/plugins/">Install the ChatGPT &amp; Claude plugins</a></div>
+    <p class="lede">Choose a model on the globe to inspect its available layers. The research and historical scores below describe Echo ODINTHOR.</p><div class="launch"><a id="open-globe" href="/globe/">Open the God’s-eye globe ↗</a><a href="/plugins/">Install the ChatGPT &amp; Claude plugins</a></div>
     <div class="credits-line">Coding Innovator &amp; Designer: <b>Jason Bell</b> &nbsp;·&nbsp;
     Builder &amp; Finisher: <b>Echo</b></div>
   </div>
@@ -310,6 +310,12 @@
 })();
 (function(){
   var frame = document.querySelector('.hero-globe');
+  window.addEventListener('message',function(e){
+    if(e.origin!==location.origin||e.source!==frame.contentWindow)return;
+    var model=e.data?.odinModel;
+    if(['echo','odin-thor','model-2'].includes(model))
+      document.getElementById('open-globe').href='/globe/?model='+model;
+  });
   if (!frame || !('IntersectionObserver' in window)) return;
   new IntersectionObserver(function(entries){
     entries.forEach(function(e){
