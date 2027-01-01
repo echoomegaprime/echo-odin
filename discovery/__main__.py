@@ -35,8 +35,10 @@ def execute(db, mission, catalog, solar):
     cached = db.execute("select result from runs where id=?", (key,)).fetchone()
     if cached:
         return key, json.loads(cached[0])
-    data = mission.rows(mission.catalog(catalog), mission.solar(solar))
+    exposure = mission.solar(solar)
+    data = mission.rows(mission.catalog(catalog), exposure)
     result = mission.evaluate(data)
+    result["excluded_solar_days"] = sum(x is None for x in exposure.values())
     if digest(catalog)!=manifest["catalog"] or digest(solar)!=manifest["solar"]:
         raise ValueError("inputs changed during run")
     with db:

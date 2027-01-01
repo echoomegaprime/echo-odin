@@ -70,7 +70,17 @@ def inspect_archive(folder):
 
 def solar(path):
     data = {}
-    for r in json.loads(Path(path).read_bytes()):
+    records = json.loads(Path(path).read_bytes())
+    if isinstance(records, dict):
+        from .archive import FILES
+        if records["hashes"] != FILES or len(records["peaks"]) != 1461:
+            raise ValueError("unrecognized archive")
+        for i, peak in enumerate(records["peaks"]):
+            if peak is not None and not 0 < number(peak) < 1:
+                raise ValueError("invalid peak")
+            data[date(2022,1,1)+i*DAY] = None if peak is None else int(peak >= 1e-5)
+        return data
+    for r in records:
         day = date.fromisoformat(r["day"])
         issued = instant(r["available_at"])
         flux = number(r["peak_w_m2"])
@@ -86,11 +96,13 @@ def rows(cat, exposure):
     common = sorted(d for d in exposure if a <= d and d+2*DAY < b)
     if len(common) < 730 or (common[-1]-common[0]).days+1 != len(common):
         raise ValueError(f"need 730 consecutive matched days, found {len(common)} total")
-    return [(str(d+2*DAY), int(counts[d]>0), exposure[d], int(counts[d+2*DAY]>0)) for d in common]
+    return [(str(d+2*DAY), int(counts[d]>0), exposure[d], int(counts[d+2*DAY]>0)) for d in common if exposure[d] is not None]
 
 
 def evaluate(data):
     # Expanding, smoothed Bernoulli models. Both condition on two-day lagged seismicity.
+    if len(data)<730:
+        raise ValueError("insufficient observed days")
     base, split = defaultdict(Counter), defaultdict(Counter)
     gains, losses, exposed, hits = [], [0., 0.], 0, 0
     for i, (_, quake, flare, y) in enumerate(data):
