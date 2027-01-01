@@ -94,3 +94,25 @@ class Discovery(unittest.TestCase):
             with self.assertRaises(sqlite3.IntegrityError):
                 review(self.db,"k","grok-4.3",{},send)
         send.assert_called_once()
+
+    def test_excluded_days_never_reach_either_arm(self):
+        cat=odin.catalog(self.cat)
+        sun=odin.solar(self.sun)
+        sun[odin.date(1971,4,1)] = None
+        data=odin.rows(cat,sun)
+        self.assertNotIn("1971-04-03",[r[0] for r in data])
+        self.assertEqual(odin.evaluate(data)["test_days"],382)
+
+    def test_archive_missing_peak_is_not_a_quiet_day(self):
+        peaks = [1e-6]*1461
+        peaks[1]=None
+        self.sun.write_text(json.dumps(dict(hashes=archive.FILES,peaks=peaks)))
+        self.assertIsNone(odin.solar(self.sun)[odin.date(2022,1,2)])
+
+    def test_xai_success_uses_aggregate_only(self):
+        send=Mock(return_value={"choices":[{"message":{"content":"audit"}}]})
+        with patch.dict(os.environ,{"ECHO_APPROVED_XAI_RUN":"k","XAI_API_KEY":"fixture",
+                                     "ECHO_XAI_LIMITS_CHECKED_AT":str(time.time())}):
+            self.assertEqual(review(self.db,"k","grok-4.3",{"test_days":400},send),"audit")
+        self.assertEqual(send.call_args.args[1]["max_tokens"],500)
+        self.assertNotIn("fixture",str(send.call_args))
